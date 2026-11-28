@@ -24,7 +24,7 @@ var payload []byte
 
 const (
 	title   = "FAI DeskLink Setup"
-	version = "2.1.1"
+	version = "2.1.3"
 	mbOK    = 0x40      // information icon
 	mbErr   = 0x10      // error icon
 	mbAsk   = 0x04 | 0x20 // Yes/No + question icon
@@ -99,7 +99,7 @@ func main() {
 	lnk(filepath.Join(start, "FAI DeskLink.lnk"))
 	lnk(filepath.Join(desk, "FAI DeskLink.lnk"))
 	setReg(`Software\Microsoft\Windows\CurrentVersion\Uninstall\KMShare`, map[string]string{
-		"DisplayName": "FAI DeskLink", "DisplayVersion": version, "Publisher": "Terafort",
+		"DisplayName": "FAI DeskLink", "DisplayVersion": version, "Publisher": "FAI",
 		"InstallLocation": dir, "UninstallString": `"` + exe + `" --uninstall`, "DisplayIcon": exe})
 
 	// 1. start with Windows

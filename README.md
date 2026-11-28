@@ -4,7 +4,7 @@
 
 <p align="center"><b>One keyboard and mouse for your Mac, Windows and Linux computers</b><br>
 plus a shared clipboard, file transfer, microphone, speakers and camera.<br>
-Version 2.1.1 · formerly “FAI KM Share”</p>
+Version 2.1.3 · formerly “FAI KM Share”</p>
 
 ---
 
@@ -23,6 +23,12 @@ Click a file to download it directly.
 More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt) · [Visual guide (HTML)](docs/fai-desklink-guide.html)
 
 > Install the same version on **every** computer (2.1.0 or newer on all of them; 2.1.1 recommended on Macs).
+
+### New in 2.1.3
+- **Publisher is now “FAI”.** Windows *Apps / Programs and Features* and the file properties of the installer show FAI as the publisher; on the Mac, *Get Info* shows “Copyright © FAI”.
+
+### New in 2.1.2
+- **Switching keyboard & mouse no longer disconnects.** Choosing a computer's keyboard and mouse on the computer that is *not* currently in use could leave both computers waiting and unlinked. The choice now always reaches the other computer before the roles swap, and if two computers ever both think they lead, they find each other and agree within about 20 seconds. Tested with 8 switches in a row, from both computers.
 
 ### New in 2.1.1
 - **Mac: Local Network fixed.** DeskLink now asks macOS for Local Network access as soon as it opens (macOS 15 Sequoia and later), shows whether it is really allowed on the **Setup** tab, and opens the right page in System Settings if it was turned off.

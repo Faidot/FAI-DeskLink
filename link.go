@@ -47,22 +47,33 @@ func sharedNow() Shared {
 
 // sharedSet stores a newer shared state and applies it here. It returns false for an older one.
 func sharedSet(s Shared) bool {
+	ok, kbd := sharedStore(s)
+	if kbd {
+		lk.poke()
+	}
+	return ok
+}
+
+// sharedStore is sharedSet without waking the linker; kbd reports that the keyboard owner changed.
+// A change made on this computer must reach the others before the linker switches roles, because
+// switching stops the current connection (and with it anything still waiting to be sent).
+func sharedStore(s Shared) (ok, kbd bool) {
 	cfgMu.Lock()
 	if s.V <= appCfg.Shared.V {
 		cfgMu.Unlock()
-		return false
+		return false, false
 	}
 	old := appCfg.Shared
 	appCfg.Shared = s
 	saveConfig(appCfg)
 	cfgMu.Unlock()
 	clipOff.Store(s.NoClip)
-	if old.KbdFrom != s.KbdFrom {
-		lk.poke()
-	}
 	go mediaTick()
-	return true
+	return true, old.KbdFrom != s.KbdFrom
 }
+
+// flushDelay gives queued messages time to go out before a connection is closed for a role switch.
+const flushDelay = 300 * time.Millisecond
 
 func sharedMsg() Msg {
 	b, _ := json.Marshal(sharedNow())
@@ -371,8 +382,9 @@ func (l *linker) step(lastScan *time.Time) {
 			h.mu.Unlock()
 			if ip != "" {
 				eng.logf("Handing the keyboard and mouse to %s", sh.KbdFrom)
+				h.broadcast(sharedMsg(), "") // make sure everyone, the new host too, knows the choice
 				h.broadcast(Msg{T: "rehost", S: ip}, sh.KbdFrom)
-				time.Sleep(300 * time.Millisecond) // let the message go out
+				time.Sleep(flushDelay) // let the messages go out
 				l.set("client", ip)
 				return
 			}
@@ -390,7 +402,17 @@ func (l *linker) step(lastScan *time.Time) {
 		}
 		// alone: is another computer also waiting? Then one of the two joins the other.
 		hosts := find()
-		if len(hosts) == 0 || sh.KbdFrom == me {
+		if len(hosts) == 0 {
+			return
+		}
+		if sh.KbdFrom == me {
+			// Normally the other computer joins this one within a few seconds. If it has not after
+			// 20 s, it also believes its own keyboard is in use (a missed update): one of the two
+			// joins the other so their settings meet again and the newest choice wins.
+			if time.Since(since) > 20*time.Second && ipLess(hosts[0], myAddr()) {
+				eng.logf("Both computers were waiting: joining %s to agree on the keyboard & mouse", hosts[0])
+				l.set("client", hosts[0])
+			}
 			return
 		}
 		if sh.KbdFrom != "" || ipLess(hosts[0], myAddr()) {
@@ -398,6 +420,10 @@ func (l *linker) step(lastScan *time.Time) {
 		}
 	case "client":
 		if sh.KbdFrom == me { // this computer was chosen: the others will join it
+			if cs := curClient.Load(); cs != nil && cs.paired.Load() {
+				cs.sess.send(sharedMsg()) // tell the current host first, or it keeps waiting as host
+				time.Sleep(flushDelay)
+			}
 			eng.logf("Using this computer's keyboard and mouse")
 			l.set("host", "")
 			return
@@ -451,8 +477,14 @@ func registerLinkAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Handl
 				return
 			}
 			s.V = time.Now().UnixNano()
-			sharedSet(s)
-			sharedBroadcast()
+			if old := sharedNow().V; s.V <= old {
+				s.V = old + 1 // never older than what this computer already has (clocks can differ)
+			}
+			_, kbd := sharedStore(s)
+			sharedBroadcast() // send first: a keyboard change makes the linker close this connection
+			if kbd {
+				go func() { time.Sleep(flushDelay); lk.poke() }()
+			}
 			for _, f := range []string{"kbdFrom", "micFrom", "soundTo", "camFrom"} {
 				if strings.Contains(string(b), `"`+f+`"`) {
 					eng.logf("Changed %s", map[string]string{"kbdFrom": "whose keyboard & mouse are used", "micFrom": "whose microphone is used", "soundTo": "which speakers play the sound", "camFrom": "whose camera is shown"}[f])
