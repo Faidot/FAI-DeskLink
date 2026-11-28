@@ -5,15 +5,15 @@
   "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-  "sha256_mac": "771360c815f6f7b2189c7e4208c4823527d85f9f0b3c781615a3e3395821f943",
+  "sha256_mac": "0fb28efd99414b13203e1a40c5e459959854cbae017f775d63f985e7e736a3f4",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
   "sha256_windows": "bee5d936ee68f598a2dbcb3cc2aa47804ed9e805e5d0703a9368676185d1e2fb",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-      "size": 7617623,
-      "sha256": "771360c815f6f7b2189c7e4208c4823527d85f9f0b3c781615a3e3395821f943"
+      "size": 7617626,
+      "sha256": "0fb28efd99414b13203e1a40c5e459959854cbae017f775d63f985e7e736a3f4"
     },
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
