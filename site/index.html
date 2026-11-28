@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./release.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>FAI DeskLink — One keyboard. Every computer.</title>
+<meta name="description" content="FAI DeskLink is a free, open-source app that shares one keyboard, mouse, microphone, speakers and camera across Windows, macOS and Linux computers over your local network.">
+<meta name="author" content="Muhammad Faizan">
+<meta name="theme-color" content="#EFEBE3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FAI DeskLink — One keyboard. Every computer.">
+<meta property="og:description" content="Share one keyboard, mouse, mic, speakers and camera across Windows, macOS and Linux. Free and open source.">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#E8431A;--bg:#EFEBE3;--ink:#161412;--muted:#5A544D;--soft:rgba(22,20,18,.14)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--ink);text-decoration-thickness:1.5px;text-underline-offset:3px}a:hover{text-decoration-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+summary::-webkit-details-marker{display:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+
+<a href="#main" style="position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 14px;font-weight:700;z-index:10" style-focus="left:8px">Skip to content</a>
+
+<header style="border-bottom:1.5px solid var(--ink)">
+  <div style="max-width:1240px;margin:0 auto;padding:14px clamp(18px,4vw,40px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px">
+    <a href="#" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+      <span aria-hidden="true" style="position:relative;flex:none;width:36px;height:28px;display:block">
+        <span style="position:absolute;left:0;top:0;width:23px;height:17px;border:2.5px solid var(--ink)"></span>
+        <span style="position:absolute;right:0;bottom:0;width:23px;height:17px;background:var(--accent);border:2.5px solid var(--ink)"></span>
+      </span>
+      <span style="display:flex;flex-direction:column;line-height:1.1">
+        <span style="font-weight:800;font-size:20px;letter-spacing:-0.03em">FAI DeskLink</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)">Powered by FAI</span>
+      </span>
+    </a>
+    <nav aria-label="Primary" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;font-family:'IBM Plex Mono',monospace;font-size:14px">
+      <a href="#download" style="text-decoration:none" style-hover="text-decoration:underline">Download</a>
+      <a href="#features" style="text-decoration:none" style-hover="text-decoration:underline">Features</a>
+      <a href="#setup" style="text-decoration:none" style-hover="text-decoration:underline">Setup</a>
+      <a href="#faq" style="text-decoration:none" style-hover="text-decoration:underline">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section data-screen-label="Hero" style="max-width:1240px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(18px,4vw,40px) clamp(48px,7vw,88px)">
+  <p style="display:inline-block;margin:0 0 clamp(20px,3vw,32px);padding:6px 12px;background:var(--accent);color:#141210;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;transform:rotate(-2.5deg)">Free · open source · v{{ version }}</p>
+  <h1 style="margin:0;font-size:clamp(50px,11.5vw,148px);line-height:.88;letter-spacing:-0.055em;font-weight:800">One keyboard.<br><span style="background:linear-gradient(transparent 64%,var(--accent) 64%,var(--accent) 92%,transparent 92%)">Every computer.</span></h1>
+
+  <div style="display:flex;flex-wrap:wrap;gap:36px 64px;margin-top:clamp(32px,5vw,56px);align-items:flex-start">
+    <div style="flex:1 1 420px;min-width:0">
+      <p style="margin:0;max-width:540px;font-size:clamp(19px,2.2vw,23px);line-height:1.4;text-wrap:pretty">FAI DeskLink shares one keyboard, mouse, microphone, speakers and camera across your Mac, Windows and Linux machines over the local network.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">
+        <a href="{{ downloadUrl }}" style="display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 26px;border-radius:3px;background:var(--ink);color:var(--bg);font-weight:700;font-size:19px;text-decoration:none;box-shadow:5px 5px 0 var(--accent);transition:transform .15s,box-shadow .15s" style-hover="transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--accent)">
+          <span aria-hidden="true" style="display:block;flex:none;width:20px;height:20px;background:currentColor;mask:url(icons/download.svg) center/contain no-repeat"></span>
+          <span>Download for {{ os }}</span>
+        </a>
+        <a href="{{ repoUrl }}" style="display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 20px;border-radius:3px;border:1.5px solid var(--ink);font-weight:700;font-size:18px;text-decoration:none;transition:background .15s,color .15s" style-hover="background:var(--ink);color:var(--bg)">
+          <span aria-hidden="true" style="display:block;flex:none;width:20px;height:20px;background:currentColor;mask:url(icons/github.svg) center/contain no-repeat"></span>
+          View on GitHub
+          <span style="display:inline-flex;align-items:center;gap:5px;padding-left:12px;border-left:1.5px solid currentColor;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500">
+            <span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/star.svg) center/contain no-repeat"></span>
+            <span>{{ starLabel }}</span>
+          </span>
+        </a>
+      </div>
+      <p style="margin:18px 0 0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">Also for <a href="#download">{{ otherOs }}</a></p>
+    </div>
+    <dl style="flex:0 1 400px;min-width:0;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;border-top:1.5px solid var(--ink)">
+      <div style="display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--soft)"><dt style="flex:0 0 86px;color:var(--muted)">Shares</dt><dd style="margin:0">Keyboard, mouse, microphone, speakers, camera</dd></div>
+      <div style="display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--soft)"><dt style="flex:0 0 86px;color:var(--muted)">Runs on</dt><dd style="margin:0">macOS, Windows, Linux</dd></div>
+      <div style="display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--soft)"><dt style="flex:0 0 86px;color:var(--muted)">Network</dt><dd style="margin:0">Local only</dd></div>
+      <div style="display:flex;gap:16px;padding:10px 0;border-bottom:1.5px solid var(--ink)"><dt style="flex:0 0 86px;color:var(--muted)">Price</dt><dd style="margin:0">Free forever</dd></div>
+    </dl>
+  </div>
+
+  <figure style="margin:clamp(40px,6vw,72px) 0 0">
+    <div style="position:relative;border:1.5px solid var(--ink);border-radius:4px;padding:clamp(40px,6vw,64px) clamp(12px,4vw,48px) clamp(20px,4vw,40px);background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px">
+      <span style="position:absolute;left:0;top:0;padding:4px 10px;background:var(--ink);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:12px">FIG. 1</span>
+      <div role="img" aria-label="Two computers, a MacBook and a Windows monitor, sharing one device" style="position:relative;max-width:820px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;gap:4%;text-align:center">
+        <div style="width:43%">
+          <div style="position:relative;aspect-ratio:16/10;border-radius:10px 10px 3px 3px;background:var(--bg);border:1.5px solid var(--ink);padding:6%;overflow:hidden;display:flex;flex-direction:column;gap:8%">
+            <div style="display:flex;gap:5px"><span style="width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink)"></span><span style="width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink)"></span><span style="width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink)"></span></div>
+            <div style="height:5%;width:62%;background:var(--soft)"></div>
+            <div style="height:5%;width:84%;background:var(--soft)"></div>
+            <div style="height:5%;width:46%;background:var(--soft)"></div>
+            <div style="height:5%;width:70%;background:var(--soft)"></div>
+            <div data-anim="glow-a" style="position:absolute;inset:0;border-radius:inherit;border:4px solid var(--accent);opacity:1"></div>
+          </div>
+          <div style="height:10px;margin:0 -5%;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;background:var(--bg)"></div>
+          <div style="margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:12px">A — macOS</div>
+        </div>
+        <div style="width:50%">
+          <div style="position:relative;aspect-ratio:16/9;border-radius:6px;background:var(--bg);border:1.5px solid var(--ink);overflow:hidden;display:flex;flex-direction:column">
+            <div style="flex:1;padding:6%;display:flex;gap:5%">
+              <div style="flex:1;border:1.5px solid var(--soft)"></div>
+              <div style="flex:1.4;display:flex;flex-direction:column;gap:12%;padding-top:4%"><div style="height:8%;width:80%;background:var(--soft)"></div><div style="height:8%;width:55%;background:var(--soft)"></div><div style="height:8%;width:68%;background:var(--soft)"></div></div>
+            </div>
+            <div style="height:11%;border-top:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:7px;height:7px;border:1.5px solid var(--ink)"></span><span style="width:7px;height:7px;border:1.5px solid var(--ink)"></span><span style="width:7px;height:7px;border:1.5px solid var(--ink)"></span><span style="width:7px;height:7px;border:1.5px solid var(--ink)"></span></div>
+            <div data-anim="glow-b" style="position:absolute;inset:0;border-radius:inherit;border:4px solid var(--accent);opacity:0"></div>
+          </div>
+          <div style="width:10%;height:18px;margin:0 auto;border:1.5px solid var(--ink);border-top:0;border-bottom:0;background:var(--bg)"></div>
+          <div style="width:32%;height:8px;margin:0 auto;border:1.5px solid var(--ink);background:var(--bg)"></div>
+          <div style="margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:12px">B — Windows</div>
+        </div>
+        <div data-anim="cursor" style="position:absolute;left:30%;top:36%;width:clamp(18px,3vw,28px);aspect-ratio:3/4;filter:drop-shadow(1.5px 0 0 var(--bg)) drop-shadow(-1.5px 0 0 var(--bg)) drop-shadow(0 1.5px 0 var(--bg)) drop-shadow(0 -1.5px 0 var(--bg))">
+          <sc-if value="{{ kbmOn }}" hint-placeholder-val="{{ true }}">
+            <div style="width:100%;height:100%;background:var(--ink);clip-path:polygon(0 0,0 80%,24% 61%,40% 97%,55% 90%,39% 56%,72% 56%)"></div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ badgeOn }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;pointer-events:none">
+            <div style="position:absolute;left:30%;right:32%;top:34%;height:0;border-top:1.5px dashed var(--ink)"><span data-anim="flow" style="position:absolute;top:-6px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--accent);border:1.5px solid var(--ink);opacity:0"></span><span data-anim="flow" style="position:absolute;top:-6px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--accent);border:1.5px solid var(--ink);opacity:0"></span><span data-anim="flow" style="position:absolute;top:-6px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--accent);border:1.5px solid var(--ink);opacity:0"></span></div>
+            <div style="position:absolute;left:23%;top:34%;transform:translate(-50%,-50%);width:clamp(36px,6vw,56px);aspect-ratio:1;border-radius:50%;background:var(--accent);border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center">
+              <span data-anim="ring" style="position:absolute;inset:-2px;border-radius:50%;border:1.5px solid var(--ink);opacity:0"></span>
+              <sc-if value="{{ micOn }}" hint-placeholder-val="{{ false }}"><span style="display:block;width:50%;height:50%;background:#141210;mask:url(icons/mic.svg) center/contain no-repeat"></span></sc-if>
+              <sc-if value="{{ spkOn }}" hint-placeholder-val="{{ false }}"><span style="display:block;width:50%;height:50%;background:#141210;mask:url(icons/volume-2.svg) center/contain no-repeat"></span></sc-if>
+              <sc-if value="{{ camOn }}" hint-placeholder-val="{{ false }}"><span style="display:block;width:50%;height:50%;background:#141210;mask:url(icons/video.svg) center/contain no-repeat"></span></sc-if>
+              <span style="position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:clamp(10px,1.5vw,12px);background:var(--ink);color:var(--bg);padding:2px 8px">{{ leftLabel }}</span>
+            </div>
+            <sc-if value="{{ circleOutOn }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:74.5%;top:34%;transform:translate(-50%,-50%);width:clamp(36px,6vw,56px);aspect-ratio:1;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center">
+                <span style="display:block;width:50%;height:50%;background:var(--ink);mask:url(icons/audio-lines.svg) center/contain no-repeat"></span>
+                <span style="position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:clamp(10px,1.5vw,12px);background:var(--ink);color:var(--bg);padding:2px 8px">{{ rightLabel }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ camOn }}" hint-placeholder-val="{{ false }}">
+              <span data-anim="live" style="position:absolute;left:23%;top:10.5%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:var(--accent);border:1.5px solid var(--ink)"></span>
+              <div data-anim="pop" style="position:absolute;left:56%;top:7%;width:37%;height:58%;display:flex;flex-direction:column;border:1.5px solid var(--ink);background:var(--bg);box-shadow:4px 4px 0 var(--ink);overflow:hidden;text-align:left">
+                <div style="flex:none;display:flex;align-items:center;gap:6px;padding:0 8px;height:22%;min-height:18px;border-bottom:1.5px solid var(--ink);font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.3vw,11px);white-space:nowrap;overflow:hidden">
+                  <span style="flex:none;width:6px;height:6px;border:1.5px solid var(--ink)"></span>
+                  <span style="overflow:hidden;text-overflow:ellipsis">Video call · MacBook camera</span>
+                </div>
+                <div style="position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;background:var(--soft)">
+                  <span style="display:block;height:82%;aspect-ratio:1;background:var(--ink);mask:url(icons/user-round.svg) center bottom/contain no-repeat"></span>
+                  <span style="position:absolute;left:6px;top:6px;display:inline-flex;align-items:center;gap:4px;padding:1px 6px;background:var(--ink);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:clamp(8px,1.2vw,10px)"><span data-anim="live" style="width:5px;height:5px;border-radius:50%;background:var(--accent)"></span>LIVE</span>
+                </div>
+              </div>
+              <span style="position:absolute;left:74.5%;top:calc(65% + 10px);transform:translateX(-50%);white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:clamp(10px,1.5vw,12px);background:var(--ink);color:var(--bg);padding:2px 8px">Camera output</span>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    <figcaption style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px 32px;margin-top:16px">
+      <div style="flex:1 1 300px;min-width:0">
+        <p aria-live="polite" style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;min-height:42px">{{ modeCaption }}</p>
+        <div aria-hidden="true" style="width:120px;height:3px;margin-top:8px;background:var(--soft);overflow:hidden;transition:opacity .3s"><div data-anim="cycle" style="width:100%;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left"></div></div>
+      </div>
+      <div role="group" aria-label="Choose what to share in the demo" style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" aria-pressed="{{ kbmOn }}" onClick="{{ pickKbm }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:3px;border:1.5px solid var(--ink);font:500 13px 'IBM Plex Mono',monospace;cursor:pointer;background:{{ kbmBg }};color:{{ kbmFg }}"><span aria-hidden="true" style="display:block;width:17px;height:17px;background:currentColor;mask:url(icons/keyboard.svg) center/contain no-repeat"></span>Keyboard and mouse</button>
+        <button type="button" aria-pressed="{{ micOn }}" onClick="{{ pickMic }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:3px;border:1.5px solid var(--ink);font:500 13px 'IBM Plex Mono',monospace;cursor:pointer;background:{{ micBg }};color:{{ micFg }}"><span aria-hidden="true" style="display:block;width:17px;height:17px;background:currentColor;mask:url(icons/mic.svg) center/contain no-repeat"></span>Microphone</button>
+        <button type="button" aria-pressed="{{ spkOn }}" onClick="{{ pickSpk }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:3px;border:1.5px solid var(--ink);font:500 13px 'IBM Plex Mono',monospace;cursor:pointer;background:{{ spkBg }};color:{{ spkFg }}"><span aria-hidden="true" style="display:block;width:17px;height:17px;background:currentColor;mask:url(icons/volume-2.svg) center/contain no-repeat"></span>Speakers</button>
+        <button type="button" aria-pressed="{{ camOn }}" onClick="{{ pickCam }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:3px;border:1.5px solid var(--ink);font:500 13px 'IBM Plex Mono',monospace;cursor:pointer;background:{{ camBg }};color:{{ camFg }}"><span aria-hidden="true" style="display:block;width:17px;height:17px;background:currentColor;mask:url(icons/video.svg) center/contain no-repeat"></span>Camera</button>
+      </div>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="download" data-screen-label="Download" aria-labelledby="dl-h" style="max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(64px,9vw,120px)">
+  <div style="display:flex;justify-content:space-between;gap:16px;border-top:3px solid var(--ink);padding-top:12px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em"><span>01</span><span>Download</span></div>
+  <h2 id="dl-h" style="margin:clamp(20px,3vw,36px) 0 clamp(24px,3vw,40px);font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800">Download {{ version }}</h2>
+  <div style="border-top:1.5px solid var(--ink)">
+    <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
+      <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">macOS</h3><sc-if value="{{ isMac }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
+      <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">macOS 12 or later</p>
+      <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
+        <a download href="{{ dmgUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">.dmg</strong><span>v{{ version }} · {{ sizeDmg }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+      </div>
+    </div>
+    <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
+      <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">Windows</h3><sc-if value="{{ isWin }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
+      <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">x64 and ARM installers</p>
+      <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
+        <a download href="{{ winX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .exe</strong><span>v{{ version }} · {{ sizeWinX64 }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ winArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .exe</strong><span>v{{ version }} · {{ sizeWinArm }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+      </div>
+    </div>
+    <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
+      <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">Linux</h3><sc-if value="{{ isLinux }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
+      <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">x64 and ARM installers</p>
+      <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
+        <a download href="{{ linX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .run</strong><span>v{{ version }} · {{ sizeLinX64 }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ linArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .run</strong><span>v{{ version }} · {{ sizeLinArm }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:20px;font-size:17px">
+    <p style="margin:0"><strong>Installing on your other computer?</strong> Copy the download link and open it there.</p>
+    <button type="button" onClick="{{ copyLink }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:1.5px solid var(--ink);background:none;color:var(--ink);font:500 14px 'IBM Plex Mono',monospace;cursor:pointer" style-hover="border-bottom-color:var(--accent)"><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/copy.svg) center/contain no-repeat"></span><span aria-live="polite">{{ copyLabel }}</span></button>
+  </div>
+</section>
+
+<section id="features" data-screen-label="Features" aria-labelledby="ft-h" style="max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(64px,9vw,120px)">
+  <div style="display:flex;justify-content:space-between;gap:16px;border-top:3px solid var(--ink);padding-top:12px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em"><span>02</span><span>Features</span></div>
+  <h2 id="ft-h" style="margin:clamp(20px,3vw,36px) 0 clamp(24px,3vw,40px);max-width:900px;font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800;text-wrap:balance">Everything on your desk, shared.</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:clamp(24px,4vw,56px)">
+    <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
+      <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/keyboard.svg) center/contain no-repeat"></span>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">Share keyboard and mouse</h3><p style="margin:0;color:var(--muted)">Push the cursor past the edge of one screen and keep typing on the next computer.</p></div>
+    </article>
+    <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
+      <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/mic.svg) center/contain no-repeat"></span>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">Share mic, speakers and camera</h3><p style="margin:0;color:var(--muted)">One microphone, one set of speakers and one camera work for every computer.</p></div>
+    </article>
+    <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
+      <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/key-round.svg) center/contain no-repeat"></span>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">No Host/Client setup</h3><p style="margin:0;color:var(--muted)">Type the same passphrase on each PC. There are no roles to assign.</p></div>
+    </article>
+    <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
+      <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/refresh-cw.svg) center/contain no-repeat"></span>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">Auto-reconnect after restart</h3><p style="margin:0;color:var(--muted)">Reboot a machine and it rejoins the others on its own.</p></div>
+    </article>
+    <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
+      <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/sliders-horizontal.svg) center/contain no-repeat"></span>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">Settings synced across computers</h3><p style="margin:0;color:var(--muted)">Change a setting once and every connected computer picks it up.</p></div>
+    </article>
+    <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
+      <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/shield-check.svg) center/contain no-repeat"></span>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">Private</h3><p style="margin:0;color:var(--muted)">Everything stays on your local network.</p></div>
+    </article>
+  </div>
+</section>
+
+<section id="how" data-screen-label="How it works" aria-labelledby="how-h" style="max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(64px,9vw,120px)">
+  <div style="display:flex;justify-content:space-between;gap:16px;border-top:3px solid var(--ink);padding-top:12px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em"><span>03</span><span>Three steps</span></div>
+  <h2 id="how-h" style="margin:clamp(20px,3vw,36px) 0 clamp(24px,3vw,40px);font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800">How it works</h2>
+  <ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px 0">
+    <li data-reveal style="padding:0 clamp(16px,2.5vw,32px);border-left:1.5px solid var(--ink)">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
+        <span aria-hidden="true" style="font-size:clamp(88px,11vw,140px);font-weight:800;line-height:.8;letter-spacing:-0.06em;color:var(--accent)">1</span>
+        <div aria-hidden="true" style="display:flex;gap:10px">
+          <div style="width:52px;height:52px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden"><span data-anim="drop" style="display:block;width:24px;height:24px;background:var(--ink);mask:url(icons/arrow-down-to-line.svg) center/contain no-repeat"></span></div>
+          <div style="width:52px;height:52px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden"><span data-anim="drop" style="display:block;width:24px;height:24px;background:var(--ink);mask:url(icons/arrow-down-to-line.svg) center/contain no-repeat"></span></div>
+        </div>
+      </div>
+      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Install on each computer</h3>
+      <p style="margin:0;color:var(--muted)">Run the installer on every machine you want to control.</p>
+    </li>
+    <li data-reveal style="padding:0 clamp(16px,2.5vw,32px);border-left:1.5px solid var(--ink)">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
+        <span aria-hidden="true" style="font-size:clamp(88px,11vw,140px);font-weight:800;line-height:.8;letter-spacing:-0.06em;color:var(--accent)">2</span>
+        <div aria-hidden="true" style="display:flex;flex-direction:column;gap:6px;width:150px">
+          <div style="height:32px;border:1.5px solid var(--ink);display:flex;align-items:center;padding:0 8px;font-family:'IBM Plex Mono',monospace;font-size:15px"><span data-anim="type" style="display:inline-block;overflow:hidden;white-space:nowrap;width:9ch">•••••••••</span><span data-anim="caret" style="width:2px;height:16px;background:var(--accent)"></span></div>
+          <div style="height:32px;border:1.5px solid var(--ink);display:flex;align-items:center;padding:0 8px;font-family:'IBM Plex Mono',monospace;font-size:15px"><span data-anim="type" style="display:inline-block;overflow:hidden;white-space:nowrap;width:9ch">•••••••••</span><span data-anim="caret" style="width:2px;height:16px;background:var(--accent)"></span></div>
+        </div>
+      </div>
+      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Type the same passphrase</h3>
+      <p style="margin:0;color:var(--muted)">Use one passphrase everywhere. That is the whole pairing step.</p>
+    </li>
+    <li data-reveal style="padding:0 clamp(16px,2.5vw,32px);border-left:1.5px solid var(--ink)">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
+        <span aria-hidden="true" style="font-size:clamp(88px,11vw,140px);font-weight:800;line-height:.8;letter-spacing:-0.06em;color:var(--accent)">3</span>
+        <div aria-hidden="true" style="position:relative;margin:0 12px 8px 0">
+          <span data-anim="pulse" style="position:absolute;inset:0;border:1.5px solid var(--ink);opacity:0"></span>
+          <div style="position:relative;display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px"><span style="display:block;width:17px;height:17px;background:currentColor;mask:url(icons/link.svg) center/contain no-repeat"></span>Connect</div>
+        </div>
+      </div>
+      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Press Connect</h3>
+      <p style="margin:0;color:var(--muted)">The computers find each other on your network and link up.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="setup" data-screen-label="Setup help" aria-labelledby="su-h" style="max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(64px,9vw,120px)">
+  <div style="display:flex;justify-content:space-between;gap:16px;border-top:3px solid var(--ink);padding-top:12px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em"><span>04</span><span>Permissions</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:24px 64px;margin-top:clamp(20px,3vw,36px)">
+    <div style="flex:1 1 320px;min-width:0">
+      <h2 id="su-h" style="margin:0 0 16px;font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800">Setup help</h2>
+      <p style="margin:0 0 24px;color:var(--muted);max-width:380px">Each OS asks for a few permissions the first time.</p>
+      <div role="tablist" aria-label="Operating system" onKeyDown="{{ onTabKey }}" style="display:inline-flex;border:1.5px solid var(--ink);border-radius:3px">
+        <button role="tab" id="tab-mac" aria-controls="panel-setup" aria-selected="{{ macSelected }}" tabindex="{{ macTabIndex }}" onClick="{{ pickMac }}" style="min-height:46px;padding:0 22px;border:0;font:500 14px 'IBM Plex Mono',monospace;cursor:pointer;background:{{ macBg }};color:{{ macFg }}">macOS</button>
+        <button role="tab" id="tab-win" aria-controls="panel-setup" aria-selected="{{ winSelected }}" tabindex="{{ winTabIndex }}" onClick="{{ pickWin }}" style="min-height:46px;padding:0 22px;border:0;border-left:1.5px solid var(--ink);font:500 14px 'IBM Plex Mono',monospace;cursor:pointer;background:{{ winBg }};color:{{ winFg }}">Windows</button>
+      </div>
+    </div>
+    <div role="tabpanel" id="panel-setup" aria-labelledby="{{ activeTabId }}" tabindex="0" style="flex:1.4 1 380px;min-width:0;border-top:1.5px solid var(--ink)">
+      <sc-if value="{{ macSelected }}" hint-placeholder-val="{{ true }}">
+        <ol style="list-style:none;margin:0;padding:0">
+          <li style="display:flex;gap:16px;padding:20px 0;border-bottom:1.5px solid var(--ink)"><span aria-hidden="true" style="flex:none;margin-top:5px;width:20px;height:20px;border:1.5px solid var(--ink)"></span><div><h3 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.02em">Accessibility</h3><p style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">System Settings → Privacy &amp; Security → Accessibility. Turn on FAI DeskLink.</p></div></li>
+          <li style="display:flex;gap:16px;padding:20px 0;border-bottom:1.5px solid var(--ink)"><span aria-hidden="true" style="flex:none;margin-top:5px;width:20px;height:20px;border:1.5px solid var(--ink)"></span><div><h3 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.02em">Input Monitoring</h3><p style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">System Settings → Privacy &amp; Security → Input Monitoring. Turn on FAI DeskLink.</p></div></li>
+          <li style="display:flex;gap:16px;padding:20px 0;border-bottom:1.5px solid var(--ink)"><span aria-hidden="true" style="flex:none;margin-top:5px;width:20px;height:20px;border:1.5px solid var(--ink)"></span><div><h3 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.02em">Firewall</h3><p style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">When macOS asks, allow FAI DeskLink to accept incoming connections.</p></div></li>
+        </ol>
+      </sc-if>
+      <sc-if value="{{ winSelected }}" hint-placeholder-val="{{ false }}">
+        <ol style="list-style:none;margin:0;padding:0">
+          <li style="display:flex;gap:16px;padding:20px 0;border-bottom:1.5px solid var(--ink)"><span aria-hidden="true" style="flex:none;margin-top:5px;width:20px;height:20px;border:1.5px solid var(--ink)"></span><div><h3 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.02em">Set network to Private</h3><p style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">Settings → Network &amp; Internet → your connection → Network profile type → Private.</p></div></li>
+          <li style="display:flex;gap:16px;padding:20px 0;border-bottom:1.5px solid var(--ink)"><span aria-hidden="true" style="flex:none;margin-top:5px;width:20px;height:20px;border:1.5px solid var(--ink)"></span><div><h3 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.02em">Allow through firewall</h3><p style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">When Windows Security asks, tick Private networks and choose Allow access.</p></div></li>
+        </ol>
+      </sc-if>
+    </div>
+  </div>
+</section>
+
+<section id="open-source" data-screen-label="Open source" aria-labelledby="os-h" style="background:var(--accent);color:#141210;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)">
+  <div style="max-width:1240px;margin:0 auto;padding:clamp(48px,8vw,104px) clamp(18px,4vw,40px);display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-end">
+    <div style="flex:1.5 1 420px;min-width:0">
+      <p style="margin:0 0 20px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em">05 — Open source</p>
+      <h2 id="os-h" style="margin:0;font-size:clamp(44px,8.5vw,116px);letter-spacing:-0.05em;line-height:.9;font-weight:800">Free forever.<br>MIT-style open source.</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:36px">
+        <a href="{{ repoUrl }}" style="display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:3px;background:#141210;color:#EFEBE3;font-weight:700;text-decoration:none;transition:transform .15s" style-hover="transform:translate(-2px,-2px)"><span aria-hidden="true" style="display:block;width:18px;height:18px;background:currentColor;mask:url(icons/git-pull-request.svg) center/contain no-repeat"></span>Contribute</a>
+        <a href="{{ issuesUrl }}" style="display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:3px;border:1.5px solid #141210;color:#141210;font-weight:700;text-decoration:none" style-hover="background:#141210;color:#EFEBE3"><span aria-hidden="true" style="display:block;width:18px;height:18px;background:currentColor;mask:url(icons/bug.svg) center/contain no-repeat"></span>Report an issue</a>
+      </div>
+    </div>
+    <a href="{{ repoUrl }}" style="flex:1 1 300px;min-width:0;display:block;background:#141210;color:#EFEBE3;padding:22px;text-decoration:none;box-shadow:6px 6px 0 rgba(20,18,16,.35);transform:rotate(1.2deg);transition:transform .2s" style-hover="transform:rotate(0deg)">
+      <div style="display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:15px;overflow-wrap:anywhere"><span aria-hidden="true" style="flex:none;display:block;width:20px;height:20px;background:currentColor;mask:url(icons/github.svg) center/contain no-repeat"></span><span>{{ repo }}</span></div>
+      <p style="margin:14px 0 18px;font-size:16px;color:#C9C2B8">One keyboard, mouse, microphone, speakers and camera for several computers on your local network.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#C9C2B8">
+        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/star.svg) center/contain no-repeat"></span><span>{{ starLabel }}</span></span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/scale.svg) center/contain no-repeat"></span>MIT-style</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/tag.svg) center/contain no-repeat"></span>v{{ version }}</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section id="faq" data-screen-label="FAQ" aria-labelledby="faq-h" style="max-width:1240px;margin:0 auto;padding:clamp(64px,9vw,120px) clamp(18px,4vw,40px)">
+  <div style="display:flex;flex-wrap:wrap;gap:24px 64px">
+    <div style="flex:1 1 260px;min-width:0">
+      <p style="margin:0 0 16px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em">06 — Questions</p>
+      <h2 id="faq-h" style="margin:0;font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800">FAQ</h2>
+    </div>
+    <div style="flex:2 1 420px;min-width:0;border-top:1.5px solid var(--ink)">
+      <details style="border-bottom:1.5px solid var(--ink)">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Is it safe?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">The code is open source, so anyone can read it. Computers only link when they share the same passphrase, and everything stays on your local network.</p>
+      </details>
+      <details style="border-bottom:1.5px solid var(--ink)">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Does it need internet?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">No. It works over your local network. You only need internet to download the installer.</p>
+      </details>
+      <details style="border-bottom:1.5px solid var(--ink)">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Which OS versions?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">macOS 12 or later, Windows on x64 and ARM, and Linux on x64 and ARM.</p>
+      </details>
+      <details style="border-bottom:1.5px solid var(--ink)">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Is it free?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">Yes. Free forever, with the source on GitHub under an MIT-style licence.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer style="background:var(--ink);color:var(--bg);overflow:hidden">
+  <div style="max-width:1240px;margin:0 auto;padding:clamp(48px,7vw,88px) clamp(18px,4vw,40px) 0">
+    <div style="display:flex;flex-wrap:wrap;gap:40px 64px">
+      <div style="flex:2 1 320px;min-width:0">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span aria-hidden="true" style="position:relative;flex:none;width:36px;height:28px;display:block">
+            <span style="position:absolute;left:0;top:0;width:23px;height:17px;border:2.5px solid var(--bg)"></span>
+            <span style="position:absolute;right:0;bottom:0;width:23px;height:17px;background:var(--accent);border:2.5px solid var(--bg)"></span>
+          </span>
+          <span style="font-weight:800;font-size:22px;letter-spacing:-0.03em">FAI DeskLink</span>
+        </div>
+        <p style="margin:18px 0 24px;max-width:380px;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-0.03em;line-height:1.1">One keyboard. Every computer.</p>
+        <a href="{{ downloadUrl }}" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:3px;background:var(--accent);color:#141210;font-weight:700;text-decoration:none;box-shadow:5px 5px 0 var(--bg);transition:transform .15s,box-shadow .15s" style-hover="transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--bg)"><span aria-hidden="true" style="display:block;width:18px;height:18px;background:currentColor;mask:url(icons/download.svg) center/contain no-repeat"></span><span>Download for {{ os }}</span></a>
+      </div>
+      <nav aria-label="Product" style="flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:17px">
+        <h3 style="margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:var(--bg);display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:8px;height:8px;background:var(--accent)"></span>Product</h3>
+        <a href="#download" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Download</a>
+        <a href="#features" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Features</a>
+        <a href="#how" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">How it works</a>
+        <a href="#setup" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Setup help</a>
+        <a href="#faq" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">FAQ</a>
+      </nav>
+      <nav aria-label="Project" style="flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:17px">
+        <h3 style="margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:var(--bg);display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:8px;height:8px;background:var(--accent)"></span>Project</h3>
+        <a href="{{ repoUrl }}" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">GitHub</a>
+        <a href="{{ distUrl }}" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">All downloads</a>
+        <a href="{{ licenseUrl }}" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">License</a>
+        <a href="{{ issuesUrl }}" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Report an issue</a>
+      </nav>
+      <div style="flex:1 1 150px;min-width:0">
+        <h3 style="margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:var(--bg);display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:8px;height:8px;background:var(--accent)"></span>Privacy</h3>
+        <p style="margin:0;font-size:17px">No data collected. Nothing leaves your network.</p>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;margin-top:clamp(40px,6vw,72px);padding-top:16px;border-top:1.5px solid var(--bg);font-family:'IBM Plex Mono',monospace;font-size:13px">
+      <p style="margin:0">Developed by Muhammad Faizan · Powered by FAI</p>
+      <p style="margin:0">v{{ version }} · MIT-style licence</p>
+      <a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--bg);text-decoration:none" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Back to top<span aria-hidden="true" style="display:block;width:15px;height:15px;background:currentColor;mask:url(icons/arrow-up.svg) center/contain no-repeat"></span></a>
+    </div>
+    <div aria-hidden="true" style="margin-top:clamp(24px,4vw,48px);font-size:clamp(52px,15.5vw,236px);font-weight:800;letter-spacing:-0.06em;line-height:.78;white-space:nowrap;transform:translateY(8%)">FAI <span style="color:var(--accent)">DeskLink</span></div>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;paper&quot;,&quot;night&quot;],&quot;default&quot;:&quot;paper&quot;,&quot;tsType&quot;:&quot;'paper' | 'night'&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E8431A&quot;,&quot;options&quot;:[&quot;#E8431A&quot;,&quot;#0FA36B&quot;,&quot;#E8B400&quot;,&quot;#F0509C&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;repo&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Faidot/FAI-DeskLink&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;heroLoop&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { os: 'macOS', stars: null, tab: 'mac', mode: 'kbm', copied: false };
+  anims = []; heroAnims = []; modeAnims = [];
+  repo() { return this.props.repo ?? 'Faidot/FAI-DeskLink'; }
+  componentDidMount() {
+    const ua = navigator.userAgent || '';
+    const os = /Win/i.test(ua) ? 'Windows' : /Mac|iPhone|iPad/i.test(ua) ? 'macOS' : /Linux|X11/i.test(ua) ? 'Linux' : 'macOS';
+    this.setState({ os, tab: os === 'Windows' ? 'win' : 'mac' });
+    this.applyTheme(); this.fetchStars();
+    this.timer = setTimeout(() => { this.bind(); this.startMotion(); }, 150);
+  }
+  componentDidUpdate(pp) {
+    this.applyTheme();
+    if (pp.repo !== this.props.repo) this.fetchStars();
+    if (pp.heroLoop !== this.props.heroLoop) this.startHero();
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+    if (this.cycleAnim) { this.cycleAnim.onfinish = null; this.cycleAnim.cancel(); }
+    [...this.anims, ...this.heroAnims, ...this.modeAnims].forEach(a => a.cancel());
+    if (this.io) this.io.disconnect();
+  }
+  applyTheme() {
+    const night = (this.props.theme ?? 'paper') === 'night', s = document.documentElement.style;
+    const v = night ? { bg: '#141210', ink: '#EFEBE3', muted: '#ABA398', soft: 'rgba(239,235,227,.16)' } : { bg: '#EFEBE3', ink: '#161412', muted: '#5A544D', soft: 'rgba(22,20,18,.14)' };
+    Object.keys(v).forEach(k => s.setProperty('--' + k, v[k]));
+    s.setProperty('--accent', this.props.accent ?? '#E8431A');
+  }
+  fetchStars() {
+    const repo = this.repo();
+    fetch('https://api.github.com/repos/' + repo).then(r => r.ok ? r.json() : null).then(d => {
+      if (repo === this.repo()) this.setState({ stars: d && typeof d.stargazers_count === 'number' ? d.stargazers_count : null });
+    }).catch(() => {});
+  }
+  reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  all(name) { return document.querySelectorAll('[data-anim="' + name + '"]'); }
+  bind() {
+    document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+      const ic = d.querySelector('summary span'); if (ic) ic.style.transform = d.open ? 'rotate(45deg)' : '';
+    }));
+  }
+  userPick(mode) {
+    this.userPicked = true;
+    if (this.cycleAnim) { this.cycleAnim.onfinish = null; this.cycleAnim.cancel(); }
+    const c = this.all('cycle')[0]; if (c) c.parentNode.style.opacity = '0';
+    this.setMode(mode);
+  }
+  setMode(mode) { this.setState({ mode }, () => { this.startHero(); this.startMode(); }); }
+  startCycle() {
+    const el = this.all('cycle')[0];
+    if (!el || this.userPicked || this.reduced()) return;
+    this.cycleAnim = el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 6500, easing: 'linear' });
+    this.cycleAnim.onfinish = () => {
+      const order = ['kbm', 'mic', 'spk', 'cam'];
+      this.setState({ mode: order[(order.indexOf(this.state.mode) + 1) % 4] }, () => { this.startHero(); this.startMode(); this.startCycle(); });
+    };
+  }
+  startMode() {
+    this.modeAnims.forEach(a => a.cancel()); this.modeAnims = [];
+    if (this.reduced()) return;
+    const add = (name, frames, opts) => this.all(name).forEach((el, i) => this.modeAnims.push(el.animate(frames, typeof opts === 'function' ? opts(i) : opts)));
+    const rev = this.state.mode === 'spk', a = rev ? '100%' : '0%', b = rev ? '0%' : '100%';
+    add('pop', [{ opacity: 0, transform: 'scale(.85) translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    add('live', [{ opacity: 1 }, { opacity: .25 }], { duration: 700, iterations: Infinity, direction: 'alternate' });
+    add('flow', [{ left: a, opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { left: b, opacity: 0 }], i => ({ duration: 1500, delay: i * 500, iterations: Infinity }));
+    add('ring', [{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 1200, iterations: Infinity, easing: 'ease-out' });
+  }
+  startHero() {
+    this.heroAnims.forEach(a => a.cancel()); this.heroAnims = [];
+    if (this.reduced() || (this.props.heroLoop ?? true) === false) return;
+    const run = (name, frames, easing) => this.all(name).forEach(el =>
+      this.heroAnims.push(el.animate(frames, { duration: 3400, iterations: Infinity, direction: 'alternate', easing })));
+    if (this.state.mode !== 'kbm') { run('glow-a', [{ opacity: 1 }, { opacity: 1 }], 'linear'); run('glow-b', [{ opacity: 1 }, { opacity: 1 }], 'linear'); return; }
+    run('cursor', [{ left: '10%', top: '26%' }, { left: '40%', top: '40%', offset: .4 }, { left: '56%', top: '38%', offset: .6 }, { left: '84%', top: '22%' }], 'ease-in-out');
+    run('glow-a', [{ opacity: 1 }, { opacity: 1, offset: .46 }, { opacity: 0, offset: .54 }, { opacity: 0 }], 'linear');
+    run('glow-b', [{ opacity: 0 }, { opacity: 0, offset: .46 }, { opacity: 1, offset: .54 }, { opacity: 1 }], 'linear');
+  }
+  startMotion() {
+    if (this.reduced()) return;
+    this.startHero(); this.startCycle();
+    const run = (name, frames, opts) => this.all(name).forEach((el, i) =>
+      this.anims.push(el.animate(frames, Object.assign({ iterations: Infinity, delay: i * (opts.stagger || 0) }, opts))));
+    run('drop', [{ transform: 'translateY(-40px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: .35 }, { transform: 'translateY(0)', opacity: 1, offset: .8 }, { transform: 'translateY(0)', opacity: 0 }], { duration: 2400, easing: 'cubic-bezier(.2,.8,.2,1)', stagger: 500 });
+    run('type', [{ width: '0ch' }, { width: '9ch', offset: .5 }, { width: '9ch' }], { duration: 3600, easing: 'steps(18,end)', stagger: 250 });
+    run('caret', [{ opacity: 1 }, { opacity: 0 }], { duration: 500, direction: 'alternate', easing: 'steps(1,end)' });
+    run('pulse', [{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.35,1.8)', opacity: 0 }], { duration: 1800, easing: 'ease-out' });
+    if (!('IntersectionObserver' in window)) return;
+    this.io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      this.io.unobserve(e.target); e.target.style.opacity = '';
+      e.target.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach(el => {
+      if (el.getBoundingClientRect().top > window.innerHeight) { el.style.opacity = '0'; this.io.observe(el); }
+    });
+  }
+  renderVals() {
+    const repo = this.repo(), base = 'https://github.com/' + repo, raw = base + '/raw/main/dist/', rel = window.__DL_RELEASE || {}, rf = rel.files || {}, fname = (k, d) => (rf[k] && rf[k].name) || d, fsize = (k) => { const b = rf[k] && rf[k].size; return typeof b === 'number' && b > 0 ? (b / 1e6 < 10 ? (b / 1e6).toFixed(1) : Math.round(b / 1e6)) + ' MB' : ''; }, { os, stars, tab, mode } = this.state;
+    const mac = tab === 'mac', on = 'var(--ink)', onFg = 'var(--bg)', off = 'transparent', offFg = 'var(--ink)';
+    const modes = {
+      kbm: ['Kbm', 'Fig. 1 — Move the cursor past the screen edge and keep typing on the next computer.'],
+      mic: ['Mic', 'Fig. 1 — The microphone plugged into one computer works as the mic on the other.', 'Mic input', 'Mic output'],
+      spk: ['Spk', 'Fig. 1 — Sound from the other computer plays through the speakers on this one.', 'Speaker output', 'Sound input'],
+      cam: ['Cam', 'Fig. 1 — A video call on the Windows PC uses the camera built into the MacBook.', 'Camera input', '']
+    }, mv = { circleOutOn: mode === 'mic' || mode === 'spk', leftLabel: modes[mode][2] || '', rightLabel: modes[mode][3] || '' };
+    Object.keys(modes).forEach(k => {
+      const n = modes[k][0], act = k === mode, low = n.toLowerCase();
+      mv[low + 'On'] = act; mv[low + 'Bg'] = act ? on : off; mv[low + 'Fg'] = act ? onFg : offFg;
+      mv['pick' + n] = () => this.userPick(k);
+    });
+    return {
+      ...mv, badgeOn: mode !== 'kbm', modeCaption: modes[mode][1], os, repo,
+      isMac: os === 'macOS', isWin: os === 'Windows', isLinux: os === 'Linux',
+      copyLabel: this.state.copied ? 'Link copied' : 'Copy download link',
+      copyLink: () => {
+        const url = location.origin + location.pathname + '#download', done = () => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link', url)); else window.prompt('Copy this link', url);
+      },
+      otherOs: ['macOS', 'Windows', 'Linux'].filter(o => o !== os).join(' and '),
+      starLabel: stars == null ? 'Star' : stars >= 1000 ? (stars / 1000).toFixed(1).replace('.0', '') + 'k' : String(stars),
+      version: rel.version || '', sizeDmg: fsize('mac'), sizeWinX64: fsize('windows_x64'), sizeWinArm: fsize('windows_arm64'), sizeLinX64: fsize('linux_x64'), sizeLinArm: fsize('linux_arm64'),
+      repoUrl: base, distUrl: base + '/tree/main/dist', downloadUrl: os === 'Windows' ? raw + fname('windows_x64', 'FAI-DeskLink-Setup-x64.exe') : os === 'Linux' ? raw + fname('linux_x64', 'FAI-DeskLink-Linux-x64.run') : raw + fname('mac', 'FAI-DeskLink-macOS.dmg'),
+      dmgUrl: raw + fname('mac', 'FAI-DeskLink-macOS.dmg'), winX64Url: raw + fname('windows_x64', 'FAI-DeskLink-Setup-x64.exe'), winArmUrl: raw + fname('windows_arm64', 'FAI-DeskLink-Setup-arm64.exe'),
+      linX64Url: raw + fname('linux_x64', 'FAI-DeskLink-Linux-x64.run'), linArmUrl: raw + fname('linux_arm64', 'FAI-DeskLink-Linux-arm64.run'),
+      issuesUrl: base + '/issues/new', licenseUrl: base + '#readme',
+      macSelected: mac, winSelected: !mac, macTabIndex: mac ? 0 : -1, winTabIndex: mac ? -1 : 0,
+      activeTabId: mac ? 'tab-mac' : 'tab-win',
+      macBg: mac ? on : off, macFg: mac ? onFg : offFg, winBg: mac ? off : on, winFg: mac ? offFg : onFg,
+      pickMac: () => this.setState({ tab: 'mac' }), pickWin: () => this.setState({ tab: 'win' }),
+      onTabKey: e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const next = mac ? 'win' : 'mac';
+        this.setState({ tab: next }, () => { const b = document.getElementById('tab-' + next); if (b) b.focus(); });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
