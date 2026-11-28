@@ -2,7 +2,12 @@
   "app": "FAI DeskLink",
   "version": "2.2.0",
   "built": "2026-11-28",
+  "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
+  "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
+  "sha256_mac": "edc94ccd84b1349cb9637be3ee26e45238b1d8e7ccd057039e91bd8d768ffe4a",
+  "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
+  "sha256_windows": "b6dcf4de6e3271700680f01b90c29ca324f5f50cab9f2d08fd67f577a72a3541",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
@@ -10,29 +15,29 @@
       "size": 8028693,
       "sha256": "edc94ccd84b1349cb9637be3ee26e45238b1d8e7ccd057039e91bd8d768ffe4a"
     },
-    "windows-x64": {
+    "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
       "size": 21098496,
-      "sha256": "962dd09597e29f03cad5c39c665f5ca19f716fe2d607bc3f509fd8e079470ec5"
+      "sha256": "b6dcf4de6e3271700680f01b90c29ca324f5f50cab9f2d08fd67f577a72a3541"
     },
-    "windows-arm64": {
+    "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
-      "size": 19404800,
-      "sha256": "11cbf7e995980366265661891e401a4ccff2eafc9a1c664b19e9830a5774805b"
+      "size": 19405312,
+      "sha256": "245b73aeb68294eed68520ede716ba584e27b0a3352ae6a9d1a262a870dc0728"
     },
-    "linux-x64": {
+    "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 3413080,
-      "sha256": "0a744bc53780d18d4a089e6fede1334266eb987e7b3c9fa3a2103954b7ff59ff"
+      "size": 3413073,
+      "sha256": "26f1c468fd014e823511821e20c5e851104dd3967d51d71b5beda5ca6461be5d"
     },
-    "linux-arm64": {
+    "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3099039,
-      "sha256": "bd5505ae9f0b8f12e5d35701a8eca80b678e143ce7ddd91689595c13d248592a"
+      "size": 3099103,
+      "sha256": "e087fb7e41776f6b87aedf7b9563e8e04318bae31b7e6390cf87254fd5446bf6"
     }
   }
 }
