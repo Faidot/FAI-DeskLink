@@ -112,3 +112,37 @@ func TestAddComputerPairsAndLinks(t *testing.T) {
 		t.Fatal("linked again after removing")
 	}
 }
+
+// Computers that were added once connect by themselves when the app starts, even after Pause.
+func TestAddedComputersAutoConnectOnStart(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts two app processes")
+	}
+	idA, idB := newID(), newID()
+	paired := func(me, other, otherID string) func(*Config) {
+		return func(c *Config) {
+			c.Enabled = false // as if Pause / Disconnect had been pressed last time
+			c.ID = map[string]string{"Alpha": idA, "Beta": idB}[me]
+			c.Trusted = map[string]string{other: fpOf(otherID)}
+		}
+	}
+	a := newChild(t, "Alpha", "127.0.0.1:26431", "127.0.0.1:26432", "26441", paired("Alpha", "Beta", idB))
+	b := newChild(t, "Beta", "127.0.0.1:26432", "127.0.0.1:26431", "26442", paired("Beta", "Alpha", idA))
+	waitLong(t, "auto-linked on start", 40*time.Second, func() bool {
+		if n := len(a.state(t)["pairing"].([]any)) + len(b.state(t)["pairing"].([]any)); n > 0 {
+			t.Fatalf("asked to approve computers that were already added")
+		}
+		return a.linked(t) && b.linked(t)
+	})
+	// Pause stops it for now
+	a.post(t, "stop", `{}`)
+	waitLong(t, "paused", 10*time.Second, func() bool { r, _ := a.state(t)["running"].(bool); return !r })
+	time.Sleep(4 * time.Second)
+	if r, _ := a.state(t)["running"].(bool); r {
+		t.Fatal("started again right after Pause")
+	}
+	// …and after a restart it connects again by itself
+	a.stop()
+	startChild(t, a)
+	waitLong(t, "auto-linked after restart", 40*time.Second, func() bool { return a.linked(t) && b.linked(t) })
+}

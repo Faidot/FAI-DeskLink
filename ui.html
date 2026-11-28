@@ -505,12 +505,12 @@ async function diag(){try{const p=await (await api('diag',{})).text();$('diagMsg
 function others(){return ((S&&S.devices)||[]).filter(n=>n!=me())}
 function hero(s){const st=s.status||'Stopped',on=st.startsWith('Connected'),busy=!on&&s.running;
  $('desk').className='desk'+(on?' live':busy?' busy':'');$('led').className='led'+(on?' on':busy?' busy':'');
- $('st').textContent=on?'Linked up':busy?'Looking for your computers…':'Not linked';
- const nc=(s.computers||[]).length-1;let sub=nc>0?'Press Connect to link with your computers.':'Press Add computer to link your first computer.';
+ $('st').textContent=on?'Linked up':busy?'Looking for your computers…':(s.computers||[]).length>1?'Paused':'Not linked';
+ const nc=(s.computers||[]).length-1;let sub=nc>0?'Paused. Your computers connect again by themselves when the app restarts, or press Resume now.':'Press Add computer to link your first computer.';
  const o=others(),k=kbdOwner();
  if(on)sub='Linked to '+(o.length?o.join(', '):'your other computer')+'. Using the keyboard and mouse of '+(k==me()?'this computer':k)+'.';
- else if(busy)sub=/Approve|Waiting|Connecting|Reached/.test(st)?st.replace(/ \(port \d+\)/,''):'Searching the network…';
- $('sub').textContent=sub;$('go').textContent=s.running?'Disconnect':'Connect';$('go').className='go'+(s.running?' stop':'');
+ else if(busy)sub='Connects by itself as soon as your other computer is on with FAI DeskLink running.';
+ $('sub').textContent=sub;$('go').textContent=s.running?(nc>0?'Pause':'Disconnect'):(nc>0?'Resume':'Connect');$('go').className='go'+(s.running?' stop':'');
  let w=0;Object.values(s.monitor||{}).forEach(m=>{const l=last(m.lat);if(l!=null&&l>w)w=l});
  $('mLat').textContent=on&&w>0?Math.round(w)+' ms':on?'OK':busy?'…':'–';$('mTxt').textContent=on?'Linked':busy?'Searching':'Offline'}
 function me(){return (S&&S.config&&S.config.name)||''}

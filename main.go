@@ -106,22 +106,36 @@ func ensureService(addr string) {
 }
 
 // autoStartEngine resumes sharing after login / reboot if it was running before.
+// Computers that were added once always link again by themselves: Pause only lasts until the
+// app or the computer restarts.
 func autoStartEngine(cfg Config) {
-	if !cfg.Enabled {
+	if !cfg.Enabled && len(cfg.Trusted) == 0 {
 		return
 	}
-	for i := 0; i < 6; i++ {
+	if !cfg.Enabled {
+		eng.logf("Connecting to your computers automatically")
+	}
+	wait := 5 * time.Second
+	for i := 0; ; i++ {
+		if paused.Load() || lk.running() { // the user paused or started it meanwhile
+			return
+		}
 		err := startLink(cfg)
 		if err == nil {
 			return
 		}
-		eng.logf("Auto-start: %v", err)
-		if strings.Contains(err.Error(), "permission") {
-			return
+		if i < 3 || i%10 == 0 {
+			eng.logf("Auto-start: %v", err)
 		}
-		time.Sleep(5 * time.Second)
+		time.Sleep(wait) // e.g. a permission not granted yet: keep trying until it is
+		if wait < 30*time.Second {
+			wait *= 2
+		}
 	}
 }
+
+// paused: the user pressed Pause in this run of the app.
+var paused atomic.Bool
 
 var trayPID atomic.Int64
 
@@ -220,6 +234,7 @@ func main() {
 		}
 		c.Peer = strings.TrimSpace(c.Peer)
 		c.Enabled = true
+		paused.Store(false)
 		cfgMu.Lock()
 		keepPersistent(&c, appCfg)
 		if len(strings.TrimSpace(c.Pass)) < 4 { // no key typed: keep this computer's key, or make one
@@ -253,6 +268,7 @@ func main() {
 		w.Write([]byte("ok"))
 	}))
 	mux.HandleFunc("/api/stop", guard(func(w http.ResponseWriter, r *http.Request) {
+		paused.Store(true)
 		linkStop()
 		cfgMu.Lock()
 		appCfg.Enabled = false
