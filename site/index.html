@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./release.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -59,7 +60,7 @@ summary::-webkit-details-marker{display:none}
 <main id="main">
 
 <section data-screen-label="Hero" style="max-width:1240px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(18px,4vw,40px) clamp(48px,7vw,88px)">
-  <p style="display:inline-block;margin:0 0 clamp(20px,3vw,32px);padding:6px 12px;background:var(--accent);color:#141210;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;transform:rotate(-2.5deg)">Free · open source · v2.1.3</p>
+  <p style="display:inline-block;margin:0 0 clamp(20px,3vw,32px);padding:6px 12px;background:var(--accent);color:#141210;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;transform:rotate(-2.5deg)">Free · open source · v{{ version }}</p>
   <h1 style="margin:0;font-size:clamp(50px,11.5vw,148px);line-height:.88;letter-spacing:-0.055em;font-weight:800">One keyboard.<br><span style="background:linear-gradient(transparent 64%,var(--accent) 64%,var(--accent) 92%,transparent 92%)">Every computer.</span></h1>
 
   <div style="display:flex;flex-wrap:wrap;gap:36px 64px;margin-top:clamp(32px,5vw,56px);align-items:flex-start">
@@ -174,29 +175,29 @@ summary::-webkit-details-marker{display:none}
 
 <section id="download" data-screen-label="Download" aria-labelledby="dl-h" style="max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(64px,9vw,120px)">
   <div style="display:flex;justify-content:space-between;gap:16px;border-top:3px solid var(--ink);padding-top:12px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em"><span>01</span><span>Download</span></div>
-  <h2 id="dl-h" style="margin:clamp(20px,3vw,36px) 0 clamp(24px,3vw,40px);font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800">Download 2.1.3</h2>
+  <h2 id="dl-h" style="margin:clamp(20px,3vw,36px) 0 clamp(24px,3vw,40px);font-size:clamp(36px,6.5vw,80px);letter-spacing:-0.045em;line-height:.95;font-weight:800">Download {{ version }}</h2>
   <div style="border-top:1.5px solid var(--ink)">
     <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
       <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">macOS</h3><sc-if value="{{ isMac }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
       <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">macOS 12 or later</p>
       <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
-        <a download href="{{ dmgUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">.dmg</strong><span>v2.1.3 · 8 MB</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ dmgUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">.dmg</strong><span>v{{ version }} · {{ sizeDmg }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
       </div>
     </div>
     <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
       <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">Windows</h3><sc-if value="{{ isWin }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
       <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">x64 and ARM installers</p>
       <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
-        <a download href="{{ winX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .exe</strong><span>v2.1.3 · 22 MB</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
-        <a download href="{{ winArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .exe</strong><span>v2.1.3 · 20 MB</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ winX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .exe</strong><span>v{{ version }} · {{ sizeWinX64 }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ winArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .exe</strong><span>v{{ version }} · {{ sizeWinArm }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
       </div>
     </div>
     <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
       <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">Linux</h3><sc-if value="{{ isLinux }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
       <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">x64 and ARM installers</p>
       <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
-        <a download href="{{ linX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .run</strong><span>v2.1.3 · 3.5 MB</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
-        <a download href="{{ linArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .run</strong><span>v2.1.3 · 3.2 MB</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ linX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .run</strong><span>v{{ version }} · {{ sizeLinX64 }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+        <a download href="{{ linArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .run</strong><span>v{{ version }} · {{ sizeLinArm }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
       </div>
     </div>
   </div>
@@ -322,7 +323,7 @@ summary::-webkit-details-marker{display:none}
       <div style="display:flex;flex-wrap:wrap;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#C9C2B8">
         <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/star.svg) center/contain no-repeat"></span><span>{{ starLabel }}</span></span>
         <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/scale.svg) center/contain no-repeat"></span>MIT-style</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/tag.svg) center/contain no-repeat"></span>v2.1.3</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/tag.svg) center/contain no-repeat"></span>v{{ version }}</span>
       </div>
     </a>
   </div>
@@ -393,7 +394,7 @@ summary::-webkit-details-marker{display:none}
     </div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;margin-top:clamp(40px,6vw,72px);padding-top:16px;border-top:1.5px solid var(--bg);font-family:'IBM Plex Mono',monospace;font-size:13px">
       <p style="margin:0">Developed by Muhammad Faizan · Powered by FAI</p>
-      <p style="margin:0">v2.1.3 · MIT-style licence</p>
+      <p style="margin:0">v{{ version }} · MIT-style licence</p>
       <a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--bg);text-decoration:none" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Back to top<span aria-hidden="true" style="display:block;width:15px;height:15px;background:currentColor;mask:url(icons/arrow-up.svg) center/contain no-repeat"></span></a>
     </div>
     <div aria-hidden="true" style="margin-top:clamp(24px,4vw,48px);font-size:clamp(52px,15.5vw,236px);font-weight:800;letter-spacing:-0.06em;line-height:.78;white-space:nowrap;transform:translateY(8%)">FAI <span style="color:var(--accent)">DeskLink</span></div>
@@ -498,7 +499,7 @@ class Component extends DCLogic {
     });
   }
   renderVals() {
-    const repo = this.repo(), base = 'https://github.com/' + repo, raw = base + '/raw/main/dist/', { os, stars, tab, mode } = this.state;
+    const repo = this.repo(), base = 'https://github.com/' + repo, raw = base + '/raw/main/dist/', rel = window.__DL_RELEASE || {}, rf = rel.files || {}, fname = (k, d) => (rf[k] && rf[k].name) || d, fsize = (k) => { const b = rf[k] && rf[k].size; return typeof b === 'number' && b > 0 ? (b / 1e6 < 10 ? (b / 1e6).toFixed(1) : Math.round(b / 1e6)) + ' MB' : ''; }, { os, stars, tab, mode } = this.state;
     const mac = tab === 'mac', on = 'var(--ink)', onFg = 'var(--bg)', off = 'transparent', offFg = 'var(--ink)';
     const modes = {
       kbm: ['Kbm', 'Fig. 1 — Move the cursor past the screen edge and keep typing on the next computer.'],
@@ -521,9 +522,10 @@ class Component extends DCLogic {
       },
       otherOs: ['macOS', 'Windows', 'Linux'].filter(o => o !== os).join(' and '),
       starLabel: stars == null ? 'Star' : stars >= 1000 ? (stars / 1000).toFixed(1).replace('.0', '') + 'k' : String(stars),
-      repoUrl: base, distUrl: base + '/tree/main/dist', downloadUrl: os === 'Windows' ? raw + 'FAI-DeskLink-Setup-x64.exe' : os === 'Linux' ? raw + 'FAI-DeskLink-Linux-x64.run' : raw + 'FAI-DeskLink-macOS.dmg',
-      dmgUrl: raw + 'FAI-DeskLink-macOS.dmg', winX64Url: raw + 'FAI-DeskLink-Setup-x64.exe', winArmUrl: raw + 'FAI-DeskLink-Setup-arm64.exe',
-      linX64Url: raw + 'FAI-DeskLink-Linux-x64.run', linArmUrl: raw + 'FAI-DeskLink-Linux-arm64.run',
+      version: rel.version || '', sizeDmg: fsize('mac'), sizeWinX64: fsize('windows_x64'), sizeWinArm: fsize('windows_arm64'), sizeLinX64: fsize('linux_x64'), sizeLinArm: fsize('linux_arm64'),
+      repoUrl: base, distUrl: base + '/tree/main/dist', downloadUrl: os === 'Windows' ? raw + fname('windows_x64', 'FAI-DeskLink-Setup-x64.exe') : os === 'Linux' ? raw + fname('linux_x64', 'FAI-DeskLink-Linux-x64.run') : raw + fname('mac', 'FAI-DeskLink-macOS.dmg'),
+      dmgUrl: raw + fname('mac', 'FAI-DeskLink-macOS.dmg'), winX64Url: raw + fname('windows_x64', 'FAI-DeskLink-Setup-x64.exe'), winArmUrl: raw + fname('windows_arm64', 'FAI-DeskLink-Setup-arm64.exe'),
+      linX64Url: raw + fname('linux_x64', 'FAI-DeskLink-Linux-x64.run'), linArmUrl: raw + fname('linux_arm64', 'FAI-DeskLink-Linux-arm64.run'),
       issuesUrl: base + '/issues/new', licenseUrl: base + '#readme',
       macSelected: mac, winSelected: !mac, macTabIndex: mac ? 0 : -1, winTabIndex: mac ? -1 : 0,
       activeTabId: mac ? 'tab-mac' : 'tab-win',
