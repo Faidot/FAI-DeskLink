@@ -4,38 +4,38 @@
   "built": "2026-11-28",
   "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
-  "mac": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-macOS.dmg",
+  "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "1f2e7602ac07e055ebf12428fca411844d8c9aee71a25f80c272a7405e4752af",
-  "windows": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-Setup-x64.exe",
+  "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
   "sha256_windows": "807c1d754b512ac5f7286712fc7f292ff0a74acafef779c67611020b1fb8e457",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-macOS.dmg",
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
       "size": 7652532,
       "sha256": "1f2e7602ac07e055ebf12428fca411844d8c9aee71a25f80c272a7405e4752af"
     },
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-Setup-x64.exe",
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
       "size": 21185536,
       "sha256": "807c1d754b512ac5f7286712fc7f292ff0a74acafef779c67611020b1fb8e457"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-Setup-arm64.exe",
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
       "size": 19486208,
       "sha256": "78aef3b6b53b147b9e0ccf68bde08da0304a5113c2ad48ce7ac3f57533f7f245"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-Linux-x64.run",
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
       "size": 3424626,
       "sha256": "6c233b584b2f7777bd6428249f80c4c94a4c979c110ab84ba1fe380da36c9c1c"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/meeting-audio/dist/FAI-DeskLink-Linux-arm64.run",
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
       "size": 3110618,
       "sha256": "dbfe23b8606cf110d057499259da7953fa284bd896072b0a306ab38b162815ad"
     }
