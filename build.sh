@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.1.2
+V=2.1.3
 MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
 rm -rf build dist/*.exe dist/*.run; [ $MAC = 1 ] && rm -f dist/*.dmg; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # ---- Windows
@@ -47,7 +47,7 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleIdentifier</key><string>com.terafort.kmshare</string><key>CFBundleExecutable</key><string>KMShare</string>
 <key>CFBundlePackageType</key><string>APPL</string><key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleVersion</key><string>$V</string>
 <key>CFBundleShortVersionString</key><string>$V</string><key>LSMinimumSystemVersion</key><string>11.0</string>
-<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict><key>NSHighResolutionCapable</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict><key>NSHighResolutionCapable</key><true/><key>NSHumanReadableCopyright</key><string>Copyright © FAI</string>
 <key>NSMicrophoneUsageDescription</key><string>FAI DeskLink sends your microphone to your other computer when you turn on "Share my microphone".</string>
 <key>NSCameraUsageDescription</key><string>FAI DeskLink shows your camera on your other computer when you turn on "Share my camera".</string>
 <key>NSLocalNetworkUsageDescription</key><string>FAI DeskLink connects to your other computers on this network to share the keyboard, mouse, clipboard, files, sound and camera.</string>
