@@ -82,4 +82,19 @@ if [ -n "$MAC_SIGN_ID" ]; then
   fi
 fi
 else echo "Not on macOS: kept the existing dist/FAI-DeskLink-macOS.dmg (build it on a Mac or with GitHub Actions)"; fi
+# ---- dist/latest.json: what the website reads to show the newest version and download links
+V=$V python3 - <<'PY'
+import hashlib, json, os, time
+base = "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/"
+plat = {"FAI-DeskLink-macOS.dmg": "mac", "FAI-DeskLink-Setup-x64.exe": "windows-x64", "FAI-DeskLink-Setup-arm64.exe": "windows-arm64",
+        "FAI-DeskLink-Linux-x64.run": "linux-x64", "FAI-DeskLink-Linux-arm64.run": "linux-arm64"}
+files = {}
+for name, key in plat.items():
+    path = "dist/" + name
+    if os.path.exists(path):
+        b = open(path, "rb").read()
+        files[key] = {"name": name, "url": base + name, "size": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+json.dump({"app": "FAI DeskLink", "version": os.environ["V"], "built": time.strftime("%Y-%m-%d"),
+           "repo": "https://github.com/Faidot/FAI-DeskLink", "files": files}, open("dist/latest.json", "w"), indent=2)
+PY
 rm -rf build; ls -lh dist

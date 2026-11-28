@@ -56,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/FAI-DeskLink-macOS.dmg
+          git add dist/FAI-DeskLink-macOS.dmg dist/latest.json
           git diff --cached --quiet && exit 0
           git commit -m "Build macOS DMG for ${GITHUB_SHA::7} [skip ci]"
           git push
