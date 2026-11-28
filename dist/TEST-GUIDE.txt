@@ -1,0 +1,362 @@
+FAI DeskLink 2.0.0 (formerly FAI KM Share) - step-by-step test guide
+=====================================================================
+
+Files to install (folder dist/):
+  Mac:      FAI-DeskLink-macOS.dmg
+  Windows:  FAI-DeskLink-Setup-x64.exe     (ARM laptops: FAI-DeskLink-Setup-arm64.exe)
+  Linux:    FAI-DeskLink-Linux-x64.run     (ARM: FAI-DeskLink-Linux-arm64.run)
+Install 2.0.0 on EVERY computer. Sound, camera and the Setup tab need 2.0.0 on both sides.
+Your settings, passphrase and approved computers are kept when you upgrade.
+
+Status key:
+  [MAC TESTED]  checked on this Mac with real hardware
+  [AUTO]        checked by automated tests over a real encrypted connection (fake sound/screens)
+  [BUILT ONLY]  compiled and checked, but never run on that system - please test carefully
+
+WHAT'S NEW IN 2.0.0
+-------------------
+ - New name: FAI DeskLink (the Mac installer moves the old "FAI KM Share" app to the Trash;
+   Windows Setup replaces the old shortcuts).
+ - New look: redesigned window, light and dark, with tabs Connect / Screens / Sound & Camera /
+   Files / Monitor / Setup / Settings / Activity.
+ - Setup tab + installers that ask for every permission (see A).
+ - Sound & Camera: share microphone, computer sound, speakers and camera (see B).
+ - Linux version (x64 and ARM) with its own installer (see C).
+
+A. INSTALL AND PERMISSIONS
+--------------------------
+Mac [MAC TESTED: install, upgrade, permissions list]
+  1. Menu bar icon > Quit FAI KM Share completely (old version).
+  2. Open FAI-DeskLink-macOS.dmg, drag FAI DeskLink to Applications, open it (first time: right-click > Open).
+  3. Expected: the window opens on the Setup tab, with a list:
+       Accessibility, Input Monitoring  - green "ready" if you allowed them before
+       Microphone, Camera               - press Allow: macOS asks "FAI DeskLink would like to access..."
+                                          > OK. The row turns green within a few seconds.
+       Local Network                    - information only (macOS asks the first time computers connect)
+       Open at login                    - green, or press Turn on
+  4. Press "Done - go to Connect". Expected: Connect tab; it reconnects to your PC by itself.
+Windows [BUILT ONLY]
+  1. Run FAI-DeskLink-Setup-x64.exe. Expected, in order:
+       Welcome > Yes
+       Step 1 Start with Windows > Yes
+       Step 2 Network access > Yes > Windows admin prompt (UAC) > Yes
+       Step 3 Microphone and camera: either "nothing to do" or an offer to open Windows Settings
+       Final summary > Yes opens the app on its Setup tab.
+  2. Setup tab: Windows Firewall, Microphone, Camera, Start with Windows should be green.
+  3. Old "FAI KM Share" shortcuts are gone; new "FAI DeskLink" shortcuts on the desktop and Start menu.
+Linux [BUILT ONLY]
+  1. In a terminal:  bash FAI-DeskLink-Linux-x64.run
+  2. Answer the questions: Install > Step 1 keyboard & mouse access (asks your password) >
+     Step 2 clipboard/sound tools > Step 3 firewall port 24800 > Step 4 start at login > Open now.
+  3. Log out and back in (needed once for keyboard & mouse access).
+  4. Open "FAI DeskLink" from the app menu: it opens as an app window in Chrome/Chromium/Edge
+     (or your default browser). The Setup tab should show all green.
+  Uninstall:  bash FAI-DeskLink-Linux-x64.run --uninstall
+
+B. SOUND & CAMERA (tab "Sound & Camera"; link the two computers first)
+--------------------------------------------------------------------
+  [AUTO] for all pairings: Mac>PC, PC>Mac, PC>PC, Mac>Mac, Linux>PC, Mac>Linux - microphone and
+  computer sound go both ways, play on the chosen speaker, mute works, capture stops when switched off,
+  camera pictures arrive both ways. [MAC TESTED] Mac speakers and device list on real hardware.
+  B1 Microphone: on computer A switch on "Share my microphone", talk.
+     Expected on A: state LIVE and the level bar moves. On B: "Sound from my other computers" lists
+     A with a MIC tag and its bar moves; you hear A's voice on B's speakers.
+  B2 Computer sound: on a PC or Linux computer switch on "Share this computer's sound", play a video.
+     Expected: the other computer plays it. On a Mac: pick a loopback device such as BlackHole as
+     the sound source (a Mac cannot capture its own output without one).
+  B3 Speakers: on the receiving computer choose "Play it on", change Volume, try Mute.
+  B4 Use the remote mic in Zoom/Teams: Linux - choose "FAI DeskLink virtual microphone" in "Play it on",
+     then pick "FAI-DeskLink-Remote-Microphone" as the mic in the call app. Mac: BlackHole. Windows: VB-CABLE.
+  B5 Camera: on A switch on "Share my camera" (allow the camera if asked). Expected: your preview
+     appears; on B the camera appears under "Cameras from other computers" within a second.
+     "Full screen" enlarges it. Keep A's window open while sharing.
+  Not yet checked on real hardware: microphone capture on Mac (needs your Allow), all Windows and Linux sound,
+  camera in the Mac and Windows app windows. If the camera says the window cannot use it, open
+  http://127.0.0.1:24801 in Chrome, Edge or Safari on that computer and share from there.
+
+C. LINUX KEYBOARD & MOUSE [BUILT ONLY]
+-------------------------------------
+  Linux works as host or client, on X11 and Wayland (it uses the kernel's input devices).
+  C1 Linux as client: the pointer arrives from the host, typing and clicks work, Ctrl/Cmd mapping as on Windows.
+  C2 Linux as host: move off the screen edge, the other computer takes over; Linux's own
+     pointer stays still while you control the other computer.
+  C3 Clipboard both ways (needs xclip or wl-clipboard - the installer offers it).
+  If the screen size is wrong on Wayland, start it once with FAI_SCREEN=3840x1080 (your total size).
+
+HOW 2.0.0 WAS TESTED
+--------------------
+  - Full automated suite 3 times with the race checker: all pass (keyboard/mouse pairings,
+    routing, files, clipboard, plus the new sound and camera tests).
+  - Real CoreAudio on this Mac: device list (Built-in Microphone / Built-in Output) and
+    silent playback through the speakers (nothing audible).
+  - Installed 2.0.0 on this Mac over 1.7.0: it reconnected to DESKTOP-0ULVEIC, Accessibility
+    and Input Monitoring stayed allowed, settings identical to the backup.
+  - Window checked in light and dark, wide and phone-narrow.
+  - Windows and Linux: compiled and vetted for x64 and ARM; the Linux installer payload unpacks
+    correctly. They were not run on a real Windows or Linux computer here.
+
+
+==================== EARLIER FEATURES (from 1.x) ====================
+
+Files to install (folder dist/):
+  Mac:     FAI-DeskLink-macOS.dmg
+  Windows: FAI-DeskLink-Setup-x64.exe  (ARM laptops: FAI-DeskLink-Setup-arm64.exe)
+Install 2.0.0 on EVERY computer (Mac AND PC). The new options below only work when both run 2.0.0.
+
+Status key used below:
+  [MAC TESTED]  checked on this Mac against the real macOS mouse/keyboard (fake PC inside the test)
+  [AUTO]        checked by automated tests over a real encrypted connection (no real screens)
+  [NOT TESTED]  never run yet - please check carefully
+
+
+BEFORE YOU START (important for a stable connection)
+----------------------------------------------------
+- Your Mac is connected to the SAME network twice: by cable (192.168.62.83) and by Wi-Fi
+  (192.168.61.227). This makes connections drop now and then ("no route to host").
+  Use only one: if the cable is plugged in, turn Wi-Fi off on the Mac (menu bar > Wi-Fi > off).
+- Both computers must be on the same network. Windows: if asked about network access, choose Allow.
+
+
+1. INSTALL
+----------
+Mac:
+  1. Quit the old app: menu bar icon > "Quit FAI DeskLink completely".
+  2. Open FAI-DeskLink-macOS.dmg, drag "FAI DeskLink" onto Applications, replace if asked.
+  3. Open it from Applications (first time: right-click > Open > Open).
+  Expected: the app window opens and an icon appears in the menu bar.
+Windows:
+  1. Run FAI-DeskLink-Setup-x64.exe. If SmartScreen warns: More info > Run anyway.
+  2. Expected: "FAI DeskLink is installed", the window opens, an icon appears in the system tray
+     (click ^ near the clock if hidden).
+Status: Mac [MAC TESTED]   Windows installer [NOT TESTED]
+
+
+2. MAC PERMISSIONS
+------------------
+  1. System Settings > Privacy & Security > Accessibility: FAI DeskLink ON.
+  2. Same place > Input Monitoring: FAI DeskLink ON (use + and pick it from Applications if missing).
+  3. In the app press Quit completely, open it again.
+  Expected: pressing Start shows no red permission message.
+Status: [MAC TESTED]
+
+
+3. CONNECT AND PAIR
+-------------------
+  1. On the PC: press "Host", same passphrase on both, press "Start sharing".
+  2. On the Mac: press "Client", type the passphrase, press "Scan" (or type 192.168.63.205), press "Start sharing".
+  3. A yellow card appears on BOTH computers with a fingerprint. Check the numbers match the
+     fingerprint shown on the other computer's Connect tab, then press Approve on both.
+  Expected: the big status box turns lime "LINKED UP". The Mac shows "Linked to DESKTOP-0ULVEIC (...)".
+            The PC shows "Linked to TeraFort-ITs-iMac".
+  Note: until BOTH sides approve, the mouse stays on the host (this was the earlier "stuck" bug).
+Status: pairing + connect [MAC TESTED]   on Windows [NOT TESTED]
+
+
+4. AUTO SCAN
+------------
+  1. Start the PC as Host first.
+  2. On the Mac (Client), clear the host IP box and press Scan.
+  Expected: within ~5 seconds the PC's IP appears as a button and is filled in.
+  (1.6 now scans your whole network, 1,024 addresses; before it only scanned 254 and missed the PC.)
+Status: scan runs [MAC TESTED], finding the real PC [NOT TESTED] (PC was off)
+
+
+5. MOUSE CROSSES BETWEEN SCREENS
+--------------------------------
+  1. Move the mouse off the side of the host screen where the other computer is (default: right).
+  Expected: the pointer appears on the other computer at the matching edge and moves smoothly.
+  2. Move back to the edge you came in from.
+  Expected: the pointer comes back to the host.
+  3. (Mac as host) While the pointer is on the PC, look at the Mac screen.
+  Expected: the Mac pointer is hidden and does NOT move. It reappears at the edge when you come back.
+Status: Mac as client (PC host) [MAC TESTED]; Mac as host [MAC TESTED]; real PC [NOT TESTED]
+
+
+6. KEYBOARD FOLLOWS THE MOUSE
+-----------------------------
+  1. Put the pointer on the other computer, click into a text box (e.g. Notes / Notepad), type "hello".
+  Expected: "hello" appears on the computer where the pointer is, NOT on the host.
+  2. Move back and type on the host: text appears on the host.
+  If this fails: Activity tab on both computers, look for lines starting "Keyboard:" and send them to me.
+Status: keys reach the Mac [MAC TESTED]; keys leave the Mac as host [MAC TESTED]; real PC [NOT TESTED]
+
+
+7. SCREEN LAYOUT (Screens tab)
+------------------------------
+  1. Open the Screens tab (on the host OR the client - both now show it).
+  2. Drag a screen to another square (e.g. put the PC left of the Mac).
+  Expected: the mouse now crosses at the new side.
+  3. Drag a screen up/down INSIDE its square to line up a smaller screen with a bigger one.
+  Expected: the green bar shows where the screens line up; crossing at that height lands at the
+            matching height. Outside the green part the pointer lands on the nearest corner (never stuck).
+  4. "Centre all" resets the alignment.
+Status: layout logic [AUTO], dragging in the page [MAC TESTED], crossing with a real PC [NOT TESTED]
+
+
+8. CLIPBOARD
+------------
+  1. Copy text on one computer (Ctrl+C / Cmd+C).
+  2. Move to the other computer and paste (Cmd+V / Ctrl+V).
+  Expected: the same text is pasted. Text only, not images. Turn off in Settings > Share clipboard.
+Status: PC -> Mac [MAC TESTED]; Mac -> PC [NOT TESTED]
+
+
+9. SEND FILES (Files tab)
+-------------------------
+  1. Files tab > choose the computer in "Send to" > Choose files (or drag files onto the box).
+  Expected: progress bar fills; the file appears on the other computer in Downloads/FAI DeskLink.
+Status: PC -> Mac [MAC TESTED]; both directions [AUTO]; real PC [NOT TESTED]
+
+
+10. DRAG A FILE ACROSS THE SCREEN EDGE
+--------------------------------------
+  1. In Finder (Mac) or File Explorer (Windows), hold the mouse button on a file.
+  2. Keep holding, move past the screen edge onto the other computer, let go.
+  Expected: the file is sent and its folder opens on the other computer with the file selected.
+  Bringing it back and letting go on the same computer cancels. Folders are not supported.
+  Windows: works from File Explorer windows only (not desktop icons); hold a moment after crossing.
+Status: logic [AUTO], reading the Mac drag [MAC TESTED], full real drag [NOT TESTED]
+
+
+11. HOTKEYS (pressed on the host keyboard)
+------------------------------------------
+  - Scroll Lock: locks the pointer to the current screen; press again to unlock.
+  - Ctrl+Alt+Shift+0: jump to the host.  Ctrl+Alt+Shift+1..9: jump to the 1st..9th other computer.
+  - Ctrl+Alt+Shift+Esc: emergency - take control back to the host.
+  (Most Mac keyboards have no Scroll Lock key; the jump keys work everywhere.)
+Status: [NOT TESTED] on real keyboards
+
+
+12. MAC <-> PC SHORTCUTS AND REVERSE SCROLL (Settings)
+------------------------------------------------------
+  New in 1.7: "Mac <-> PC shortcuts" is ON by default. Between a Mac and a PC, Ctrl and Cmd trade places.
+  1. PC is host, pointer on the Mac: press Ctrl+C / Ctrl+V on the PC keyboard.
+  Expected: copy / paste work on the Mac (they arrive as Cmd+C / Cmd+V).
+  2. Mac is host, pointer on the PC: press Cmd+C / Cmd+V on the Mac keyboard.
+  Expected: copy / paste work on the PC (they arrive as Ctrl+C / Ctrl+V).
+  3. Mac-Mac or PC-PC: keys stay as they are. "Always swap" forces the swap there too.
+  4. Reverse scroll ON: scrolling on the other computer goes the other way.
+  Changing these: press Stop, then Start, on the CLIENT computer.
+Status: key mapping for all 4 pairs [AUTO]; real keyboards [NOT TESTED]
+
+
+12b. WHICH COMPUTER GETS THE MOUSE / KEYBOARD (new in 1.7)
+-----------------------------------------------------------
+  After linking, the Connect tab shows a "Mouse & keyboard" card on BOTH computers.
+  Each computer has a MOUSE / KEYBOARD tag showing where they are right now.
+  1. Press "Mouse here" next to a computer.
+  Expected: the pointer jumps to the middle of that computer's screen.
+  2. Press "Keyboard here" next to the OTHER computer.
+  Expected: "Keyboard follows the mouse" switches off. Typing goes to that computer even though
+            the pointer is somewhere else (e.g. read on the Mac, type into the PC).
+  3. Switch "Keyboard follows the mouse" back on.
+  Expected: typing goes wherever the pointer is again (normal behaviour).
+  Emergency: Ctrl+Alt+Shift+Esc on the host brings mouse AND keyboard back to the host.
+Status: logic, on the host and from a client [AUTO]; screen layout of the card [MAC TESTED];
+        real computers [NOT TESTED]
+
+
+13. CONNECTION LOST - POINTER COMES BACK
+----------------------------------------
+  1. With the pointer on the other computer, unplug the network cable / turn off Wi-Fi on it.
+  Expected: within about 2 seconds the pointer returns to the host, and the host keeps working.
+  2. Reconnect the network.
+  Expected: they reconnect by themselves within a few seconds.
+Status: [AUTO] (new in 1.6), real network [NOT TESTED]
+
+
+14. START WITH THE COMPUTER, AUTO RECONNECT
+-------------------------------------------
+  1. Settings > "Start with my computer" ON, press Start once so it is connected.
+  2. Restart both computers. Do not open the app.
+  Expected: after login the tray/menu bar icon is there and they connect again by themselves.
+Status: Mac login item [MAC TESTED], full restart test [NOT TESTED]
+
+
+15. TRAY / MENU BAR ICON
+------------------------
+  1. Close the app window (red X / close button).
+  Expected: sharing keeps working, the icon stays in the menu bar / tray.
+  2. Icon > Open FAI DeskLink: the window comes back. Icon > Quit completely: everything stops.
+Status: Mac [MAC TESTED], Windows [NOT TESTED]
+
+
+16. MONITOR TAB AND TRAY LATENCY
+--------------------------------
+  1. While connected, open Monitor.
+  Expected: each computer shows Latency (ms), CPU % and Memory % graphs that update every 3 s.
+  2. Settings > "Show latency in the tray" ON: the menu bar shows e.g. "4 ms" (Windows: in the tooltip).
+Status: [NOT TESTED] with a real connection
+
+
+17. PROFILES
+------------
+  1. Settings > Profiles: type "Office", press Save current.
+  2. Change something, save as "Home". Switch with the menu at the top right.
+  Expected: role/host/passphrase/layout/options switch, and sharing restarts if it was running.
+Status: [NOT TESTED]
+
+
+18. TRUSTED COMPUTERS
+---------------------
+  1. Settings > Trusted computers > Remove a computer.
+  Expected: next time it connects, the yellow approval card appears again.
+Status: [AUTO]
+
+
+19. APPEARANCE
+--------------
+  Settings > Appearance: Follow system / Light / Dark.
+Status: [MAC TESTED]
+
+
+20. ACTIVITY, LOG FILE, DIAGNOSTICS
+-----------------------------------
+  - Activity tab shows what happens. New in 1.6: the log is also saved to a file and survives restarts.
+    "Open log file" shows it:  Mac ~/Library/Logs/FAI DeskLink/activity.log
+                               Windows %APPDATA%\KMShare\activity.log
+  - "Save diagnostics" makes a zip in Downloads/FAI DeskLink (passphrase is hidden). Send it to me if anything fails.
+Status: [MAC TESTED]
+
+
+21. UPDATES (optional)
+----------------------
+  Needs your own https update feed address in Settings > Updates. No server exists yet, so skip this.
+Status: version check logic [AUTO]
+
+
+WHAT WAS FIXED IN 2.0.0
+-----------------------
+- Windows host + Mac client: if the Mac's own mouse/trackpad moved the pointer, the next PC movement
+  jumped it back to the old place, and screen edges seemed stuck. The Mac now continues from where the
+  pointer really is (checked on this Mac). Same fix for Windows clients.
+- Windows host + Mac client: Ctrl+C/Ctrl+V on the PC keyboard did nothing on the Mac. Now they work
+  (Ctrl and Cmd trade places automatically between Mac and PC). Same for Mac host + PC client.
+- New: choose which computer gets the mouse and which gets the keyboard (section 12b).
+
+HOW EACH PAIR WAS TESTED (2.0.0)
+--------------------------------
+  Windows host -> Mac client : automated (cross, move, keys with Ctrl->Cmd, return) PASS
+                               real Mac as client against a simulated PC: 8 steps PASS
+                               Mac's own mouse moving the pointer during PC control: PASS
+  Mac host -> Windows client : automated PASS; real Mac as host against a simulated PC: 5 steps PASS
+  Windows host -> Windows    : automated PASS (no real Windows PC available here)
+  Mac host -> Mac client     : automated PASS (no second Mac available here)
+  The Windows program itself has not been run here: please check it on your PC.
+
+WHAT WAS FIXED IN 1.6.1
+-----------------------
+- Mac as host: when the pointer went to the PC, the Mac pointer kept moving too. macOS moves its
+  pointer even when the app blocks the mouse movement. Now the Mac pointer is detached from the mouse and
+  hidden while you control the PC, and it comes back at the edge when you return.
+
+WHAT WAS FIXED IN 1.6
+---------------------
+- Mac/PC froze or the mouse got stuck when the network hiccupped: sending a key or click could wait up to
+  1 second inside the input hook. On a Mac that freezes all input; on Windows the system removes the hook.
+  Now input is never delayed.
+- Dead connections were noticed only after 10 s. Now 4 s, and the pointer comes home after 2 s of silence.
+- The pointer could be sent to a computer that had not approved pairing yet (stuck mouse). Fixed in the previous build, still in place.
+- Network scan missed the PC (only 254 of your 1,024 addresses). Fixed.
+- Moving a screen right after pressing Start could be undone. Fixed.
+- Activity log saved to a file.

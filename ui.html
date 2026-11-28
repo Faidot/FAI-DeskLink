@@ -1,0 +1,494 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAI DeskLink</title>
+<style>
+/* FAI DeskLink — calm glass panels on a deep gradient, violet → cyan accent */
+:root{
+ --bg:#eef0fb;--bg2:#e4e7f8;--card:rgba(255,255,255,.82);--card2:#ffffff;--field:#f5f6fd;--bd:rgba(30,32,80,.10);--bd2:rgba(30,32,80,.18);
+ --tx:#141833;--tx2:#4a5072;--tx3:#7b81a3;--shadow:0 1px 2px rgba(20,24,60,.06),0 8px 28px rgba(20,24,60,.08);
+ --a1:#6d4cff;--a2:#00b8f0;--grad:linear-gradient(135deg,#6d4cff 0%,#3b7bff 55%,#00b8f0 100%);
+ --ok:#12b76a;--warn:#f59e0b;--err:#ef4444;--ac:#6d4cff;--ac2:#00b8f0;--on:#ffffff;--soft:rgba(109,76,255,.10);--rail:rgba(30,32,80,.08)}
+:root[data-theme=dark]{
+ --bg:#0b0d1d;--bg2:#121530;--card:rgba(24,27,56,.78);--card2:#1a1e40;--field:#12152f;--bd:rgba(200,205,255,.10);--bd2:rgba(200,205,255,.20);
+ --tx:#eef0ff;--tx2:#b4b9dc;--tx3:#8088b2;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--soft:rgba(140,120,255,.16);--rail:rgba(200,205,255,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#0b0d1d;--bg2:#121530;--card:rgba(24,27,56,.78);--card2:#1a1e40;--field:#12152f;--bd:rgba(200,205,255,.10);--bd2:rgba(200,205,255,.20);
+ --tx:#eef0ff;--tx2:#b4b9dc;--tx3:#8088b2;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--soft:rgba(140,120,255,.16);--rail:rgba(200,205,255,.08)}}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:radial-gradient(1200px 500px at 0% -10%,rgba(109,76,255,.22),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(0,184,240,.18),transparent 60%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--tx);font:500 14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,Ubuntu,Cantarell,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.mono,pre,.fp,#ips span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+main{max-width:760px;margin:0 auto;padding:18px 18px 28px}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+/* header */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top img{width:44px;height:44px;border-radius:13px;box-shadow:0 6px 18px rgba(109,76,255,.35)}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.brand h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:12px;color:var(--tx3);font-weight:600}
+.top .sp{flex:1}
+select{font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:var(--field);border:1px solid var(--bd2);border-radius:10px;padding:8px 10px;outline:0;max-width:100%}
+.top select{max-width:150px;background:var(--card)}
+/* hero */
+.desk{position:relative;background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.desk::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--rail);transition:background .3s}
+.desk.live::before{background:linear-gradient(90deg,var(--ok),#5be3a5)}.desk.busy::before{background:linear-gradient(90deg,var(--warn),#ffd36b);animation:sweep 1.4s linear infinite;background-size:200% 100%}
+@keyframes sweep{to{background-position:-200% 0}}
+.statusrow{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.orb{position:relative;width:74px;height:74px;flex:none;border-radius:50%;background:var(--field);display:grid;place-items:center;border:1px solid var(--bd)}
+.orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:var(--tx3);opacity:.35}
+.busy .orb::after{border-top-color:var(--warn);opacity:1;animation:spin 1s linear infinite}
+.live .orb{background:linear-gradient(135deg,rgba(18,183,106,.18),rgba(0,184,240,.14))}.live .orb::after{border-color:var(--ok);opacity:.9}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb b{display:block;font-size:15px;font-weight:800;text-align:center;line-height:1.1}.orb span{display:block;font-size:10px;font-weight:700;color:var(--tx3);text-align:center;text-transform:uppercase;letter-spacing:.6px}
+.oled{flex:1;min-width:0;position:relative}
+.oled h2{font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
+.oled div{font-size:13px;color:var(--tx2);margin-top:4px;overflow-wrap:anywhere}
+.led{position:absolute;right:0;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tx3);opacity:.5}
+.led.on{background:var(--ok);opacity:1;box-shadow:0 0 0 5px rgba(18,183,106,.18)}.led.busy{background:var(--warn);opacity:1;animation:pulse .9s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.ctl{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:stretch}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:10px;padding:9px 6px;font-weight:700;font-size:13.5px;color:var(--tx2);transition:background .15s,color .15s}
+.seg button small{display:block;font-size:10.5px;font-weight:600;color:var(--tx3)}
+.seg button.on{background:var(--card2);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(20,24,60,.08)}
+.seg button.on small{color:var(--a1)}
+.go{border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:var(--grad);box-shadow:0 8px 22px rgba(80,90,255,.35);transition:transform .08s,box-shadow .15s,filter .15s}
+.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}
+.go.stop{background:linear-gradient(135deg,#ff5d7a,#ff8a4c);box-shadow:0 8px 22px rgba(255,93,122,.35)}
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bd);border-radius:16px;padding:5px;margin-bottom:14px;box-shadow:var(--shadow);position:sticky;top:8px;z-index:5}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--tx2);white-space:nowrap;transition:background .15s,color .15s;position:relative}
+.tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{background:var(--soft);color:var(--tx)}
+.tab.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(80,90,255,.3)}
+.tab .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--err);display:none}
+.tab.alert .dot{display:block}
+#err{color:#fff;font-size:13px;font-weight:600;margin:0 0 14px;background:linear-gradient(135deg,#ef4444,#f97316);border-radius:14px;padding:10px 13px;box-shadow:var(--shadow)}
+#err:empty{display:none}
+/* panels */
+.pane{display:none}.pane.on{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{font-size:16px;font-weight:800;letter-spacing:-.3px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .ic{width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;color:var(--a1)}
+.card h3 .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3 .sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--tx2);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+label.f:first-child{margin-top:0}
+.in{display:flex;gap:8px;align-items:stretch}
+input[type=text],input[type=password],input[type=number],input[type=url]{width:100%;padding:10px 12px;border:1px solid var(--bd2);border-radius:11px;background:var(--field);color:var(--tx);font:inherit;font-weight:600;outline:0;-webkit-user-select:text;user-select:text;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(109,76,255,.18)}
+input::placeholder{color:var(--tx3);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--a1)}
+.hint{font-size:12.5px;color:var(--tx2);margin-top:8px}
+.mini{font-weight:700;font-size:12.5px;white-space:nowrap;padding:8px 12px;color:var(--a1);background:var(--soft);border:1px solid transparent;border-radius:10px;transition:background .15s,transform .08s}
+.mini:hover{background:rgba(109,76,255,.18)}.mini:active{transform:scale(.97)}.mini:disabled{opacity:.55}
+.mini.pri{background:var(--grad);color:#fff}
+#found{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}#found .hint{width:100%;margin:0}
+#ips{display:flex;flex-wrap:wrap;gap:8px}
+#ips span,.mono{display:inline-block;font-size:13px;font-weight:700;background:var(--field);border:1px solid var(--bd2);padding:6px 11px;border-radius:10px;-webkit-user-select:text;user-select:text}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--rail)}
+.sw.first{border-top:0;padding-top:0}
+.sw .t{flex:1}.sw b{display:block;font-size:14px;font-weight:700}.sw span{font-size:12.5px;color:var(--tx2)}
+.sw input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:var(--rail);border:1px solid var(--bd2);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.sw input[type=checkbox]:checked{background:var(--grad);border-color:transparent}.sw input[type=checkbox]:checked::after{left:22px}
+/* screens canvas */
+#canvasWrap{overflow:auto;border-radius:14px;background:var(--field);border:1px solid var(--bd);max-height:360px;cursor:grab}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);position:relative;min-width:100%}
+.cell{aspect-ratio:16/11;border:1px dashed var(--rail);position:relative}
+.cell.over{background:var(--soft)}
+.tile{position:absolute;left:50%;top:50%;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-align:center;padding:2px;cursor:grab;overflow:hidden;background:linear-gradient(135deg,#1fd18a,#11a7c9);color:#fff;touch-action:none;line-height:1.2;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.tile.me{background:var(--grad)}
+.tile.off{background:var(--card2);border:1px dashed var(--bd2);color:var(--tx2);box-shadow:none}
+.tile.drop{outline:3px solid var(--a2)}
+.tile b{font-size:11px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile small{font-size:9.5px;opacity:.9}
+.tile .x{position:absolute;top:-1px;right:4px;cursor:pointer;font-size:15px;font-weight:900}
+.edge{position:absolute;border-radius:3px;pointer-events:none;z-index:2}
+.edge.g{background:var(--ok)}.edge.r{background:var(--err)}
+.tools{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.tools .sp{flex:1}
+.empty{font-size:13.5px;font-weight:600;color:var(--tx2);text-align:center;padding:14px 4px}
+pre{max-height:300px;overflow:auto;font-size:11.5px;line-height:1.6;color:var(--tx);white-space:pre-wrap;background:var(--field);border:1px solid var(--bd);border-radius:12px;padding:12px;-webkit-user-select:text;user-select:text}
+/* monitor */
+.mcard{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--field)}
+.mcard b{font-size:14.5px;font-weight:800}.mrow{display:grid;grid-template-columns:62px 1fr 60px;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--tx2);margin-top:6px}
+.mrow svg{width:100%;height:26px}.mrow em{font-style:normal;font-weight:800;color:var(--tx);text-align:right}
+/* files */
+#dropz{border:2px dashed var(--bd2);border-radius:16px;padding:22px 12px;text-align:center;font-weight:700;color:var(--tx);background:var(--field);transition:background .15s,border-color .15s}
+#dropz svg{display:block;width:34px;height:34px;margin:0 auto 8px;fill:none;stroke:var(--a1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dropz.over{background:var(--soft);border-color:var(--a1)}
+.wide{width:100%}
+.xf{padding:11px 0;border-top:1px solid var(--rail);font-size:13px}.xf:first-child{border-top:0}
+.bar{height:8px;border-radius:99px;background:var(--rail);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grad);transition:width .3s}
+.xf.failed .bar i{background:var(--err)}.xf small{color:var(--tx2)}
+/* pairing */
+.pair{background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(255,93,122,.12)),var(--card);border:1px solid rgba(245,158,11,.45);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pair b{font-size:16px;font-weight:800}
+.pair .fp{font-size:20px;font-weight:800;letter-spacing:1px;margin:8px 0;-webkit-user-select:text;user-select:text}
+.pair .btns{display:flex;gap:9px;margin-top:10px}.pair .btns button{flex:1;padding:11px;font-weight:800;border-radius:12px}
+.pair .yes{background:var(--grad);color:#fff}.pair .no{background:var(--field);border:1px solid var(--bd2)}
+.rt .li{flex-wrap:wrap}.rt .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:99px;color:#fff}
+.tag.m{background:#0ea5e9}.tag.k{background:#a855f7}
+.rt .mini.on{background:var(--grad);color:#fff}
+.list{display:flex;flex-direction:column}.li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--rail);font-size:13.5px;font-weight:600}.li:first-child{border-top:0}.li .sp{flex:1}
+/* media */
+.meter{height:8px;border-radius:99px;background:var(--rail);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#a3e635,var(--warn));transition:width .12s}
+.state{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--rail);color:var(--tx3)}
+.state.on{background:rgba(18,183,106,.16);color:var(--ok)}.state.bad{background:rgba(239,68,68,.14);color:var(--err)}
+.note{font-size:12.5px;color:var(--tx2);background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+.errline{font-size:12.5px;color:var(--err);font-weight:600;margin-top:8px}.errline:empty{display:none}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid var(--bd)}
+.cam img,.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam span{position:absolute;left:8px;bottom:8px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:99px}
+.cam button{position:absolute;right:8px;top:8px;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:8px}
+.cam.local{max-width:320px}
+/* setup */
+.perm{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--rail)}.perm:first-child{border-top:0;padding-top:0}
+.perm .pi{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:15px;background:var(--rail);color:var(--tx3)}
+.perm.ok .pi{background:rgba(18,183,106,.16);color:var(--ok)}.perm.needed .pi{background:rgba(245,158,11,.18);color:var(--warn)}.perm.denied .pi{background:rgba(239,68,68,.14);color:var(--err)}.perm.info .pi{background:var(--soft);color:var(--a1)}
+.perm .t{flex:1;min-width:0}.perm b{font-size:14px;font-weight:800}.perm p{font-size:12.5px;color:var(--tx2)}.perm p.n{color:var(--tx3);margin-top:3px}
+.welcome{background:var(--grad);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(80,90,255,.3)}
+.welcome h3{font-size:18px;font-weight:800;margin-bottom:4px}.welcome p{font-size:13px;opacity:.92}
+footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}footer p{flex:1;min-width:240px;font-size:12px;color:var(--tx3)}
+.hide{display:none!important}
+@media(max-width:560px){.brand small{display:none}.brand h1{white-space:nowrap;font-size:20px}.top select{max-width:120px}.grid2,.ctl{grid-template-columns:1fr}.tab span{display:none}.oled h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<header class="top"><img src="/icon.png" alt=""><div class="brand"><h1><b>FAI</b> DeskLink</h1><small>Keyboard · mouse · clipboard · files · sound · camera</small></div><div class="sp"></div><select id="profSel" title="Switch profile" onchange="loadProfile(this.value)"></select></header>
+<section class="desk" id="desk">
+ <div class="statusrow">
+  <div class="orb"><div><b id="mLat">–</b><span id="mTxt">Offline</span></div></div>
+  <div class="oled"><span class="led" id="led"></span><h2 id="st">Not linked</h2><div id="sub">Set up below, then press Start sharing.</div></div>
+ </div>
+ <div class="ctl">
+  <div class="seg"><button id="r-host" onclick="setRole('host')" title="This computer has the keyboard and mouse to share">Host<small>shares its keyboard</small></button><button id="r-client" onclick="setRole('client')" title="This computer is controlled from the host">Client<small>is controlled</small></button></div>
+  <button class="go" id="go" onclick="toggle()">Start sharing</button>
+ </div>
+</section>
+<nav class="tabs" id="tabs">
+ <button class="tab on" data-t="connect" onclick="tab('connect')"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connect</span></button>
+ <button class="tab" data-t="screens" onclick="tab('screens')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg><span>Screens</span></button>
+ <button class="tab" data-t="media" onclick="tab('media')"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Sound &amp; Camera</span></button>
+ <button class="tab" data-t="files" onclick="tab('files')"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Files</span></button>
+ <button class="tab" data-t="monitor" onclick="tab('monitor')"><svg viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 15 3-7h4"/></svg><span>Monitor</span></button>
+ <button class="tab" data-t="setup" onclick="tab('setup')" id="setupTab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Setup</span><i class="dot"></i></button>
+ <button class="tab" data-t="settings" onclick="tab('settings')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+ <button class="tab" data-t="activity" onclick="tab('activity')"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Activity</span></button>
+</nav>
+
+<div id="err"></div>
+<div id="pairBox"></div>
+
+<div class="pane on" id="p-connect"><div class="card rt hide" id="routeCard">
+ <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Mouse &amp; keyboard</h3>
+ <div class="list" id="routeList"></div>
+ <div class="sw"><div class="t"><b>Keyboard follows the mouse</b><span>Off: choose one computer that gets all typing, wherever the pointer is</span></div><input type="checkbox" id="kbdFollow" onchange="route(this.checked?'follow':'kbd',this.checked?'':(S.route||{}).mouse)"></div>
+</div><div class="card">
+ <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg></span>Link your computers</h3>
+ <p class="hint" id="roleHint" style="margin:0 0 4px"></p>
+ <label class="f">Device name</label><input type="text" id="name" placeholder="e.g. Office-PC">
+ <div id="f-host" class="hide"><label class="f">Your IP address (enter it on the other computers, or they can Scan)</label><div id="ips"></div></div>
+ <div id="f-client" class="hide"><label class="f">Host computer</label>
+  <div class="in"><input type="text" id="peer" placeholder="IP address, e.g. 192.168.1.20"><button type="button" class="mini" id="scanbtn" onclick="scan()">Scan</button></div>
+  <div id="found"></div></div>
+ <label class="f">Shared passphrase</label>
+ <div class="in"><input type="password" id="pass" placeholder="Same on every computer"><button type="button" class="mini" onclick="const p=$('pass');p.type=p.type=='password'?'text':'password'">Show</button></div>
+ <label class="f">This computer's fingerprint</label><div><span class="mono" id="myfp">…</span></div>
+ <p class="hint">The first time two computers connect, each asks you to confirm the other's fingerprint. After that they reconnect automatically.</p>
+</div></div>
+
+<div class="pane" id="p-screens"><div class="card">
+ <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg></span>Screen layout <span class="sp"></span><span id="zoomv" class="mono">100%</span></h3>
+ <div id="f-grid"><div id="canvasWrap"><div id="grid"></div></div>
+  <div class="tools"><button class="mini" onclick="zoomBy(-.2)">－</button><button class="mini" onclick="zoomBy(.2)">＋</button><button class="mini" onclick="zoomFit()">Fit</button><span class="sp"></span><button class="mini" onclick="resetAlign()">Centre all</button></div>
+  <p class="hint">Screens are drawn to scale. <b>Drag a screen to another square</b> to change its neighbour, or <b>drag it up, down, left or right inside its square</b> to line up the edges, for example a small screen beside a tall one. The green bar shows where the two screens line up. Outside it, the cursor lands on the nearest corner of the other screen. Red means that computer is offline. Drop a file on a screen to send it.</p></div>
+ <p class="empty hide" id="grid-client">Connect to the host to see and adjust the screens here.</p>
+</div></div>
+
+<div class="pane" id="p-media">
+ <div class="note hide" id="mediaOff" style="margin:0 0 14px">Link your computers first (press Start sharing on both). Sound and camera go to every computer you are linked with.</div>
+ <div class="grid2">
+  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>My microphone<span class="sp"></span><span class="state" id="micState">off</span></h3>
+   <div class="sw first"><div class="t"><b>Share my microphone</b><span>Your voice plays on the other computer</span></div><input type="checkbox" id="sendMic" onchange="saveMedia()"></div>
+   <label class="f">Microphone</label><select id="micDev" class="wide" onchange="saveMedia()"></select>
+   <div class="meter"><i id="micLvl"></i></div><div class="errline" id="micErr"></div></div>
+  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>My computer's sound<span class="sp"></span><span class="state" id="sysState">off</span></h3>
+   <div class="sw first"><div class="t"><b>Share this computer's sound</b><span>Music, videos and calls play on the other computer's speakers</span></div><input type="checkbox" id="sendSys" onchange="saveMedia()"></div>
+   <label class="f">Sound source</label><select id="sysDev" class="wide" onchange="saveMedia()"></select>
+   <div class="meter"><i id="sysLvl"></i></div><div class="errline" id="sysErr"></div><div class="note hide" id="loopNote"></div></div>
+ </div>
+ <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>Sound from my other computers</h3>
+  <div class="grid2"><div><label class="f">Play it on</label><select id="outDev" class="wide" onchange="saveMedia()"></select></div>
+  <div><label class="f">Volume <span id="volv"></span></label><input type="range" id="vol" min="0" max="150" value="100" oninput="$('volv').textContent=this.value+'%'" onchange="saveMedia()"></div></div>
+  <div class="sw"><div class="t"><b>Mute</b><span>Stop playing sound from other computers</span></div><input type="checkbox" id="mute" onchange="saveMedia()"></div>
+  <div class="list" id="recvList"></div>
+  <p class="hint" id="vmicHint">To use the other computer's microphone <b>inside Zoom, Teams or Meet</b> here, play it into a virtual audio cable and pick that cable as the microphone in your call app: <b>Linux</b> — choose “FAI DeskLink virtual microphone” above (built in). <b>Mac</b> — install the free BlackHole. <b>Windows</b> — install the free VB-CABLE.</p></div>
+ <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>Camera<span class="sp"></span><span class="state" id="camState">off</span></h3>
+  <div class="sw first"><div class="t"><b>Share my camera</b><span>Shows this computer's camera on the other computers. Keep this window open while sharing.</span></div><input type="checkbox" id="camShare" onchange="camToggle(this.checked)"></div>
+  <label class="f">Camera</label><select id="camDev" class="wide" onchange="if($('camShare').checked){camToggle(false);camToggle(true)}"><option value="">Default camera</option></select>
+  <div class="errline" id="camErr"></div>
+  <div class="cams"><div class="cam local hide" id="camLocal"><video id="camPrev" autoplay muted playsinline></video><span>You</span></div></div>
+  <label class="f" style="margin-top:16px">Cameras from other computers</label>
+  <div class="cams" id="camGrid"></div><p class="empty" id="camNone">No camera is being shared to this computer.</p></div>
+</div>
+
+<div class="pane" id="p-files"><div class="card">
+ <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Send files</h3>
+ <label class="f">Send to</label><select id="fileTo" class="wide"></select>
+ <div id="dropz" style="margin-top:12px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><div>Drag files here, or <button class="mini" onclick="$('filePick').click()">Choose files</button></div><div class="hint">Files arrive in <span id="dlDir"></span></div></div>
+ <p class="hint"><b>Or drag across screens:</b> hold a file in Finder or File Explorer, move past the screen edge, and let go on the other computer. Folders aren't supported yet.</p>
+ <input type="file" id="filePick" multiple class="hide" onchange="sendFiles(this.files,$('fileTo').value);this.value=''">
+ <div class="tools"><span class="sp"></span><button class="mini" onclick="api('openfolder',{})">Open received files</button></div>
+ <div id="xfers" style="margin-top:8px"></div>
+</div></div>
+
+<div class="pane" id="p-monitor"><div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 15 3-7h4"/></svg></span>Computers</h3><div id="mon"></div></div></div>
+
+<div class="pane" id="p-setup">
+ <div class="welcome"><h3>Welcome to FAI DeskLink</h3><p>Allow each item below once. Green means it's ready. You can come back here any time.</p></div>
+ <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span>Permissions on this computer<span class="sp"></span><button class="mini" onclick="loadPerms()">Check again</button></h3>
+  <div id="permList"><p class="empty">Checking…</p></div>
+  <div class="tools"><span class="hint" id="permMsg" style="margin:0"></span><span class="sp"></span><button class="mini pri" onclick="finishSetup()">Done — go to Connect</button></div></div>
+</div>
+
+<div class="pane" id="p-settings">
+ <div class="card">
+  <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Options</h3>
+  <div class="sw first"><div class="t"><b>Start with my computer</b><span>Runs in the menu bar or tray and reconnects by itself</span></div><input type="checkbox" id="auto" checked></div>
+  <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another (text only)</span></div><input type="checkbox" id="clip" checked></div>
+  <div class="sw"><div class="t"><b>Mac ↔ PC shortcuts</b><span>Between a Mac and a PC, Ctrl and Cmd trade places, so Ctrl+C on the PC is Cmd+C on the Mac (and Cmd+C on the Mac is Ctrl+C on the PC)</span></div><input type="checkbox" id="autoSwap" checked></div>
+  <div class="sw"><div class="t"><b>Always swap Ctrl ↔ Cmd / Win</b><span>Also between two Macs or two PCs</span></div><input type="checkbox" id="swap"></div>
+  <div class="sw"><div class="t"><b>Reverse scroll direction</b><span>Match natural scrolling between Mac and Windows</span></div><input type="checkbox" id="inv"></div>
+  <div class="sw"><div class="t"><b>Show latency in the tray or menu bar</b><span>Slowest round trip to your computers, e.g. 12 ms</span></div><input type="checkbox" id="trayLat" onchange="saveSettings()"></div>
+  <div class="grid2" style="margin-top:6px"><div><label class="f">Appearance</label><select id="theme" class="wide" onchange="saveSettings()"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+  <div><label class="f">Network port</label><input type="number" id="port" value="24800"></div></div>
+  <p class="hint">Press Stop, then Start, to apply changes to these options. Allow this port in your firewall if computers can't find each other.</p>
+ </div>
+ <div class="card"><h3>Profiles</h3>
+  <div class="in"><input type="text" id="profName" placeholder="Profile name, e.g. Office desk"><button class="mini" onclick="saveProfile()">Save current</button></div>
+  <div class="list" id="profList" style="margin-top:8px"></div><p class="hint">A profile remembers the role, host, passphrase, layout and options you last started with. Switch from the menu at the top.</p></div>
+ <div class="card"><h3>Trusted computers</h3><div class="list" id="trustList"></div><p class="hint">Removing a computer makes it ask for approval again next time.</p></div>
+ <div class="card"><h3>Updates</h3>
+  <p class="hint" style="margin:0 0 8px">Version <b id="ver"></b></p>
+  <div class="in"><input type="url" id="updUrl" placeholder="Update feed address (https://…)" onchange="saveSettings()"><button class="mini" onclick="checkUpd()">Check</button></div>
+  <div id="updMsg" class="hint"></div></div>
+</div>
+
+<div class="pane" id="p-activity"><div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Activity <span class="sp"></span><button class="mini" onclick="api('openlog',{})">Open log file</button><button class="mini" onclick="diag()">Save diagnostics</button></h3><pre id="log"></pre><div class="hint" id="diagMsg"></div></div></div>
+
+<footer><p>Hotkeys on the host: Scroll Lock locks the cursor to a screen · Ctrl+Alt+Shift+0‑9 jumps to a computer · Ctrl+Alt+Shift+Esc takes control back.</p><button class="mini" onclick="quit()" title="Stops sharing until you log in again">Quit completely</button></footer>
+</main><script>
+let role='',running=false,init=false,layout=[],peers=[],dragging=false,curTab='connect',screens={},zoom=1,S=null,lastPair='';
+const $=i=>document.getElementById(i),W=5,H=3,HOST='@host';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tab(t){curTab=t;document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+t));if(t=='screens')setTimeout(render,30);if(S){if(t=='monitor')renderMon();if(t=='files')renderFiles()}if(t=='media')pollMedia();if(t=='setup')loadPerms()}
+function setRole(r){role=r;$('r-host').classList.toggle('on',r=='host');$('r-client').classList.toggle('on',r=='client');$('f-host').classList.toggle('hide',r!='host');$('f-client').classList.toggle('hide',r!='client');
+ $('roleHint').textContent=r=='host'?'Host: this computer has the keyboard and mouse you want to share.':'Client: this computer is controlled from the host.';
+ gridVisible();if(r=='client'&&!$('peer').value&&!running)scan()}
+async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'X-KM':'1'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());return r}
+async function toggle(){$('err').textContent='';try{if(running){await api('stop',{})}else{
+if(!role){tab('connect');throw new Error('Choose Host or Client first.')}
+if(role=='client'&&!$('peer').value.trim()){await scan()}
+if(role=='client'&&!$('peer').value.trim()){tab('connect');throw new Error('Enter the host computer’s IP address, or press Scan.')}
+if(!$('pass').value){tab('connect');throw new Error('Enter a shared passphrase (the same on every computer).')}
+await api('start',{role,name:$('name').value.trim(),peer:$('peer').value,port:+$('port').value,pass:$('pass').value,swap:$('swap').checked,noAutoSwap:!$('autoSwap').checked,invertScroll:$('inv').checked,noClip:!$('clip').checked,autostart:$('auto').checked})}}
+catch(e){$('err').textContent=e.message;if(/restarting/.test(e.message)){setTimeout(()=>{$('err').textContent='';toggle()},4000)}}poll()}
+async function scan(){const b=$('scanbtn'),f=$('found');b.disabled=true;b.textContent='Scanning…';f.innerHTML='';try{const l=await (await api('scan?port='+(+$('port').value||24800))).json();
+if(!l.length){f.innerHTML='<p class="hint">No host found yet. Start the app as Host on the other computer (same Wi-Fi or network), then Scan again.</p>'}
+else{f.innerHTML='<p class="hint">Found on your network. Tap one to use it:</p>';l.forEach(ip=>{const a=document.createElement('button');a.type='button';a.className='mini';a.textContent=ip;a.onclick=()=>{$('peer').value=ip};f.appendChild(a)});if(!$('peer').value)$('peer').value=l[0]}}
+catch(e){f.innerHTML='<p class="hint">Scan failed: '+esc(e.message)+'</p>'}b.disabled=false;b.textContent='Scan'}
+async function quit(){try{await api('quit',{})}catch(e){}document.body.innerHTML='<main><h1 style="margin-top:40px">FAI DeskLink stopped</h1><p class="hint" style="margin-top:8px">Open it again to resume. You can close this window.</p></main>'}
+
+/* ---------- screen layout (to scale, drag to rearrange, drag inside a cell to align) ---------- */
+const at=(x,y)=>layout.find(c=>c.x==x&&c.y==y);
+function save(){api('layout',{layout}).catch(()=>{})}
+function size(name){const s=screens[name];return s&&s[0]>0?s:[1920,1080]}
+function zoomBy(d){zoom=Math.min(2.4,Math.max(.6,zoom+d));applyZoom()}
+function zoomFit(){zoom=1;applyZoom();$('canvasWrap').scrollTo(0,0)}
+function applyZoom(){$('grid').style.width=(zoom*100)+'%';$('zoomv').textContent=Math.round(zoom*100)+'%';render()}
+function resetAlign(){layout.forEach(c=>{c.ox=0;c.oy=0});save();render()}
+function move(c,x,y){const o=at(x,y);if(o&&o!==c){o.x=c.x;o.y=c.y}c.x=x;c.y=y;c.ox=0;c.oy=0;save();render()}
+let hostLabel='';
+function isMe(c){return role=='host'?c.name==HOST:!!S&&c.name==S.config.name}
+function isOn(c){return c.name==HOST||isMe(c)||peers.includes(c.name)}
+function tileName(c){return isMe(c)?($('name').value||'This computer'):c.name==HOST?(hostLabel||'Host'):c.name}
+function gridVisible(){const v=role=='host'||(!!S&&!!S.remote);$('f-grid').classList.toggle('hide',!v);$('grid-client').classList.toggle('hide',v);return v}
+function render(){if(dragging||curTab!='screens'||!gridVisible())return;const g=$('grid');g.innerHTML='';
+if(!layout.find(c=>c.name==HOST))layout.push({name:HOST,x:2,y:1});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=document.createElement('div');d.className='cell';d.dataset.x=x;d.dataset.y=y;g.appendChild(d)}
+const box=g.firstChild.getBoundingClientRect(),cw=box.width||80,ch=box.height||55;
+let mw=1,mh=1;layout.forEach(c=>{const s=size(c.name);mw=Math.max(mw,s[0]);mh=Math.max(mh,s[1])});
+const k=Math.min(cw*.92/mw,ch*.92/mh);
+const geo={};
+layout.forEach(c=>{const d=g.children[c.y*W+c.x],me=isMe(c),on=isOn(c),s=size(c.name),tw=s[0]*k,th=s[1]*k,ox=(c.ox||0)*k,oy=(c.oy||0)*k;
+ const t=document.createElement('div');t.className='tile'+(me?' me':'')+(on?'':' off');
+ t.style.width=tw+'px';t.style.height=th+'px';t.style.transform='translate(-50%,-50%) translate('+ox+'px,'+oy+'px)';
+ t.innerHTML='<b></b><small>'+(me?'this computer':c.name==HOST?'host':on?'connected':'offline')+'</small><small>'+s[0]+'×'+s[1]+'</small>';
+ t.querySelector('b').textContent=tileName(c);
+ if(!me&&!on){const x=document.createElement('span');x.className='x';x.textContent='×';x.onpointerdown=e=>e.stopPropagation();x.onclick=()=>{layout=layout.filter(z=>z!==c);save();render()};t.appendChild(x)}
+ t.onpointerdown=e=>startDrag(e,c,t,k);
+ if(!me){t.ondragover=e=>{e.preventDefault();t.classList.add('drop')};t.ondragleave=()=>t.classList.remove('drop');
+ t.ondrop=e=>{e.preventDefault();t.classList.remove('drop');if(e.dataTransfer.files.length)sendFiles(e.dataTransfer.files,c.name==HOST?hostLabel:c.name)}}
+ d.appendChild(t);geo[c.x+','+c.y]={c,cx:cw/2+ox,cy:ch/2+oy,w:tw,h:th,on,d}});
+// edge bars: green where two connected screens overlap, red where a neighbour exists but the mouse cannot cross
+layout.forEach(a=>{[[1,0],[0,1]].forEach(([dx,dy])=>{const A=geo[a.x+','+a.y],B=geo[(a.x+dx)+','+(a.y+dy)];if(!A||!B)return;
+ const horiz=dx==1,lo=horiz?Math.max(A.cy-A.h/2,B.cy-B.h/2):Math.max(A.cx-A.w/2,B.cx-B.w/2),hi=horiz?Math.min(A.cy+A.h/2,B.cy+B.h/2):Math.min(A.cx+A.w/2,B.cx+B.w/2);
+ const ok=A.on&&B.on,lined=hi>lo,e=document.createElement('div');e.className='edge '+(ok?'g':'r');
+ if(horiz){e.style.left='calc(100% - 2px)';e.style.width='4px';e.style.top=(lined?lo:ch/2-8)+'px';e.style.height=(lined?hi-lo:16)+'px'}
+ else{e.style.top='calc(100% - 2px)';e.style.height='4px';e.style.left=(lined?lo:cw/2-8)+'px';e.style.width=(lined?hi-lo:16)+'px'}
+ A.d.appendChild(e)})})}
+function startDrag(e,c,t,k){if(e.button)return;e.preventDefault();e.stopPropagation();dragging=true;
+ const r=t.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY,home=t.parentNode;
+ const ghost=t.cloneNode(true);ghost.style.cssText+=';position:fixed;z-index:99;pointer-events:none;left:'+r.left+'px;top:'+r.top+'px;transform:none;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:.95';
+ document.body.appendChild(ghost);t.style.opacity='.25';let over=null;
+ const cellAt=(px,py)=>{let best=null,bd=1e9;document.querySelectorAll('#grid .cell').forEach(d=>{const q=d.getBoundingClientRect(),dx=px-(q.left+q.width/2),dy=py-(q.top+q.height/2),dist=dx*dx+dy*dy;if(dist<bd){bd=dist;best=d}});return best};
+ const mv=ev=>{ghost.style.left=ev.clientX-ox+'px';ghost.style.top=ev.clientY-oy+'px';const d=cellAt(ev.clientX,ev.clientY);if(over!==d){if(over)over.classList.remove('over');over=d;if(d)d.classList.add('over')}};
+ const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+  ghost.remove();dragging=false;
+  if(over===home||!over){ // fine alignment inside the same square
+    if(over===home){const lim=4000;c.ox=Math.max(-lim,Math.min(lim,Math.round((c.ox||0)+(ev.clientX-sx)/k)));c.oy=Math.max(-lim,Math.min(lim,Math.round((c.oy||0)+(ev.clientY-sy)/k)));save()}
+    render()}
+  else move(c,+over.dataset.x,+over.dataset.y)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+// pan the canvas by dragging empty space
+document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#canvasWrap')||e.target.closest('.tile'))return;
+ const el=$('canvasWrap'),sx=e.clientX,sy=e.clientY,sl=el.scrollLeft,st=el.scrollTop,mv=ev=>{el.scrollLeft=sl-(ev.clientX-sx);el.scrollTop=st-(ev.clientY-sy)},up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});
+
+/* ---------- monitor ---------- */
+function spark(a,max,color){if(!a||a.length<2)return '<svg viewBox="0 0 100 26"></svg>';const m=max||Math.max(1,...a),p=a.map((v,i)=>(i/(a.length-1)*100).toFixed(1)+','+(24-Math.min(1,v/m)*22).toFixed(1)).join(' ');
+ return '<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline fill="none" stroke="'+color+'" stroke-width="1.6" vector-effect="non-scaling-stroke" points="'+p+'"/></svg>'}
+const last=a=>a&&a.length?a[a.length-1]:null;
+function renderMon(){const m=S.monitor||{},names=Object.keys(m);if(!names.length){$('mon').innerHTML='<p class="empty">Start sharing to see live latency, CPU and memory for each computer.</p>';return}
+ $('mon').innerHTML=names.sort().map(n=>{const s=m[n],l=last(s.lat),c=last(s.cpu),r=last(s.mem);
+ return '<div class="mcard"><b>'+esc(n)+'</b>'+
+ (s.lat&&s.lat.length?'<div class="mrow"><span>Latency</span>'+spark(s.lat,0,'var(--ac2)')+'<em>'+l.toFixed(1)+' ms</em></div>':'')+
+ (s.cpu&&s.cpu.length?'<div class="mrow"><span>CPU</span>'+spark(s.cpu,100,'var(--ac)')+'<em>'+Math.round(c)+'%</em></div>':'')+
+ (s.mem&&s.mem.length?'<div class="mrow"><span>Memory</span>'+spark(s.mem,100,'var(--ok)')+'<em>'+Math.round(r)+'%</em></div>':'')+'</div>'}).join('')}
+
+/* ---------- files ---------- */
+async function sendFiles(files,to){if(to===undefined||to===null)to=$('fileTo').value;if(!to){$('err').textContent='No other computer is connected.';return}
+ for(const f of files){try{const r=await fetch('/api/send?to='+encodeURIComponent(to)+'&name='+encodeURIComponent(f.name),{method:'POST',headers:{'X-KM':'1'},body:f});if(!r.ok)$('err').textContent=await r.text()}catch(e){$('err').textContent=e.message}}}
+function renderFiles(){const sel=$('fileTo'),prev=sel.value,list=S.peers||[];
+ if(sel.dataset.k!==list.join('|')){sel.dataset.k=list.join('|');sel.innerHTML=list.length?list.map(n=>'<option>'+esc(n)+'</option>').join(''):'<option value="">No other computer connected</option>';if(list.includes(prev))sel.value=prev}
+ $('dlDir').textContent=S.downloads||'';
+ const x=S.transfers||[];$('xfers').innerHTML=x.slice().reverse().map(t=>{const pct=t.size>0?Math.min(100,Math.round(t.done/t.size*100)):(t.status=='done'?100:0);
+ return '<div class="xf '+esc(t.status)+'"><b>'+(t.dir=='in'?'⬇ ':'⬆ ')+esc(t.name)+'</b> <small>'+(t.dir=='in'?'from ':'to ')+esc(t.peer)+' · '+(t.status=='done'?'done':t.status=='failed'?'failed':pct+'%')+'</small><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}).join('')}
+['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}));
+(()=>{const z=$('dropz');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');sendFiles(e.dataTransfer.files)}})();
+
+/* ---------- pairing, profiles, settings, updates, diagnostics ---------- */
+async function decide(name,ok){try{await api('pair',{name,ok})}catch(e){}poll()}
+let lastRoute='';
+async function route(what,to){try{await api('route',{what,to})}catch(e){$('err').textContent=e.message}setTimeout(poll,150)}
+function renderRoute(){const r=S.route,c=$('routeCard');c.classList.toggle('hide',!r);if(!r)return;const k=JSON.stringify(r);if(k===lastRoute)return;lastRoute=k;
+ $('kbdFollow').checked=!!r.follow;
+ $('routeList').innerHTML=(r.devices||[]).map(n=>{const m=n==r.mouse,kb=n==r.kbd;return '<div class="li"><span class="nm">'+esc(n)+'</span>'+(m?'<span class="tag m">MOUSE</span>':'')+(kb?'<span class="tag k">KEYBOARD</span>':'')+'<span class="sp"></span>'+
+  '<button class="mini'+(m?' on':'')+'" data-a="mouse" data-n="'+esc(n)+'">Mouse here</button><button class="mini'+(kb&&!r.follow?' on':'')+'" data-a="kbd" data-n="'+esc(n)+'">Keyboard here</button></div>'}).join('');
+ $('routeList').querySelectorAll('button').forEach(b=>b.onclick=()=>route(b.dataset.a,b.dataset.n))}
+function renderPair(){const p=S.pairing||[],key=JSON.stringify(p);if(key===lastPair)return;lastPair=key;
+ $('pairBox').innerHTML=p.map((r,i)=>'<div class="pair"><b>'+(r.side=='host'?'“'+esc(r.name)+'” wants to join':'Confirm your host “'+esc(r.name)+'”')+'</b>'+
+ (r.changed?'<div style="color:var(--err);font-size:12.5px;margin-top:4px">⚠ Its fingerprint changed since you last approved it. Only continue if you reinstalled that computer.</div>':'')+
+ '<div class="hint">Check that this matches the fingerprint on the Connect tab of '+(r.side=='host'?'that computer':'the host')+':</div><div class="fp">'+esc(r.fp)+'</div>'+
+ '<div class="btns"><button class="yes" data-i="'+i+'" data-y="1">Approve</button><button class="no" data-i="'+i+'" data-y="0">Decline</button></div></div>').join('');
+ $('pairBox').querySelectorAll('button').forEach(b=>b.onclick=()=>decide(p[+b.dataset.i].name,b.dataset.y=='1'))}
+async function loadProfile(n){if(!n)return;$('err').textContent='';try{await api('profile',{action:'load',name:n});init=false}catch(e){$('err').textContent=e.message}poll()}
+async function saveProfile(){const n=$('profName').value.trim();try{await api('profile',{action:'save',name:n});$('profName').value=''}catch(e){$('err').textContent=e.message}poll()}
+async function delProfile(n){try{await api('profile',{action:'delete',name:n})}catch(e){}poll()}
+async function untrust(n){try{await api('untrust',{name:n})}catch(e){}poll()}
+async function saveSettings(){const t=$('theme').value;applyTheme(t);try{await api('settings',{theme:t,trayLatency:$('trayLat').checked,updateUrl:$('updUrl').value})}catch(e){}}
+function applyTheme(t){if(t=='light'||t=='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+async function checkUpd(){const m=$('updMsg');m.textContent='Checking…';try{await saveSettings();const u=await (await api('update/check',{})).json();
+ if(u.newer){m.innerHTML='Version <b>'+esc(u.latest)+'</b> is available. <button class="mini" onclick="getUpd()">Download and open</button>'}else m.textContent='You are up to date (version '+esc(u.current)+').'}catch(e){m.textContent=e.message}}
+async function getUpd(){const m=$('updMsg');m.textContent='Downloading…';try{const p=await (await api('update/get',{})).text();m.textContent='Downloaded and verified: '+p+'. Run the installer to finish.'}catch(e){m.textContent=e.message}}
+async function diag(){try{const p=await (await api('diag',{})).text();$('diagMsg').textContent='Saved: '+p}catch(e){$('diagMsg').textContent=e.message}}
+
+function hero(s){const st=s.status||'Stopped',on=st.startsWith('Connected'),busy=!on&&s.running;
+ $('desk').className='desk'+(on?' live':busy?' busy':'');$('led').className='led'+(on?' on':busy?' busy':'');
+ $('st').textContent=on?'Linked up':busy?(role=='host'?'Waiting…':'Searching…'):'Not linked';
+ let sub='Set up below, then press Start sharing.';
+ if(on)sub=role=='host'?'Linked to '+(s.peers||[]).join(', ')+'. Move the mouse off a screen edge to cross.':st.replace('Connected to','Linked to')+'. The cursor arrives from the host.';
+ else if(busy)sub=st;else if(s.config&&s.config.role)sub='Ready when you are. Press Start sharing.';
+ $('sub').textContent=sub;$('go').textContent=s.running?'Stop sharing':'Start sharing';$('go').className='go'+(s.running?' stop':'');
+ let w=0;Object.values(s.monitor||{}).forEach(m=>{const l=last(m.lat);if(l!=null&&l>w)w=l});
+ $('mLat').textContent=on&&w>0?Math.round(w)+' ms':on?'OK':busy?'…':'–';$('mTxt').textContent=on?'Linked':busy?'Searching':'Offline'}
+async function poll(){try{const s=await (await api('state')).json();S=s;running=s.running;
+ if(!init){init=true;const c=s.config;if(c.role)setRole(c.role);$('name').value=c.name||'';$('peer').value=c.peer||'';$('port').value=c.port||24800;$('pass').value=c.pass||'';$('swap').checked=!!c.swap;$('autoSwap').checked=!c.noAutoSwap;$('inv').checked=!!c.invertScroll;$('clip').checked=!c.noClip;$('auto').checked=c.autostart!==false;
+  $('theme').value=c.theme||'system';applyTheme(c.theme||'system');$('trayLat').checked=!!c.trayLatency;$('updUrl').value=c.updateUrl||'';
+  if(!c.role)setRole(s.os=='darwin'?'host':'client')}
+ if(!dragging){if(role=='client'&&s.remote){layout=s.remote.layout||[];peers=s.remote.peers||[];screens=s.remote.screens||{};hostLabel=s.remote.host||''}else{layout=s.config.layout||layout;peers=s.peers||[];screens=s.screens||{};hostLabel=''}render()}
+ const ips=$('ips');ips.innerHTML='';(s.ips||[]).forEach(ip=>{const e=document.createElement('span');e.textContent=ip;ips.appendChild(e)});if(!(s.ips||[]).length)ips.textContent='(not connected to a network)';
+ $('myfp').textContent=s.fp||'';$('ver').textContent=s.version||'';
+ const ps=$('profSel'),pk=(s.profiles||[]).join('|')+'|'+(s.config.activeProfile||'');if(ps.dataset.k!==pk){ps.dataset.k=pk;ps.innerHTML='<option value="">Profile…</option>'+(s.profiles||[]).map(n=>'<option'+(n==s.config.activeProfile?' selected':'')+'>'+esc(n)+'</option>').join('')}
+ if(curTab=='settings'){
+ $('profList').innerHTML=(s.profiles||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'" data-a="l">Load</button><button class="mini" data-n="'+esc(n)+'" data-a="d">Delete</button></div>').join('')||'<p class="hint" style="margin:0">No saved profiles yet.</p>';
+ $('profList').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a=='l'?loadProfile(b.dataset.n):delProfile(b.dataset.n));
+ $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
+ $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>untrust(b.dataset.n))}
+ hero(s);renderPair();renderRoute();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
+ $('log').textContent=(s.logs||[]).slice().reverse().join('\n')||'Nothing yet.'}catch(e){}}
+$('name').addEventListener('input',()=>render());
+window.addEventListener('resize',()=>render());
+poll();setInterval(poll,1000);
+
+/* ---------- sound & camera ---------- */
+let M=null,mediaInit=false,camStream=null,camTimer=null,camBusy=false;
+const camImgs={};
+function fillSel(sel,list,first){const k=JSON.stringify([list,first]);if(sel.dataset.k===k)return;const v=sel.value||sel.dataset.want||'';sel.dataset.k=k;
+ sel.innerHTML=(first?'<option value="">'+esc(first)+'</option>':'')+list.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name||d.id)+'</option>').join('');sel.value=v;if(sel.value!==v)sel.value=''}
+function setState(el,on,err){el.textContent=err?'problem':on?'live':'off';el.className='state'+(err?' bad':on?' on':'')}
+async function pollMedia(){try{M=await (await api('media')).json()}catch(e){return}
+ const c=M.cfg||{},mac=S&&S.os=='darwin';
+ if(!mediaInit){$('micDev').dataset.want=c.micDev||'';$('sysDev').dataset.want=c.sysDev||'';$('outDev').dataset.want=c.outDev||''}
+ fillSel($('micDev'),M.inputs,'Default microphone');
+ fillSel($('sysDev'),M.inputs,mac?'Choose a loopback device (e.g. BlackHole)…':'This computer\'s sound (what the speakers play)');
+ fillSel($('outDev'),M.outputs,'Default speakers');
+ if(!mediaInit){mediaInit=true;$('sendMic').checked=!!c.sendMic;$('sendSys').checked=!!c.sendSys;$('mute').checked=!!c.mute;$('vol').value=c.vol||100;$('volv').textContent=(c.vol||100)+'%'}
+ $('mediaOff').classList.toggle('hide',!!M.linked);
+ setState($('micState'),M.mic.on,M.mic.err);setState($('sysState'),M.sys.on,M.sys.err);
+ $('micLvl').style.width=Math.min(100,Math.round((M.mic.level||0)*140))+'%';$('sysLvl').style.width=Math.min(100,Math.round((M.sys.level||0)*140))+'%';
+ $('micErr').textContent=M.mic.err||'';$('sysErr').textContent=M.sys.err||'';
+ $('loopNote').textContent=M.loopNote||'';$('loopNote').classList.toggle('hide',!M.loopNote);
+ $('recvList').innerHTML=(M.recv||[]).map(r=>'<div class="li"><span class="tag '+(r.kind=='mic'?'k':'m')+'">'+(r.kind=='mic'?'MIC':'SOUND')+'</span><span>'+esc(r.from)+'</span><span class="sp"></span><div class="meter" style="width:120px;margin:0"><i style="width:'+Math.min(100,Math.round(r.level*140))+'%"></i></div></div>').join('')||'<p class="hint" style="margin:0">Nothing is playing from other computers right now.</p>';
+ renderCams()}
+async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value};
+ try{M=await (await api('media',b)).json()}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,600)}
+async function camToggle(on){$('camErr').textContent='';
+ if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camErr').textContent='This window cannot use the camera. Open http://127.0.0.1:24801 in Chrome, Edge or Safari instead.';$('camShare').checked=false;return}
+ try{const id=$('camDev').value;camStream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:640,height:360}:{width:640,height:360},audio:false})}
+ catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Check the Setup tab.':e.message);$('camShare').checked=false;return}
+ try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');fillSel($('camDev'),ds.map(d=>({id:d.deviceId,name:d.label||'Camera'})),'Default camera')}catch(e){}
+ const v=$('camPrev');v.srcObject=camStream;$('camLocal').classList.remove('hide');setState($('camState'),true);
+ const cv=document.createElement('canvas');cv.width=640;cv.height=360;const cx=cv.getContext('2d');
+ camTimer=setInterval(()=>{if(camBusy||!camStream||v.readyState<2)return;camBusy=true;cx.drawImage(v,0,0,640,360);
+  cv.toBlob(b=>{if(!b){camBusy=false;return}fetch('/api/cam',{method:'POST',headers:{'X-KM':'1'},body:b}).then(r=>{setState($('camState'),r.ok,r.ok?'':'x');$('camErr').textContent='';if(!r.ok)r.text().then(t=>$('camErr').textContent=t)}).catch(()=>{}).finally(()=>camBusy=false)},'image/jpeg',.62)},100)}
+function renderCams(){const list=(M&&M.cams)||[],g=$('camGrid'),names=list.map(c=>c.from);
+ Object.keys(camImgs).forEach(n=>{if(!names.includes(n)){camImgs[n].el.remove();if(camImgs[n].url)URL.revokeObjectURL(camImgs[n].url);delete camImgs[n]}});
+ names.forEach(n=>{if(camImgs[n])return;const d=document.createElement('div');d.className='cam';d.innerHTML='<img alt=""><span></span><button>Full screen</button>';d.querySelector('span').textContent=n;
+  d.querySelector('button').onclick=()=>{(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};g.appendChild(d);camImgs[n]={el:d,img:d.querySelector('img'),busy:false}});
+ $('camNone').classList.toggle('hide',names.length>0)}
+setInterval(()=>{if(curTab!='media')return;Object.entries(camImgs).forEach(([n,c])=>{if(c.busy)return;c.busy=true;
+ fetch('/api/cam?from='+encodeURIComponent(n),{headers:{'X-KM':'1'}}).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const u=URL.createObjectURL(b);c.img.src=u;if(c.url)URL.revokeObjectURL(c.url);c.url=u}).catch(()=>{}).finally(()=>c.busy=false)})},100);
+setInterval(()=>{if(curTab=='media')pollMedia()},1000);
+
+/* ---------- setup / permissions ---------- */
+let P=null,setupShown=false;
+async function loadPerms(){try{P=await (await api('perms')).json()}catch(e){return}renderPerms()}
+function renderPerms(){const ic={ok:'✓',needed:'!',denied:'✕',info:'i'},list=(P&&P.perms)||[];
+ $('permList').innerHTML=list.map((p,i)=>'<div class="perm '+esc(p.status)+'"><div class="pi">'+ic[p.status]+'</div><div class="t"><b>'+esc(p.name)+'</b><p>'+esc(p.why)+'</p>'+(p.note?'<p class="n">'+esc(p.note)+'</p>':'')+'</div>'+
+  (p.button?'<button class="mini'+(p.status=='needed'?' pri':'')+'" data-i="'+i+'">'+esc(p.button)+'</button>':'<span class="state'+(p.status=='ok'?' on':'')+'">'+(p.status=='ok'?'ready':'info')+'</span>')+'</div>').join('');
+ $('permList').querySelectorAll('button').forEach(b=>b.onclick=()=>askPerm(list[+b.dataset.i]));
+ const missing=list.filter(p=>p.status=='needed'||p.status=='denied').length;$('setupTab').classList.toggle('alert',missing>0);
+ $('permMsg').textContent=missing?missing+' item'+(missing>1?'s':'')+' still need your OK.':'Everything is ready.'}
+async function askPerm(p){$('permMsg').textContent='Waiting for '+p.name+'…';try{P=await (await api('perms',{id:p.id})).json()}catch(e){$('permMsg').textContent=e.message;return}renderPerms();
+ [1500,4000,9000].forEach(t=>setTimeout(loadPerms,t))}
+async function finishSetup(){try{await api('perms',{action:'done'})}catch(e){}tab('connect')}
+(async()=>{await loadPerms();if(P&&!P.done&&!setupShown){setupShown=true;tab('setup')}})();
+setInterval(()=>{if(curTab=='setup')loadPerms()},5000);
+</script></body></html>

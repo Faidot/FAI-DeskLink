@@ -1,0 +1,313 @@
+package main
+
+import (
+	_ "embed"
+	"encoding/json"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+//go:embed ui.html
+var uiHTML []byte
+
+//go:embed icon.png
+var iconPNG []byte
+
+func cfgPath() string {
+	d, err := os.UserConfigDir()
+	if err != nil {
+		d = os.TempDir()
+	}
+	return filepath.Join(d, "KMShare", "config.json")
+}
+
+func loadConfig() Config {
+	c := Config{Port: 24800, Autostart: true, Name: deviceName()}
+	if b, err := os.ReadFile(cfgPath()); err == nil {
+		json.Unmarshal(b, &c)
+	}
+	return c
+}
+
+var (
+	cfgMu  sync.Mutex
+	appCfg Config
+)
+
+// persistLayout stores a layout the host changed on its own (auto-placing a new device).
+func persistLayout(l []Cell) {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	appCfg.Layout = l
+	saveConfig(appCfg)
+}
+
+func saveConfig(c Config) {
+	os.MkdirAll(filepath.Dir(cfgPath()), 0o700)
+	b, _ := json.Marshal(c)
+	os.WriteFile(cfgPath(), b, 0o600)
+}
+
+func localIPs() []string {
+	var ips []string
+	addrs, _ := net.InterfaceAddrs()
+	for _, a := range addrs {
+		if n, ok := a.(*net.IPNet); ok && !n.IP.IsLoopback() && n.IP.To4() != nil && !n.IP.IsLinkLocalUnicast() {
+			ips = append(ips, n.IP.String())
+		}
+	}
+	return ips
+}
+
+func openBrowser(url string) {
+	switch runtime.GOOS {
+	case "darwin":
+		exec.Command("open", url).Start()
+	case "windows":
+		exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	default:
+		exec.Command("xdg-open", url).Start()
+	}
+}
+
+func init() { runtime.LockOSThread() } // GUI toolkits need the main thread
+
+func hasFlag(f string) bool { return slices.Contains(os.Args[1:], f) }
+
+func serviceUp(addr string) bool {
+	c, err := net.DialTimeout("tcp", addr, 300*time.Millisecond)
+	if err == nil {
+		c.Close()
+	}
+	return err == nil
+}
+
+// ensureService starts the headless background service if it is not already running.
+func ensureService(addr string) {
+	if serviceUp(addr) {
+		return
+	}
+	spawnBackground()
+	for i := 0; i < 40 && !serviceUp(addr); i++ {
+		time.Sleep(200 * time.Millisecond)
+	}
+}
+
+// autoStartEngine resumes sharing after login / reboot if it was running before.
+func autoStartEngine(cfg Config) {
+	if !cfg.Enabled {
+		return
+	}
+	for i := 0; i < 6; i++ {
+		err := eng.Start(cfg)
+		if err == nil {
+			return
+		}
+		eng.logf("Auto-start: %v", err)
+		if strings.Contains(err.Error(), "permission") {
+			return
+		}
+		time.Sleep(5 * time.Second)
+	}
+}
+
+var trayPID atomic.Int64
+
+// keepPersistent copies settings the UI does not send on /api/start so they are not lost.
+func keepPersistent(c *Config, old Config) {
+	c.Layout = old.Layout
+	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf
+	c.Theme, c.TrayLatency, c.UpdateURL = old.Theme, old.TrayLatency, old.UpdateURL
+	c.Media, c.SetupDone = old.Media, old.SetupDone
+}
+
+func freshProcessHasPermission() bool {
+	exe, err := os.Executable()
+	if err != nil {
+		return false
+	}
+	return exec.Command(exe, "--checkperm").Run() == nil
+}
+
+func main() {
+	if hasFlag("--checkperm") {
+		plat = newPlatform()
+		if plat.CheckPermission() != nil {
+			os.Exit(1)
+		}
+		return
+	}
+	if hasFlag("--uninstall") {
+		uninstall()
+		return
+	}
+	port := os.Getenv("KMSHARE_UI")
+	if port == "" {
+		port = "24801"
+	}
+	addr := "127.0.0.1:" + port
+	url := "http://" + addr
+	if !hasFlag("--background") {
+		// Window launch: make sure the background service runs, then show the window.
+		ensureService(addr)
+		if !hasFlag("--tray") && showExistingTray(url) {
+			return
+		}
+		runWindow(url)
+		return
+	}
+	plat = newPlatform()
+	ln, err := net.Listen("tcp", addr)
+	if err != nil { // service already running
+		return
+	}
+	appCfg = loadConfig()
+	appCfg.Layout = normalizeLayout(appCfg.Layout)
+	go removeOldApp()
+	if appCfg.Autostart {
+		setAutostart(true)
+	}
+	mux := http.NewServeMux()
+	guard := func(h http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			// block DNS-rebinding and cross-site calls
+			if r.Host != addr && r.Host != "localhost:"+port {
+				http.Error(w, "forbidden", 403)
+				return
+			}
+			if r.Method == "POST" && r.Header.Get("X-KM") != "1" {
+				http.Error(w, "forbidden", 403)
+				return
+			}
+			h(w, r)
+		}
+	}
+	mux.HandleFunc("/", guard(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(uiHTML)
+	}))
+	mux.HandleFunc("/api/state", guard(func(w http.ResponseWriter, r *http.Request) {
+		cfgMu.Lock()
+		c := appCfg
+		cfgMu.Unlock()
+		eng.mu.Lock()
+		st := map[string]any{"running": eng.running, "status": eng.status, "logs": eng.logs,
+			"ips": localIPs(), "os": runtime.GOOS, "config": publicConfig(c), "peers": eng.peers}
+		eng.mu.Unlock()
+		addFeatureState(st, c)
+		json.NewEncoder(w).Encode(st)
+	}))
+	mux.HandleFunc("/api/start", guard(func(w http.ResponseWriter, r *http.Request) {
+		var c Config
+		if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		c.Peer = strings.TrimSpace(c.Peer)
+		c.Enabled = true
+		cfgMu.Lock()
+		keepPersistent(&c, appCfg)
+		cfgMu.Unlock()
+		if err := eng.Start(c); err != nil {
+			// A long-running process can keep a stale "no permission" answer from macOS even after
+			// the user granted it. If a fresh process is allowed, restart this service.
+			if strings.Contains(err.Error(), "permission") && freshProcessHasPermission() {
+				eng.logf("Permission granted — restarting background service…")
+				respawnLater()
+				go func() { time.Sleep(600 * time.Millisecond); os.Exit(0) }()
+				http.Error(w, "Permission granted — restarting, one moment…", 503)
+				return
+			}
+			eng.logf("Error: %v", err)
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		cfgMu.Lock()
+		appCfg = c
+		saveConfig(c)
+		cfgMu.Unlock()
+		if err := setAutostart(c.Autostart); err != nil {
+			eng.logf("Auto-start at login: %v", err)
+		}
+		w.Write([]byte("ok"))
+	}))
+	mux.HandleFunc("/api/stop", guard(func(w http.ResponseWriter, r *http.Request) {
+		eng.Stop()
+		cfgMu.Lock()
+		appCfg.Enabled = false
+		saveConfig(appCfg)
+		cfgMu.Unlock()
+		w.Write([]byte("ok"))
+	}))
+	registerFeatureAPI(mux, guard)
+	registerMediaAPI(mux, guard)
+	go mediaLoop()
+	mux.HandleFunc("/icon.png", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		w.Write(iconPNG)
+	})
+	mux.HandleFunc("/api/tray", guard(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "POST" {
+			b, _ := io.ReadAll(io.LimitReader(r.Body, 16))
+			n, _ := strconv.Atoi(strings.TrimSpace(string(b)))
+			trayPID.Store(int64(n))
+			w.Write([]byte("ok"))
+			return
+		}
+		w.Write([]byte(strconv.FormatInt(trayPID.Load(), 10)))
+	}))
+	mux.HandleFunc("/api/scan", guard(func(w http.ResponseWriter, r *http.Request) {
+		port, _ := strconv.Atoi(r.URL.Query().Get("port"))
+		if port <= 0 || port > 65535 {
+			port = 24800
+		}
+		hosts := scanNetwork(port)
+		if hosts == nil {
+			hosts = []string{}
+		}
+		json.NewEncoder(w).Encode(hosts)
+	}))
+	mux.HandleFunc("/api/layout", guard(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Layout []Cell `json:"layout"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		l := normalizeLayout(body.Layout)
+		if cs := curClient.Load(); cs != nil && cs.paired.Load() { // the host owns the layout
+			b, _ := json.Marshal(l)
+			cs.sess.send(Msg{T: "setlayout", S: string(b)})
+			w.Write([]byte("ok"))
+			return
+		}
+		persistLayout(l)
+		if hs := curHost.Load(); hs != nil {
+			hs.mu.Lock()
+			hs.layout = l
+			hs.mu.Unlock()
+			hs.pushLayout()
+		}
+		w.Write([]byte("ok"))
+	}))
+	mux.HandleFunc("/api/quit", guard(func(w http.ResponseWriter, r *http.Request) {
+		eng.Stop()
+		w.Write([]byte("bye"))
+		go func() { time.Sleep(200 * time.Millisecond); os.Exit(0) }()
+	}))
+	startTray()
+	go autoStartEngine(appCfg)
+	http.Serve(ln, mux)
+}

@@ -1,0 +1,297 @@
+<title>FAI DeskLink Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one readable column; a sticky section bar; charts and tables in their own scroll boxes */
+:root{
+ --bg:#f3f4f8;--panel:#ffffff;--ink:#151a2d;--ink2:#4b5272;--ink3:#7d84a3;--line:#dfe2ec;--wash:#eceefa;
+ --accent:#5b45e0;--accent2:#0c9fd1;--ok:#13965f;--okbg:#dff5ea;--auto:#2a6fd6;--autobg:#e2ecfb;--warn:#b96b00;--warnbg:#fdf0d9;
+ --display:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0e1120;--panel:#171b31;--ink:#eef0fb;--ink2:#b3b8d6;--ink3:#8088ad;--line:#2a3050;--wash:#1e2340;
+ --accent:#9a8bff;--accent2:#3ec3f0;--ok:#4ad49a;--okbg:#14382a;--auto:#7fb0ff;--autobg:#1a2c4f;--warn:#f2b552;--warnbg:#3b2c12;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0e1120;--panel:#171b31;--ink:#eef0fb;--ink2:#b3b8d6;--ink3:#8088ad;--line:#2a3050;--wash:#1e2340;
+ --accent:#9a8bff;--accent2:#3ec3f0;--ok:#4ad49a;--okbg:#14382a;--auto:#7fb0ff;--autobg:#1a2c4f;--warn:#f2b552;--warnbg:#3b2c12;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:800}h3{font-size:17px;font-weight:800}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.9em;background:var(--wash);padding:1px 6px;border-radius:6px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* header */
+.top{padding-block:40px 24px;display:grid;gap:14px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.top h1{font-size:clamp(32px,6vw,48px);font-weight:800;line-height:1.05}
+.top h1 span{color:var(--accent)}
+.lead{font-size:17px;color:var(--ink2);max-width:62ch}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files span{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+/* section nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.sec{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:28px}
+nav.sec div{display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink2);font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:99px}
+nav.sec a:hover{background:var(--wash);color:var(--ink)}
+section{display:grid;gap:18px;margin-bottom:52px;scroll-margin-top:70px}
+.sub{color:var(--ink2);max-width:70ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.scroll{overflow-x:auto}
+/* diagram */
+svg text{font-family:var(--body)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* steps */
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+ol.steps li::before{content:counter(s);width:34px;height:34px;border-radius:10px;background:var(--wash);color:var(--accent);font:800 16px var(--display);display:grid;place-items:center}
+ol.steps b{display:block;font-size:15.5px}
+ol.steps p{color:var(--ink2);font-size:14px;margin-top:3px}
+/* tables */
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:var(--wash)}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+td b{font-weight:800}td small{color:var(--ink2);display:block}
+.y{color:var(--ok);font-weight:800}.n{color:var(--ink3)}.p{color:var(--warn);font-weight:700}
+.chip{display:inline-block;white-space:nowrap;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px}
+.chip.mac{background:var(--okbg);color:var(--ok)}.chip.auto{background:var(--autobg);color:var(--auto)}.chip.built{background:var(--warnbg);color:var(--warn)}
+/* os cards */
+.os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.os .panel{display:grid;gap:10px;align-content:start}
+.os h3{display:flex;align-items:center;gap:8px}
+.os ol{margin:0;padding-left:20px;color:var(--ink2);font-size:14px;display:grid;gap:5px}
+.os .perm{display:flex;flex-wrap:wrap;gap:6px}
+.os .perm span{font-size:12px;font-weight:700;background:var(--wash);border-radius:7px;padding:3px 8px}
+/* checklist */
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar{flex:1;min-width:200px;height:10px;border-radius:99px;background:var(--wash);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.prog b{font-variant-numeric:tabular-nums;font-size:14px}
+.prog button{font:700 13px var(--body);color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{font:700 13px var(--body);color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.group{display:grid;gap:8px}
+.group h3{margin-top:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.group h3 small{font:600 13px var(--body);color:var(--ink3)}
+.t{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.t input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
+.t label{cursor:pointer;min-width:0}
+.t label b{display:block;font-size:14.5px}
+.t label span{display:block;font-size:13.5px;color:var(--ink2)}
+.t label em{display:block;font-style:normal;font-size:13.5px;color:var(--ok);margin-top:2px}
+.t label em::before{content:"Expected: ";font-weight:800}
+.t.done{opacity:.55}.t.done b{text-decoration:line-through}
+.tid{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+/* keys */
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+kbd{font-family:var(--mono);font-size:12.5px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 7px;white-space:nowrap}
+.keys .panel{display:grid;gap:6px}
+.fix{display:grid;gap:10px}
+.fix details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.fix summary{font-weight:800;cursor:pointer}
+.fix details p{color:var(--ink2);margin-top:8px;font-size:14px}
+@media (max-width:760px){.os{grid-template-columns:1fr}h2{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+<header class="top">
+ <div class="eyebrow">Version 2.0.0 · formerly FAI KM Share</div>
+ <h1><span>FAI DeskLink</span> setup &amp; test guide</h1>
+ <p class="lead">One keyboard and mouse for your Mac, Windows and Linux computers, plus a shared clipboard, files, microphone, speakers and camera. This page shows how it connects, what every feature does, and how to test each one step by step.</p>
+ <div class="files"><span>FAI-DeskLink-macOS.dmg</span><span>FAI-DeskLink-Setup-x64.exe</span><span>FAI-DeskLink-Setup-arm64.exe</span><span>FAI-DeskLink-Linux-x64.run</span><span>FAI-DeskLink-Linux-arm64.run</span></div>
+</header>
+
+<nav class="sec" aria-label="Sections"><div>
+ <a href="#how">How it connects</a><a href="#install">Install</a><a href="#connect">Connect</a><a href="#features">All features</a><a href="#tests">Test checklist</a><a href="#keys">Hotkeys</a><a href="#fix">If something fails</a>
+</div></nav>
+
+<section id="how">
+ <h2>How it connects</h2>
+ <p class="sub">One computer is the <b>host</b>: its keyboard and mouse are the ones you use. The others are <b>clients</b>. They talk directly over your own network on TCP port <code>24800</code>, encrypted with your shared passphrase. Nothing goes over the internet.</p>
+ <div class="panel scroll">
+  <svg viewBox="0 0 900 380" width="100%" style="min-width:680px" role="img" aria-label="Host computer connected to a Mac client and a Linux client over the local network">
+   <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+   <!-- host -->
+   <rect x="330" y="20" width="240" height="118" rx="16" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+   <text x="450" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)" letter-spacing="1.5">HOST</text>
+   <text x="450" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">Windows PC</text>
+   <text x="450" y="98" text-anchor="middle" font-size="13" fill="var(--ink2)">your keyboard &amp; mouse</text>
+   <text x="450" y="118" text-anchor="middle" font-size="12" fill="var(--ink3)">Role: Host · shows its IP</text>
+   <!-- network band -->
+   <rect x="40" y="176" width="820" height="40" rx="20" fill="var(--wash)"/>
+   <text x="450" y="201" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink2)">Same Wi-Fi / office network · TCP 24800 · AES-GCM encrypted with the passphrase</text>
+   <line x1="450" y1="138" x2="450" y2="176" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+   <!-- clients -->
+   <rect x="90" y="254" width="240" height="104" rx="16" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+   <text x="210" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent2)" letter-spacing="1.5">CLIENT</text>
+   <text x="210" y="307" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">Mac</text>
+   <text x="210" y="330" text-anchor="middle" font-size="13" fill="var(--ink2)">Role: Client · Scan finds the host</text>
+   <rect x="570" y="254" width="240" height="104" rx="16" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+   <text x="690" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent2)" letter-spacing="1.5">CLIENT</text>
+   <text x="690" y="307" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">Linux or another PC</text>
+   <text x="690" y="330" text-anchor="middle" font-size="13" fill="var(--ink2)">Any number of clients</text>
+   <line x1="210" y1="216" x2="210" y2="254" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+   <line x1="690" y1="216" x2="690" y2="254" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+   <!-- what flows -->
+   <g font-size="12.5" font-weight="700">
+    <rect x="600" y="28" width="12" height="12" rx="3" fill="var(--accent)"/><text x="620" y="39" fill="var(--ink2)">Pointer, clicks, typing → client</text>
+    <rect x="600" y="52" width="12" height="12" rx="3" fill="var(--accent2)"/><text x="620" y="63" fill="var(--ink2)">Clipboard &amp; files ↔ both ways</text>
+    <rect x="600" y="76" width="12" height="12" rx="3" fill="var(--ok)"/><text x="620" y="87" fill="var(--ink2)">Microphone &amp; sound ↔ both ways</text>
+    <rect x="600" y="100" width="12" height="12" rx="3" fill="var(--warn)"/><text x="620" y="111" fill="var(--ink2)">Camera pictures ↔ both ways</text>
+    <text x="40" y="39" fill="var(--ink3)">Move the pointer past</text><text x="40" y="57" fill="var(--ink3)">a screen edge and it</text><text x="40" y="75" fill="var(--ink3)">appears on the computer</text><text x="40" y="93" fill="var(--ink3)">placed there in Screens.</text>
+   </g>
+  </svg>
+ </div>
+</section>
+
+<section id="install">
+ <h2>Install on each computer</h2>
+ <p class="sub">Install 2.0.0 on <b>every</b> computer. Each installer, or the app's Setup tab on first launch, asks for every permission it needs. Settings, passphrase and approved computers are kept when you upgrade.</p>
+ <div class="os">
+  <div class="panel"><h3>Mac</h3>
+   <ol><li>Menu bar icon → Quit the old app completely.</li><li>Open <code>FAI-DeskLink-macOS.dmg</code>, drag FAI DeskLink to Applications.</li><li>Open it (first time: right-click → Open).</li><li>The <b>Setup</b> tab opens: press Allow on each row until all are green.</li><li>Press <b>Done – go to Connect</b>.</li></ol>
+   <div class="perm"><span>Accessibility</span><span>Input Monitoring</span><span>Microphone</span><span>Camera</span><span>Local Network</span><span>Open at login</span></div></div>
+  <div class="panel"><h3>Windows</h3>
+   <ol><li>Run <code>FAI-DeskLink-Setup-x64.exe</code> (ARM PCs: <code>-arm64.exe</code>).</li><li>Welcome → Yes.</li><li>Step 1 Start with Windows → Yes.</li><li>Step 2 Network → Yes → Windows admin prompt → Yes.</li><li>Step 3 Microphone &amp; camera: allow if Windows blocks them.</li><li>Open FAI DeskLink → check the Setup tab is green.</li></ol>
+   <div class="perm"><span>Firewall</span><span>Microphone</span><span>Camera</span><span>Start with Windows</span></div></div>
+  <div class="panel"><h3>Linux</h3>
+   <ol><li>Terminal: <code>bash FAI-DeskLink-Linux-x64.run</code></li><li>Answer each question: keyboard &amp; mouse access (asks your password), clipboard &amp; sound tools, firewall port 24800, start at login.</li><li><b>Log out and back in</b> once.</li><li>Open FAI DeskLink from the app menu; check the Setup tab.</li></ol>
+   <div class="perm"><span>Keyboard &amp; mouse</span><span>Clipboard tool</span><span>Sound tools</span><span>Firewall</span><span>Start at login</span></div></div>
+ </div>
+</section>
+
+<section id="connect">
+ <h2>Connect two computers</h2>
+ <p class="sub">Do this once. After that they find each other and reconnect by themselves, also after a restart.</p>
+ <ol class="steps">
+  <li><div><b>Put both computers on the same network</b><p>Same Wi-Fi or office network. On the Mac use only one connection (cable or Wi-Fi, not both).</p></div></li>
+  <li><div><b>On the computer whose keyboard you use: pick Host</b><p>Connect tab → Host. Type a device name and a passphrase of at least 4 characters. Your IP address is shown under the name.</p></div></li>
+  <li><div><b>Press Start sharing on the host</b><p>The status turns yellow: “Waiting…”.</p></div></li>
+  <li><div><b>On the other computer: pick Client</b><p>Same passphrase. Press <b>Scan</b> and tap the host it finds, or type the host's IP address.</p></div></li>
+  <li><div><b>Press Start sharing on the client</b><p>Both computers show the other one's fingerprint. Check that the codes match and press <b>Approve</b> on both.</p></div></li>
+  <li><div><b>See “Linked up”</b><p>The status turns green with the latency, for example 4 ms. Move the pointer past the right edge of the host's screen.</p></div></li>
+  <li><div><b>Arrange the screens</b><p>Screens tab on the host: drag each screen to the side where it really stands, so the pointer leaves through the matching edge.</p></div></li>
+ </ol>
+</section>
+
+<section id="features">
+ <h2>All features at a glance</h2>
+ <p class="sub">What each feature does, where you find it, and which systems support it. The last column shows how far it has been tested so far.</p>
+ <div class="legend"><span><span class="chip mac">Mac tested</span> run on a real Mac</span><span><span class="chip auto">Auto</span> automated tests over a real encrypted link</span><span><span class="chip built">Built only</span> compiled, not yet run on that system</span></div>
+ <div class="panel scroll" style="padding:0">
+ <table>
+  <thead><tr><th>Feature</th><th>Where in the app</th><th>Mac</th><th>Windows</th><th>Linux</th><th>Tested</th></tr></thead>
+  <tbody>
+   <tr><td><b>Shared keyboard &amp; mouse</b><small>Cross a screen edge to control the next computer</small></td><td>Connect · Start sharing</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Screen layout</b><small>Drag screens to match your desk, align edges</small></td><td>Screens</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Mouse &amp; keyboard routing</b><small>Send the mouse or the typing to a chosen computer</small></td><td>Connect · Mouse &amp; keyboard card</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Mac ↔ PC shortcuts</b><small>Ctrl and Cmd trade places automatically</small></td><td>Settings</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Shared clipboard</b><small>Copy here, paste there (text)</small></td><td>Settings · Share clipboard</td><td class="y">Yes</td><td class="y">Yes</td><td class="p">Needs xclip / wl-clipboard</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Send files</b><small>Drop on the Files tab, on a screen tile, or drag across the edge</small></td><td>Files · Screens</td><td class="y">Yes</td><td class="y">Yes</td><td class="p">Files tab only</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Share my microphone</b><small>Your voice plays on the other computer</small></td><td>Sound &amp; Camera</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span> <span class="chip built">Real mic not yet</span></td></tr>
+   <tr><td><b>Share computer sound</b><small>Music, video and calls play on the other speakers</small></td><td>Sound &amp; Camera</td><td class="p">Needs BlackHole</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span> <span class="chip built">Built only</span></td></tr>
+   <tr><td><b>Speakers, volume, mute</b><small>Choose where sound from others plays</small></td><td>Sound &amp; Camera</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Remote mic in Zoom / Teams</b><small>Use the other computer's mic as a microphone here</small></td><td>Sound &amp; Camera · Play it on</td><td class="p">With BlackHole</td><td class="p">With VB-CABLE</td><td class="y">Built in</td><td><span class="chip built">Built only</span></td></tr>
+   <tr><td><b>Share my camera</b><small>Your camera shows in the other computer's window</small></td><td>Sound &amp; Camera</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes (browser)</td><td><span class="chip auto">Auto</span> <span class="chip built">Real camera not yet</span></td></tr>
+   <tr><td><b>Monitor</b><small>Live latency, CPU and memory of each computer</small></td><td>Monitor</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span></td></tr>
+   <tr><td><b>Profiles</b><small>Save and switch whole setups (home / office)</small></td><td>Settings · Profiles, top menu</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Pairing &amp; trusted computers</b><small>Fingerprint approval once, remove trust any time</small></td><td>Connect · Settings</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Setup &amp; permissions</b><small>Every permission with a status and an Allow button</small></td><td>Setup</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span> <span class="chip built">Win / Linux built only</span></td></tr>
+   <tr><td><b>Start at login, tray / menu bar</b><small>Runs in the background and reconnects</small></td><td>Settings · Setup</td><td class="y">Yes</td><td class="y">Yes</td><td class="p">No tray icon</td><td><span class="chip mac">Mac tested</span></td></tr>
+   <tr><td><b>Activity log &amp; diagnostics</b><small>History of events; save a zip for support</small></td><td>Activity</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span></td></tr>
+  </tbody>
+ </table></div>
+</section>
+
+<section id="tests">
+ <h2>Test checklist</h2>
+ <p class="sub">Work down the list and tick each test as it passes. Your ticks are remembered in this browser. Run the tests for every pair you use: PC → Mac, Mac → PC, PC → PC, Mac → Mac, and Linux if you have it.</p>
+ <div class="prog"><div class="bar"><i id="bar"></i></div><b id="count">0 of 0 done</b><button type="button" id="reset">Clear ticks</button></div>
+ <div class="filters" role="group" aria-label="Show tests">
+  <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="install" aria-pressed="false">Install</button><button type="button" data-f="link" aria-pressed="false">Link</button><button type="button" data-f="input" aria-pressed="false">Keyboard &amp; mouse</button><button type="button" data-f="share" aria-pressed="false">Clipboard &amp; files</button><button type="button" data-f="media" aria-pressed="false">Sound &amp; camera</button><button type="button" data-f="linux" aria-pressed="false">Linux</button>
+ </div>
+ <div id="list"></div>
+</section>
+
+<section id="keys">
+ <h2>Hotkeys on the host</h2>
+ <div class="keys">
+  <div class="panel"><div><kbd>Scroll Lock</kbd></div><p class="sub">Lock the pointer to the current screen. Press again to unlock.</p></div>
+  <div class="panel"><div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd></div><p class="sub">Jump back to the host.</p></div>
+  <div class="panel"><div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>9</kbd></div><p class="sub">Jump to the 1st…9th other computer, in alphabetical order.</p></div>
+  <div class="panel"><div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd></div><p class="sub">Emergency: take mouse and keyboard back to the host.</p></div>
+ </div>
+</section>
+
+<section id="fix">
+ <h2>If something fails</h2>
+ <div class="fix">
+  <details><summary>The client can't find the host (Scan finds nothing)</summary><p>Check both are on the same network. On the host, open the Setup tab and make sure Firewall / Local Network is green. Type the host's IP address by hand instead of Scan. On a Mac connected by cable and Wi-Fi at once, turn one off.</p></details>
+  <details><summary>“Authentication failed”</summary><p>The passphrases differ. Type the same passphrase on both, then Stop and Start.</p></details>
+  <details><summary>The pointer crosses, but typing or clicks do nothing on the Mac</summary><p>Setup tab on the Mac: Accessibility and Input Monitoring must be green. If they are but it still fails, press Quit completely and open the app again.</p></details>
+  <details><summary>Linux: “needs permission to use the keyboard and mouse”</summary><p>Setup tab → Keyboard &amp; mouse → Allow, enter your password, then log out and back in.</p></details>
+  <details><summary>No sound arrives</summary><p>On the sending computer the state must say LIVE and its level bar must move. On the receiving one check Mute is off and “Play it on” is the right speaker. Mac: allow Microphone in the Setup tab. Windows: Settings → Privacy &amp; security → Microphone → let desktop apps access it.</p></details>
+  <details><summary>Camera says the window can't use it</summary><p>Open <code>http://127.0.0.1:24801</code> in Chrome, Edge or Safari on that computer and turn on Share my camera there. Keep that window open while sharing.</p></details>
+  <details><summary>Anything else</summary><p>Activity tab → <b>Save diagnostics</b> on both computers and send the two zip files (the passphrase is removed from them).</p></details>
+ </div>
+</section>
+</div>
+
+<script>
+const TESTS=[
+ ["install","I1","Mac: install over the old version","Quit the old app, drag FAI DeskLink from the DMG to Applications, open it.","The old FAI KM Share app is in the Trash; the window opens on the Setup tab."],
+ ["install","I2","Mac: allow every permission","Setup tab: press Allow on Microphone and Camera, answer macOS's questions with OK.","All rows green except Local Network (information only)."],
+ ["install","I3","Windows: run Setup","Run FAI-DeskLink-Setup-x64.exe and answer Yes to Welcome and Steps 1–3; approve the admin prompt.","Final summary shows Network: allowed. New FAI DeskLink shortcut on the desktop."],
+ ["install","I4","Windows: Setup tab","Open the app and look at the Setup tab.","Firewall, Microphone, Camera and Start with Windows are green."],
+ ["link","L1","Host and client link up","Follow the Connect steps with the same passphrase on both.","Fingerprints match; after Approve both show Linked up with a latency."],
+ ["link","L2","Reconnect after restart","Restart the client computer and log in.","Within a minute it shows Linked up again without touching anything."],
+ ["link","L3","Wrong passphrase is refused","Change the passphrase on the client only and press Start.","It refuses with Authentication failed; nothing is controlled."],
+ ["input","K1","Pointer crosses the edge","Move the host's pointer past the screen edge toward the client.","The pointer appears on the client; the host's pointer stays still and hidden."],
+ ["input","K2","Typing and clicks","On the client, click into a text box and type a sentence; right-click; scroll.","Text, right-click menu and scrolling all work on the client."],
+ ["input","K3","Shortcuts between Mac and PC","PC host, Mac client: press Ctrl+C then Ctrl+V in a text box on the Mac.","Works like Cmd+C / Cmd+V. Mac host, PC client: Cmd+C acts as Ctrl+C."],
+ ["input","K4","Come back","Move the pointer back across the same edge; also try Ctrl+Alt+Shift+Esc.","The pointer returns to the host each time."],
+ ["input","K5","Mouse & keyboard routing","Connect tab → Mouse & keyboard: press Keyboard here on the client while the mouse stays on the host.","Typing goes to the client although the pointer is on the host. Turn Keyboard follows the mouse back on."],
+ ["share","S1","Clipboard both ways","Copy a sentence on one computer, paste on the other. Then the other way round.","The same text is pasted in both directions."],
+ ["share","S2","Send a file","Files tab: pick the other computer and drop a file.","The progress bar fills; the file appears in Downloads/FAI DeskLink on the other computer."],
+ ["share","S3","Drag a file across the edge","Hold a file in Finder or File Explorer, drag past the edge and let go on the other computer.","The file is copied there."],
+ ["media","M1","Share my microphone","Sound & Camera on computer A: turn on Share my microphone and talk.","A shows LIVE and a moving level bar; B plays your voice and lists A with a MIC tag."],
+ ["media","M2","Share computer sound","On a PC or Linux computer: turn on Share this computer's sound and play a video.","The other computer plays the video's sound. On a Mac pick BlackHole as the source first."],
+ ["media","M3","Speakers, volume, mute","On the receiving computer change Play it on, move Volume, switch Mute on and off.","Sound moves to the chosen speaker, gets louder/quieter, stops while muted."],
+ ["media","M4","Camera","On A turn on Share my camera (allow it if asked).","Your preview appears on A; within a second B shows it under Cameras from other computers. Full screen works."],
+ ["media","M5","Remote mic in a call app","Linux: Play it on → FAI DeskLink virtual microphone; then choose FAI-DeskLink-Remote-Microphone in the call app.","The call hears the other computer's microphone. Mac: BlackHole, Windows: VB-CABLE."],
+ ["linux","X1","Linux installer","Run bash FAI-DeskLink-Linux-x64.run, answer the four steps, log out and back in.","FAI DeskLink is in the app menu; its Setup tab is all green."],
+ ["linux","X2","Linux as client","Link Linux as a client of the PC or Mac host.","Pointer, typing, clicks, scrolling and clipboard all work on Linux."],
+ ["linux","X3","Linux as host","Make Linux the host and cross to the other computer.","The other computer takes over; Linux's pointer stays still meanwhile."],
+];
+const GROUPS={install:"Install & permissions",link:"Link",input:"Keyboard & mouse",share:"Clipboard & files",media:"Sound & camera",linux:"Linux"};
+const KEY="fai-desklink-guide-ticks";
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+let filter="all";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function render(){const list=document.getElementById("list");list.innerHTML="";
+ Object.keys(GROUPS).forEach(g=>{if(filter!="all"&&filter!=g)return;const items=TESTS.filter(t=>t[0]==g);
+  const box=document.createElement("div");box.className="group";
+  const n=items.filter(t=>done[t[1]]).length;
+  box.innerHTML='<h3>'+GROUPS[g]+' <small>'+n+' of '+items.length+'</small></h3>';
+  items.forEach(t=>{const row=document.createElement("div");row.className="t"+(done[t[1]]?" done":"");
+   const id="chk-"+t[1];
+   row.innerHTML='<input type="checkbox" id="'+id+'"'+(done[t[1]]?" checked":"")+'><label for="'+id+'"><b></b><span></span><em></em></label><span class="tid">'+t[1]+'</span>';
+   row.querySelector("b").textContent=t[2];row.querySelector("span").textContent=t[3];row.querySelector("em").textContent=t[4];
+   row.querySelector("input").addEventListener("change",e=>{if(e.target.checked)done[t[1]]=1;else delete done[t[1]];save();render()});
+   box.appendChild(row)});
+  list.appendChild(box)});
+ const total=TESTS.length,d=TESTS.filter(t=>done[t[1]]).length;
+ document.getElementById("count").textContent=d+" of "+total+" done";
+ document.getElementById("bar").style.width=(d/total*100)+"%"}
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));render()}));
+document.getElementById("reset").addEventListener("click",()=>{done={};save();render()});
+render();
+</script>
