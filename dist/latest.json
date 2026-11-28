@@ -2,18 +2,18 @@
   "app": "FAI DeskLink",
   "version": "2.3.0",
   "built": "2026-11-28",
-  "notes": "The app now updates itself: Update now downloads, checks the SHA-256, installs and restarts.",
+  "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-  "sha256_mac": "0fb28efd99414b13203e1a40c5e459959854cbae017f775d63f985e7e736a3f4",
+  "sha256_mac": "a33484df5900a9ad50301073e8dc7c289410b8b9cc7ee68f7cc2ed3522aef496",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
   "sha256_windows": "9fa221f0594c05a243bc926b498312d922466a87e2257a646d427708f81a95cf",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-      "size": 7617626,
-      "sha256": "0fb28efd99414b13203e1a40c5e459959854cbae017f775d63f985e7e736a3f4"
+      "size": 7643834,
+      "sha256": "a33484df5900a9ad50301073e8dc7c289410b8b9cc7ee68f7cc2ed3522aef496"
     },
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
