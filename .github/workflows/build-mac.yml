@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   dmg:
-    runs-on: macos-14
+    # macos-14 is no longer offered (error: configuration 'macos-14-arm64-us-default' is not supported); macos-latest tracks GitHub's current image
+    runs-on: macos-latest
     env:
       # Optional: add these repository secrets to ship a Developer ID signed + notarized DMG (docs/SIGNING.md).
       MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}          # base64 of the exported .p12
@@ -22,6 +23,8 @@ jobs:
       APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history so the rebase before pushing has a common base
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -42,6 +45,8 @@ jobs:
             echo "NOTARY_PROFILE=fdl" >> "$GITHUB_ENV"
           fi
       - run: ./build.sh
+        env:
+          MAC_ONLY: '1'   # only the DMG; the Windows/Linux installers in dist/ stay as committed
       - name: Check DMG
         run: |
           hdiutil attach -nobrowse -readonly -mountpoint /tmp/dl dist/FAI-DeskLink-macOS.dmg
@@ -59,4 +64,5 @@ jobs:
           git add dist/FAI-DeskLink-macOS.dmg dist/latest.json
           git diff --cached --quiet && exit 0
           git commit -m "Build macOS DMG for ${GITHUB_SHA::7} [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"   # the branch may have moved while building
           git push

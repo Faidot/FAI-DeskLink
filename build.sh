@@ -3,7 +3,9 @@
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
 V=2.2.0
 MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
-rm -rf build dist/*.exe dist/*.run; [ $MAC = 1 ] && rm -f dist/*.dmg; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
+MAC_ONLY=${MAC_ONLY:-0}   # MAC_ONLY=1 (used by CI): build only the DMG, keep the committed Windows/Linux files so latest.json matches them
+[ $MAC_ONLY = 1 ] && [ $MAC = 0 ] && { echo "MAC_ONLY=1 needs macOS"; exit 1; }
+rm -rf build; [ $MAC_ONLY = 0 ] && rm -f dist/*.exe dist/*.run; [ $MAC = 1 ] && rm -f dist/*.dmg; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # ---- optional code signing (removes the "unknown publisher" / "unidentified developer" warnings)
 # Windows: WIN_PFX=path/to/cert.pfx and WIN_PFX_PASS=… (needs osslsigncode), or WIN_SIGN_CMD="command that signs \$1"
 # macOS:   MAC_SIGN_ID="Developer ID Application: … (TEAMID)" and, to notarize, NOTARY_PROFILE=<xcrun notarytool keychain profile>
@@ -15,6 +17,7 @@ winsign() {
       -h sha256 -t http://timestamp.digicert.com -in "$1" -out "$1.signed" && mv "$1.signed" "$1"
   fi
 }
+if [ $MAC_ONLY = 0 ]; then
 # ---- Windows
 GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-x64.exe .
 GOOS=windows GOARCH=arm64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-arm64.exe .
@@ -37,6 +40,7 @@ for A in amd64 arm64; do
   cat build/payload-$N.tgz >> dist/FAI-DeskLink-Linux-$N.run
   chmod +x dist/FAI-DeskLink-Linux-$N.run
 done
+fi
 if [ $MAC = 1 ]; then
 # ---- macOS
 GOOS=darwin GOARCH=amd64 go build -ldflags "-s -w" -o build/km-amd64 .
