@@ -1,11 +1,30 @@
-FAI DeskLink 2.0.0 (formerly FAI KM Share) - step-by-step test guide
+FAI DeskLink 2.1.0 (formerly FAI KM Share) - step-by-step test guide
 =====================================================================
+
+NEW IN 2.1.0 - TEST THESE FIRST  [AUTO: 2 and 3 computers as separate apps on one Mac]
+---------------------------------
+ N1 No roles: on both computers type the same passphrase and press Connect (no Host/Client).
+    Expected: approve the fingerprint once on each; both show "Linked up" and a "Your computers" card.
+ N2 Keyboard & mouse: on "Your computers" press Use under Keyboard & mouse on the other computer.
+    Expected: relinks within a few seconds WITHOUT a new approval; hero says "Using the keyboard
+    and mouse of ...". Now that computer's mouse crosses to the first one.
+ N3 Microphone: press Use under Microphone on computer A. Expected: B plays A's mic.
+ N4 Speakers: press Play here under Speakers on B. Expected: A's sound (video/music) plays on B.
+ N5 Camera: press Show under Camera on A (allow the camera). Expected: B shows A's camera
+    on the Sound & Camera tab.
+ N6 Shared settings: switch off "Mac <-> PC shortcuts" on A. Expected: the switch is off on B
+    within a second, and Ctrl/Cmd stop swapping. Switch it back on.
+ N7 One-time setup: restart one computer. Expected: it reconnects by itself, no approval,
+    same choices as before.
+ Note: with three computers, two that never linked directly ask for one approval the first
+ time the keyboard & mouse move between them.
+
 
 Files to install (folder dist/):
   Mac:      FAI-DeskLink-macOS.dmg
   Windows:  FAI-DeskLink-Setup-x64.exe     (ARM laptops: FAI-DeskLink-Setup-arm64.exe)
   Linux:    FAI-DeskLink-Linux-x64.run     (ARM: FAI-DeskLink-Linux-arm64.run)
-Install 2.0.0 on EVERY computer. Sound, camera and the Setup tab need 2.0.0 on both sides.
+Install 2.1.0 on EVERY computer. Sound, camera and the Setup tab need 2.1.0 on both sides.
 Your settings, passphrase and approved computers are kept when you upgrade.
 
 Status key:
@@ -13,7 +32,7 @@ Status key:
   [AUTO]        checked by automated tests over a real encrypted connection (fake sound/screens)
   [BUILT ONLY]  compiled and checked, but never run on that system - please test carefully
 
-WHAT'S NEW IN 2.0.0
+WHAT'S NEW IN 2.1.0
 -------------------
  - New name: FAI DeskLink (the Mac installer moves the old "FAI KM Share" app to the Trash;
    Windows Setup replaces the old shortcuts).
@@ -83,13 +102,13 @@ C. LINUX KEYBOARD & MOUSE [BUILT ONLY]
   C3 Clipboard both ways (needs xclip or wl-clipboard - the installer offers it).
   If the screen size is wrong on Wayland, start it once with FAI_SCREEN=3840x1080 (your total size).
 
-HOW 2.0.0 WAS TESTED
+HOW 2.1.0 WAS TESTED
 --------------------
   - Full automated suite 3 times with the race checker: all pass (keyboard/mouse pairings,
     routing, files, clipboard, plus the new sound and camera tests).
   - Real CoreAudio on this Mac: device list (Built-in Microphone / Built-in Output) and
     silent playback through the speakers (nothing audible).
-  - Installed 2.0.0 on this Mac over 1.7.0: it reconnected to DESKTOP-0ULVEIC, Accessibility
+  - Installed 2.1.0 on this Mac over 1.7.0: it reconnected to DESKTOP-0ULVEIC, Accessibility
     and Input Monitoring stayed allowed, settings identical to the backup.
   - Window checked in light and dark, wide and phone-narrow.
   - Windows and Linux: compiled and vetted for x64 and ARM; the Linux installer payload unpacks
@@ -101,7 +120,7 @@ HOW 2.0.0 WAS TESTED
 Files to install (folder dist/):
   Mac:     FAI-DeskLink-macOS.dmg
   Windows: FAI-DeskLink-Setup-x64.exe  (ARM laptops: FAI-DeskLink-Setup-arm64.exe)
-Install 2.0.0 on EVERY computer (Mac AND PC). The new options below only work when both run 2.0.0.
+Install 2.1.0 on EVERY computer (Mac AND PC). The new options below only work when both run 2.1.0.
 
 Status key used below:
   [MAC TESTED]  checked on this Mac against the real macOS mouse/keyboard (fake PC inside the test)
@@ -325,7 +344,7 @@ Status: [MAC TESTED]
 Status: version check logic [AUTO]
 
 
-WHAT WAS FIXED IN 2.0.0
+WHAT WAS FIXED IN 2.1.0
 -----------------------
 - Windows host + Mac client: if the Mac's own mouse/trackpad moved the pointer, the next PC movement
   jumped it back to the old place, and screen edges seemed stuck. The Mac now continues from where the
@@ -334,7 +353,7 @@ WHAT WAS FIXED IN 2.0.0
   (Ctrl and Cmd trade places automatically between Mac and PC). Same for Mac host + PC client.
 - New: choose which computer gets the mouse and which gets the keyboard (section 12b).
 
-HOW EACH PAIR WAS TESTED (2.0.0)
+HOW EACH PAIR WAS TESTED (2.1.0)
 --------------------------------
   Windows host -> Mac client : automated (cross, move, keys with Ctrl->Cmd, return) PASS
                                real Mac as client against a simulated PC: 8 steps PASS

@@ -103,7 +103,7 @@ html{scroll-behavior:smooth}
 
 <div class="wrap">
 <header class="top">
- <div class="eyebrow">Version 2.0.0 · formerly FAI KM Share</div>
+ <div class="eyebrow">Version 2.1.0 · formerly FAI KM Share</div>
  <h1><span>FAI DeskLink</span> setup &amp; test guide</h1>
  <p class="lead">One keyboard and mouse for your Mac, Windows and Linux computers, plus a shared clipboard, files, microphone, speakers and camera. This page shows how it connects, what every feature does, and how to test each one step by step.</p>
  <div class="files"><span>FAI-DeskLink-macOS.dmg</span><span>FAI-DeskLink-Setup-x64.exe</span><span>FAI-DeskLink-Setup-arm64.exe</span><span>FAI-DeskLink-Linux-x64.run</span><span>FAI-DeskLink-Linux-arm64.run</span></div>
@@ -115,29 +115,29 @@ html{scroll-behavior:smooth}
 
 <section id="how">
  <h2>How it connects</h2>
- <p class="sub">One computer is the <b>host</b>: its keyboard and mouse are the ones you use. The others are <b>clients</b>. They talk directly over your own network on TCP port <code>24800</code>, encrypted with your shared passphrase. Nothing goes over the internet.</p>
+ <p class="sub">You never pick a role. Every computer runs the same app; the one whose <b>keyboard and mouse</b> you choose leads the link and the others follow it. They talk directly over your own network on TCP port <code>24800</code>, encrypted with your shared passphrase. Nothing goes over the internet.</p>
  <div class="panel scroll">
   <svg viewBox="0 0 900 380" width="100%" style="min-width:680px" role="img" aria-label="Host computer connected to a Mac client and a Linux client over the local network">
    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
    <!-- host -->
    <rect x="330" y="20" width="240" height="118" rx="16" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
-   <text x="450" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)" letter-spacing="1.5">HOST</text>
+   <text x="450" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)" letter-spacing="1.5">KEYBOARD &amp; MOUSE IN USE</text>
    <text x="450" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">Windows PC</text>
    <text x="450" y="98" text-anchor="middle" font-size="13" fill="var(--ink2)">your keyboard &amp; mouse</text>
-   <text x="450" y="118" text-anchor="middle" font-size="12" fill="var(--ink3)">Role: Host · shows its IP</text>
+   <text x="450" y="118" text-anchor="middle" font-size="12" fill="var(--ink3)">chosen on “Your computers”</text>
    <!-- network band -->
    <rect x="40" y="176" width="820" height="40" rx="20" fill="var(--wash)"/>
    <text x="450" y="201" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink2)">Same Wi-Fi / office network · TCP 24800 · AES-GCM encrypted with the passphrase</text>
    <line x1="450" y1="138" x2="450" y2="176" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
    <!-- clients -->
    <rect x="90" y="254" width="240" height="104" rx="16" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
-   <text x="210" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent2)" letter-spacing="1.5">CLIENT</text>
+   <text x="210" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent2)" letter-spacing="1.5">LINKED</text>
    <text x="210" y="307" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">Mac</text>
-   <text x="210" y="330" text-anchor="middle" font-size="13" fill="var(--ink2)">Role: Client · Scan finds the host</text>
+   <text x="210" y="330" text-anchor="middle" font-size="13" fill="var(--ink2)">same passphrase · found automatically</text>
    <rect x="570" y="254" width="240" height="104" rx="16" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
-   <text x="690" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent2)" letter-spacing="1.5">CLIENT</text>
+   <text x="690" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent2)" letter-spacing="1.5">LINKED</text>
    <text x="690" y="307" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">Linux or another PC</text>
-   <text x="690" y="330" text-anchor="middle" font-size="13" fill="var(--ink2)">Any number of clients</text>
+   <text x="690" y="330" text-anchor="middle" font-size="13" fill="var(--ink2)">any number of computers</text>
    <line x1="210" y1="216" x2="210" y2="254" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
    <line x1="690" y1="216" x2="690" y2="254" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
    <!-- what flows -->
@@ -172,13 +172,13 @@ html{scroll-behavior:smooth}
  <h2>Connect two computers</h2>
  <p class="sub">Do this once. After that they find each other and reconnect by themselves, also after a restart.</p>
  <ol class="steps">
-  <li><div><b>Put both computers on the same network</b><p>Same Wi-Fi or office network. On the Mac use only one connection (cable or Wi-Fi, not both).</p></div></li>
-  <li><div><b>On the computer whose keyboard you use: pick Host</b><p>Connect tab → Host. Type a device name and a passphrase of at least 4 characters. Your IP address is shown under the name.</p></div></li>
-  <li><div><b>Press Start sharing on the host</b><p>The status turns yellow: “Waiting…”.</p></div></li>
-  <li><div><b>On the other computer: pick Client</b><p>Same passphrase. Press <b>Scan</b> and tap the host it finds, or type the host's IP address.</p></div></li>
-  <li><div><b>Press Start sharing on the client</b><p>Both computers show the other one's fingerprint. Check that the codes match and press <b>Approve</b> on both.</p></div></li>
-  <li><div><b>See “Linked up”</b><p>The status turns green with the latency, for example 4 ms. Move the pointer past the right edge of the host's screen.</p></div></li>
-  <li><div><b>Arrange the screens</b><p>Screens tab on the host: drag each screen to the side where it really stands, so the pointer leaves through the matching edge.</p></div></li>
+  <li><div><b>Put every computer on the same network</b><p>Same Wi-Fi or office network. On the Mac use only one connection (cable or Wi-Fi, not both).</p></div></li>
+  <li><div><b>Type a device name and the same passphrase on each</b><p>Connect tab. The passphrase needs at least 4 characters. There is no Host or Client to choose.</p></div></li>
+  <li><div><b>Press Connect on each computer</b><p>“Looking for your computers…” while they find each other on the network.</p></div></li>
+  <li><div><b>Approve once</b><p>The first time, each computer shows the other's fingerprint. Check the codes match and press <b>Approve</b>. Status turns green: <b>Linked up</b>.</p></div></li>
+  <li><div><b>Choose your devices</b><p>On the <b>Your computers</b> card pick whose <b>Keyboard &amp; mouse</b>, <b>Microphone</b>, <b>Speakers</b> and <b>Camera</b> to use. Every linked computer follows the choice.</p></div></li>
+  <li><div><b>Arrange the screens</b><p>Screens tab: drag each screen to the side where it really stands, then move the pointer past that edge.</p></div></li>
+  <li><div><b>Done for good</b><p>From now on they start with Windows / macOS and reconnect by themselves. Settings changed on any computer apply to all.</p></div></li>
  </ol>
 </section>
 
@@ -192,6 +192,9 @@ html{scroll-behavior:smooth}
   <tbody>
    <tr><td><b>Shared keyboard &amp; mouse</b><small>Cross a screen edge to control the next computer</small></td><td>Connect · Start sharing</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
    <tr><td><b>Screen layout</b><small>Drag screens to match your desk, align edges</small></td><td>Screens</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Automatic linking</b><small>No Host/Client: same passphrase, press Connect</small></td><td>Connect</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Choose keyboard &amp; mouse, mic, speakers, camera</b><small>Pick whose devices are used; all computers follow</small></td><td>Connect · Your computers</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
+   <tr><td><b>Shared settings</b><small>Change on any computer, all follow</small></td><td>Connect · Settings</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
    <tr><td><b>Mouse &amp; keyboard routing</b><small>Send the mouse or the typing to a chosen computer</small></td><td>Connect · Mouse &amp; keyboard card</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
    <tr><td><b>Mac ↔ PC shortcuts</b><small>Ctrl and Cmd trade places automatically</small></td><td>Settings</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td><span class="chip auto">Auto</span></td></tr>
    <tr><td><b>Shared clipboard</b><small>Copy here, paste there (text)</small></td><td>Settings · Share clipboard</td><td class="y">Yes</td><td class="y">Yes</td><td class="p">Needs xclip / wl-clipboard</td><td><span class="chip mac">Mac tested</span> <span class="chip auto">Auto</span></td></tr>
@@ -251,10 +254,12 @@ const TESTS=[
  ["install","I2","Mac: allow every permission","Setup tab: press Allow on Microphone and Camera, answer macOS's questions with OK.","All rows green except Local Network (information only)."],
  ["install","I3","Windows: run Setup","Run FAI-DeskLink-Setup-x64.exe and answer Yes to Welcome and Steps 1–3; approve the admin prompt.","Final summary shows Network: allowed. New FAI DeskLink shortcut on the desktop."],
  ["install","I4","Windows: Setup tab","Open the app and look at the Setup tab.","Firewall, Microphone, Camera and Start with Windows are green."],
- ["link","L1","Host and client link up","Follow the Connect steps with the same passphrase on both.","Fingerprints match; after Approve both show Linked up with a latency."],
- ["link","L2","Reconnect after restart","Restart the client computer and log in.","Within a minute it shows Linked up again without touching anything."],
- ["link","L3","Wrong passphrase is refused","Change the passphrase on the client only and press Start.","It refuses with Authentication failed; nothing is controlled."],
- ["input","K1","Pointer crosses the edge","Move the host's pointer past the screen edge toward the client.","The pointer appears on the client; the host's pointer stays still and hidden."],
+ ["link","L1","Link up without roles","Same passphrase on both, press Connect on both.","Approve once on each; both show Linked up and the Your computers card."],
+ ["link","L1b","Switch whose keyboard & mouse","Your computers: press Use under Keyboard & mouse on the other computer.","Relinks within a few seconds with no new approval; that computer's mouse now crosses."],
+ ["link","L1c","Settings follow","Switch off Share clipboard on one computer.","The switch turns off on the other computer within a second."],
+ ["link","L2","Reconnect after restart","Restart one computer and log in.","Within a minute it shows Linked up again without touching anything."],
+ ["link","L3","Wrong passphrase is refused","Change the passphrase on one computer only and press Connect.","It refuses with Authentication failed; nothing is controlled."],
+ ["input","K1","Pointer crosses the edge","With computer A's keyboard & mouse in use, move A's pointer past the edge.","The pointer appears on B; A's pointer stays still and hidden."],
  ["input","K2","Typing and clicks","On the client, click into a text box and type a sentence; right-click; scroll.","Text, right-click menu and scrolling all work on the client."],
  ["input","K3","Shortcuts between Mac and PC","PC host, Mac client: press Ctrl+C then Ctrl+V in a text box on the Mac.","Works like Cmd+C / Cmd+V. Mac host, PC client: Cmd+C acts as Ctrl+C."],
  ["input","K4","Come back","Move the pointer back across the same edge; also try Ctrl+Alt+Shift+Esc.","The pointer returns to the host each time."],
@@ -262,10 +267,10 @@ const TESTS=[
  ["share","S1","Clipboard both ways","Copy a sentence on one computer, paste on the other. Then the other way round.","The same text is pasted in both directions."],
  ["share","S2","Send a file","Files tab: pick the other computer and drop a file.","The progress bar fills; the file appears in Downloads/FAI DeskLink on the other computer."],
  ["share","S3","Drag a file across the edge","Hold a file in Finder or File Explorer, drag past the edge and let go on the other computer.","The file is copied there."],
- ["media","M1","Share my microphone","Sound & Camera on computer A: turn on Share my microphone and talk.","A shows LIVE and a moving level bar; B plays your voice and lists A with a MIC tag."],
- ["media","M2","Share computer sound","On a PC or Linux computer: turn on Share this computer's sound and play a video.","The other computer plays the video's sound. On a Mac pick BlackHole as the source first."],
+ ["media","M1","Microphone","Your computers: Microphone → Use on A; talk.","A shows LIVE and a moving level bar; B plays your voice and lists A with a MIC tag."],
+ ["media","M2","Speakers","Your computers: Speakers → Play here on B; play a video on A.","The other computer plays the video's sound. On a Mac pick BlackHole as the source first."],
  ["media","M3","Speakers, volume, mute","On the receiving computer change Play it on, move Volume, switch Mute on and off.","Sound moves to the chosen speaker, gets louder/quieter, stops while muted."],
- ["media","M4","Camera","On A turn on Share my camera (allow it if asked).","Your preview appears on A; within a second B shows it under Cameras from other computers. Full screen works."],
+ ["media","M4","Camera","Your computers: Camera → Show on A (allow it if asked).","Your preview appears on A; within a second B shows it under Cameras from other computers. Full screen works."],
  ["media","M5","Remote mic in a call app","Linux: Play it on → FAI DeskLink virtual microphone; then choose FAI-DeskLink-Remote-Microphone in the call app.","The call hears the other computer's microphone. Mac: BlackHole, Windows: VB-CABLE."],
  ["linux","X1","Linux installer","Run bash FAI-DeskLink-Linux-x64.run, answer the four steps, log out and back in.","FAI DeskLink is in the app menu; its Setup tab is all green."],
  ["linux","X2","Linux as client","Link Linux as a client of the PC or Mac host.","Pointer, typing, clicks, scrolling and clipboard all work on Linux."],

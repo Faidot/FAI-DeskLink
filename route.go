@@ -24,7 +24,8 @@ func osOf(c Config) string {
 // Same-OS pairs (Mac-Mac, PC-PC) keep keys as they are. "Swap" in Settings forces it on.
 func (c *clientState) swapKeys() bool {
 	cross := c.hostOS != "" && c.hostOS != osOf(c.cfg)
-	return c.cfg.Swap || (cross && !c.cfg.NoAutoSwap)
+	sh := sharedNow()
+	return c.cfg.Swap || sh.Swap || (cross && !c.cfg.NoAutoSwap && !sh.NoAutoSwap)
 }
 
 // ---------------------------------------------------------------- client pointer sync

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.0.0
+V=2.1.0
 rm -rf build dist/*.dmg dist/*.exe dist/*.run; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # ---- Windows
 GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-x64.exe .

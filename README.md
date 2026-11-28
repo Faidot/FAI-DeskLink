@@ -4,7 +4,7 @@
 
 <p align="center"><b>One keyboard and mouse for your Mac, Windows and Linux computers</b><br>
 plus a shared clipboard, file transfer, microphone, speakers and camera.<br>
-Version 2.0.0 · formerly “FAI KM Share”</p>
+Version 2.1.0 · formerly “FAI KM Share”</p>
 
 ---
 
@@ -22,32 +22,39 @@ Click a file to download it directly.
 
 More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt) · [Visual guide (HTML)](docs/fai-desklink-guide.html)
 
-> Install the same version on **every** computer. Sound, camera and the Setup tab need 2.0.0 on both sides.
+> Install the same version on **every** computer (2.1.0 or newer on all of them).
+
+### New in 2.1.0
+- **No Host / Client choice any more.** Enter the same passphrase on each computer and press **Connect**: they find each other.
+- **Choose devices after linking:** whose **keyboard & mouse**, **microphone**, **speakers** and **camera** are used, on the new *Your computers* card.
+- **Settings follow you:** clipboard, Mac ↔ PC shortcuts, scrolling and device choices are the same on every linked computer. Change them on any one.
+- **One-time setup:** approve each computer once. After that they start with Windows / macOS and reconnect by themselves, also when you switch whose keyboard is used.
 
 ## Contents
 
 1. [How it connects](#how-it-connects)
 2. [Install on each computer](#install-on-each-computer)
-3. [Connect two computers](#connect-two-computers)
-4. [All features at a glance](#all-features-at-a-glance)
-5. [Using each feature](#using-each-feature)
-6. [Test checklist](#test-checklist)
-7. [Hotkeys](#hotkeys-on-the-host)
-8. [If something fails](#if-something-fails)
-9. [Build from source](#build-from-source)
+3. [Connect your computers](#connect-your-computers)
+4. [Choose keyboard, mouse, mic, speakers and camera](#choose-keyboard-mouse-mic-speakers-and-camera)
+5. [All features at a glance](#all-features-at-a-glance)
+6. [Using each feature](#using-each-feature)
+7. [Test checklist](#test-checklist)
+8. [Hotkeys](#hotkeys-on-the-host)
+9. [If something fails](#if-something-fails)
+10. [Build from source](#build-from-source)
 
 ---
 
 ## How it connects
 
-One computer is the **host**: its keyboard and mouse are the ones you use. The others are **clients**. They talk directly over your own network on TCP port **24800**, encrypted (AES-GCM) with your shared passphrase. Nothing goes over the internet.
+All computers run the same app; you never pick a role. The computer whose keyboard and mouse you choose leads the link, and the others follow it. They talk directly over your own network on TCP port **24800**, encrypted (AES-GCM) with your shared passphrase. Nothing goes over the internet.
 
 ```mermaid
 flowchart TB
-    H["HOST · e.g. Windows PC<br/>your keyboard and mouse"]
+    H["Computer whose keyboard & mouse are in use<br/>e.g. Windows PC"]
     N(["Same Wi-Fi / office network<br/>TCP 24800 · encrypted with the passphrase"])
-    C1["CLIENT · Mac"]
-    C2["CLIENT · Linux or another PC"]
+    C1["Mac"]
+    C2["Linux or another PC"]
     H <--> N
     N <--> C1
     N <--> C2
@@ -57,12 +64,15 @@ What travels between them:
 
 | What | Direction |
 |---|---|
-| Pointer, clicks, scrolling, typing | host → the client the pointer is on |
+| Pointer, clicks, scrolling, typing | from the chosen keyboard & mouse → the computer the pointer is on |
+| Settings (clipboard, shortcuts, device choices) | to every linked computer |
 | Clipboard text and files | both ways |
 | Microphone and computer sound | both ways |
 | Camera pictures | both ways |
 
 Move the pointer past a screen edge and it appears on the computer placed on that side in the **Screens** tab.
+
+How they find each other: when you press **Connect**, the app looks for another FAI DeskLink with the same passphrase on your network. If it finds one it joins it; if not, it waits for the others to join it. If two computers wait at the same time, one of them joins the other automatically.
 
 ---
 
@@ -111,21 +121,41 @@ Uninstall: `bash FAI-DeskLink-Linux-x64.run --uninstall`
 
 ---
 
-## Connect two computers
+## Connect your computers
 
-Do this once. After that they find each other and reconnect by themselves, also after a restart.
+Do this once. After that they start with Windows / macOS and reconnect by themselves.
 
 | # | On | Do this | You should see |
 |---|---|---|---|
-| 1 | Both | Join the same Wi-Fi or office network. On a Mac use cable **or** Wi-Fi, not both. | – |
-| 2 | Host | **Connect** tab → **Host**. Enter a device name and a passphrase (4+ characters). | Your IP address under the name |
-| 3 | Host | Press **Start sharing**. | Yellow status “Waiting…” |
-| 4 | Client | **Connect** tab → **Client**. Same passphrase. Press **Scan** and tap the host, or type its IP. | The host's IP in the box |
-| 5 | Client | Press **Start sharing**. | A fingerprint code on both computers |
-| 6 | Both | Check the codes match and press **Approve**. | Green **Linked up** with a latency, e.g. 4 ms |
-| 7 | Host | **Screens** tab: drag each screen to the side where it really stands. | Green bars where screens meet |
+| 1 | Every computer | Join the same Wi-Fi or office network. On a Mac use cable **or** Wi-Fi, not both. | – |
+| 2 | Every computer | **Connect** tab: type a device name and the **same passphrase** (4+ characters). | – |
+| 3 | Every computer | Press **Connect**. | “Looking for your computers…” |
+| 4 | Each computer | The first time, a fingerprint code appears. Check the codes match and press **Approve**. | Green **Linked up** with a latency, e.g. 4 ms |
+| 5 | Any computer | On the **Your computers** card choose whose keyboard & mouse to use (see below). | “Using the keyboard and mouse of …” |
+| 6 | Any computer | **Screens** tab: drag each screen to the side where it really stands. | Green bars where screens meet |
 
-Now move the pointer past that edge of the host's screen.
+Now move the pointer past that edge of the screen.
+
+If the network blocks the search, open **Connect to a specific computer (optional)** and type the other computer's address, shown under *This computer's address* on that computer.
+
+---
+
+## Choose keyboard, mouse, mic, speakers and camera
+
+After linking, the **Connect** tab shows **Your computers**: one row per computer, one column per device. Press a button to choose; press a highlighted button again to turn it off. The choice is made on every linked computer at once.
+
+| Column | Press on a computer's row to… | What happens |
+|---|---|---|
+| **Keyboard & mouse** | **Use** its keyboard and mouse for all computers | The link moves to that computer within a few seconds; no new approval needed |
+| **Microphone** | **Use** its microphone | Its mic plays on the other computers (or on the chosen speakers) |
+| **Speakers** | **Play here** | Every other computer's sound plays on these speakers |
+| **Camera** | **Show** its camera | The camera appears on the other computers' Sound & Camera tab |
+
+The same card has switches for **Mac ↔ PC shortcuts** and **Share clipboard**.
+
+### Settings are shared
+
+Clipboard, Mac ↔ PC shortcuts, “always swap Ctrl ↔ Cmd”, reverse scrolling and all device choices are the same on every linked computer. Change them on any computer and the others follow immediately; the most recent change wins. Per-computer things stay local: device name, theme, which microphone or speaker device to use, volume.
 
 ---
 
@@ -137,7 +167,11 @@ Legend: ✅ works · ⚠️ works with a note · 🧪 test status
 |---|---|:-:|:-:|:-:|---|
 | Shared keyboard & mouse | Connect → Start sharing | ✅ | ✅ | ✅ | Real Mac + automated |
 | Screen layout & edge alignment | Screens | ✅ | ✅ | ✅ | Automated |
-| Mouse & keyboard routing | Connect → Mouse & keyboard | ✅ | ✅ | ✅ | Automated |
+| Automatic linking (no Host/Client) | Connect → Connect | ✅ | ✅ | ✅ | Automated: 2 and 3 computers as separate apps |
+| Choose whose keyboard & mouse | Connect → Your computers | ✅ | ✅ | ✅ | Automated |
+| Choose microphone / speakers / camera | Connect → Your computers | ✅ | ✅ | ✅ | Automated |
+| Settings shared across computers | Connect · Settings | ✅ | ✅ | ✅ | Automated |
+| Where the pointer and typing go | Connect → Where the pointer and typing go | ✅ | ✅ | ✅ | Automated |
 | Ctrl ↔ Cmd between Mac and PC | Settings | ✅ | ✅ | ✅ | Automated |
 | Shared clipboard (text) | Settings → Share clipboard | ✅ | ✅ | ⚠️ needs xclip / wl-clipboard | Real Mac + automated |
 | Send files | Files · Screens | ✅ | ✅ | ⚠️ Files tab only | Real Mac + automated |
@@ -161,7 +195,8 @@ Legend: ✅ works · ⚠️ works with a note · 🧪 test status
 
 ### Keyboard & mouse
 - Move past the screen edge to cross; move back to return.
-- **Connect → Mouse & keyboard**: *Mouse here* puts the pointer on a computer; *Keyboard here* sends all typing to a computer wherever the pointer is; *Keyboard follows the mouse* restores normal behaviour.
+- **Connect → Your computers → Keyboard & mouse**: choose whose keyboard and mouse control everything.
+- **Connect → Where the pointer and typing go**: *Mouse here* puts the pointer on a computer; *Keyboard here* sends all typing to a computer wherever the pointer is; *Keyboard follows the mouse* restores normal behaviour.
 - **Settings → Mac ↔ PC shortcuts** (on by default): Ctrl+C on a PC keyboard is Cmd+C on the Mac and the reverse. *Always swap* also does it between two Macs or two PCs.
 
 ### Clipboard & files
@@ -170,11 +205,11 @@ Legend: ✅ works · ⚠️ works with a note · 🧪 test status
 - Or drag a file in Finder / File Explorer across the screen edge and let go on the other computer.
 
 ### Sound & Camera
-- **Share my microphone**: your voice plays on the other computer. The level bar shows it's working.
-- **Share this computer's sound**: music, video and calls play on the other computer's speakers. On a Mac choose a loopback device such as the free [BlackHole](https://github.com/ExistentialAudio/BlackHole) as the source.
+- **Microphone**: choose it on *Your computers*, or switch on *Use this microphone* on the Sound & Camera tab. The level bar shows it's working; pick which mic device to use there.
+- **Speakers**: choose *Play here* on *Your computers*. Every other computer's sound (music, video, calls) plays there. On a Mac choose a loopback device such as the free [BlackHole](https://github.com/ExistentialAudio/BlackHole) as the source.
 - **Sound from my other computers**: choose *Play it on*, *Volume* and *Mute*.
 - **Use the other computer's mic in Zoom / Teams / Meet**: Linux → choose *FAI DeskLink virtual microphone*, then pick *FAI-DeskLink-Remote-Microphone* in the call app. Mac → BlackHole. Windows → [VB-CABLE](https://vb-audio.com/Cable/).
-- **Share my camera**: your camera shows in the other computer's FAI DeskLink window. Keep your window open while sharing.
+- **Camera**: choose *Show* on *Your computers*. The camera shows in the other computers' FAI DeskLink window. Keep that computer's window open while showing it.
 
 ---
 
@@ -189,12 +224,14 @@ Tick each test as it passes (GitHub lets you tick these in an issue or copy). Ru
 - [ ] **I4 Windows: Setup tab** — open the app, look at Setup.<br>*Expected:* Firewall, Microphone, Camera, Start with Windows are green.
 
 ### Link
-- [ ] **L1 Link up** — follow [Connect two computers](#connect-two-computers).<br>*Expected:* fingerprints match; both show Linked up.
-- [ ] **L2 Reconnect after restart** — restart the client and log in.<br>*Expected:* Linked up again within a minute, without touching anything.
-- [ ] **L3 Wrong passphrase is refused** — change the passphrase on the client only, Start.<br>*Expected:* “Authentication failed”; nothing is controlled.
+- [ ] **L1 Link up without roles** — same passphrase on both, press Connect on both (no Host/Client to choose).<br>*Expected:* one approval on each the first time; both show Linked up and the *Your computers* card.
+- [ ] **L1b Switch keyboard & mouse** — on *Your computers* press **Use** under Keyboard & mouse on the other computer.<br>*Expected:* within a few seconds it relinks with no approval; the hero says “Using the keyboard and mouse of …”.
+- [ ] **L1c Settings follow** — switch off *Share clipboard* on one computer.<br>*Expected:* the switch turns off on the other computer within a second.
+- [ ] **L2 Reconnect after restart** — restart one computer and log in.<br>*Expected:* Linked up again within a minute, without touching anything.
+- [ ] **L3 Wrong passphrase is refused** — change the passphrase on one computer only, press Connect.<br>*Expected:* “Authentication failed”; nothing is controlled.
 
 ### Keyboard & mouse
-- [ ] **K1 Cross the edge** — move the host's pointer past the edge.<br>*Expected:* pointer appears on the client; host pointer stays still and hidden.
+- [ ] **K1 Cross the edge** — with the keyboard & mouse of computer A in use, move A's pointer past the edge.<br>*Expected:* pointer appears on B; A's pointer stays still and hidden.
 - [ ] **K2 Typing and clicks** — on the client type, right-click, scroll.<br>*Expected:* all work on the client.
 - [ ] **K3 Mac ↔ PC shortcuts** — PC host, Mac client: Ctrl+C / Ctrl+V in a text box on the Mac.<br>*Expected:* acts as Cmd+C / Cmd+V (and Cmd+C on a Mac host acts as Ctrl+C on the PC).
 - [ ] **K4 Come back** — move back across the edge; also try Ctrl+Alt+Shift+Esc.<br>*Expected:* the pointer returns to the host.
@@ -206,10 +243,10 @@ Tick each test as it passes (GitHub lets you tick these in an issue or copy). Ru
 - [ ] **S3 Drag across the edge** — drag a file past the edge, let go on the other computer.<br>*Expected:* the file is copied there.
 
 ### Sound & camera
-- [ ] **M1 Microphone** — on A turn on Share my microphone and talk.<br>*Expected:* A shows LIVE with a moving bar; B plays your voice and lists A with a MIC tag.
-- [ ] **M2 Computer sound** — on a PC or Linux computer share its sound and play a video.<br>*Expected:* the other computer plays it (Mac: choose BlackHole first).
+- [ ] **M1 Microphone** — *Your computers*: Microphone → Use on A; talk.<br>*Expected:* A shows LIVE with a moving bar; B plays your voice and lists A with a MIC tag.
+- [ ] **M2 Speakers** — *Your computers*: Speakers → Play here on B; play a video on A (PC or Linux).<br>*Expected:* B plays it (a Mac sending its sound needs BlackHole as source).
 - [ ] **M3 Speakers, volume, mute** — change Play it on, Volume, Mute.<br>*Expected:* sound moves, gets louder/quieter, stops while muted.
-- [ ] **M4 Camera** — on A turn on Share my camera.<br>*Expected:* preview on A; within a second B shows it; Full screen works.
+- [ ] **M4 Camera** — *Your computers*: Camera → Show on A (allow the camera if asked).<br>*Expected:* preview on A; within a second B shows it; Full screen works.
 - [ ] **M5 Remote mic in a call app** — Linux: Play it on → virtual microphone; pick it in the call app.<br>*Expected:* the call hears the other computer's mic.
 
 ### Linux
@@ -235,7 +272,8 @@ Tick each test as it passes (GitHub lets you tick these in an issue or copy). Ru
 | Problem | Fix |
 |---|---|
 | Scan finds no host | Same network on both? Setup tab: Firewall / Local Network green? Type the host's IP by hand. On a Mac with cable and Wi-Fi, turn one off. |
-| “Authentication failed” | The passphrases differ. Type the same one on both, then Stop and Start. |
+| “Authentication failed” | The passphrases differ. Type the same one on both, then Disconnect and Connect. |
+| Both computers keep saying “Looking for your computers…” | Same passphrase and network? Open *Connect to a specific computer* and type the other computer's address. |
 | Pointer crosses but typing/clicks do nothing on the Mac | Setup tab: Accessibility and Input Monitoring must be green. If they are, Quit completely and reopen. |
 | Linux: “needs permission to use the keyboard and mouse” | Setup tab → Keyboard & mouse → Allow, enter your password, log out and back in. |
 | No sound arrives | Sender shows LIVE and a moving bar? Receiver: Mute off, right speaker in *Play it on*. Mac: allow Microphone. Windows: Settings → Privacy & security → Microphone → let desktop apps access it. |
@@ -255,7 +293,8 @@ go test -race .     # automated tests
 
 | Folder / file | What it is |
 |---|---|
-| `core.go`, `proto.go`, `route.go` | Linking, encrypted protocol, mouse/keyboard routing |
+| `core.go`, `proto.go`, `route.go` | Engine, encrypted protocol, mouse/keyboard routing |
+| `link.go` | Automatic linking, handover of keyboard & mouse, shared settings |
 | `plat_darwin.go`, `plat_windows.go`, `plat_linux.go` | Keyboard and mouse per system |
 | `media.go`, `audio_*.go` | Microphone, sound and camera sharing |
 | `perm_*.go` | Setup tab permissions per system |

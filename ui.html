@@ -46,7 +46,10 @@ select{font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:va
 .led{position:absolute;right:0;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tx3);opacity:.5}
 .led.on{background:var(--ok);opacity:1;box-shadow:0 0 0 5px rgba(18,183,106,.18)}.led.busy{background:var(--warn);opacity:1;animation:pulse .9s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.ctl{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:stretch}
+.ctl{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:stretch}.ctl.one{grid-template-columns:1fr}.ctl.one .go{padding:14px}
+.dev{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}.dev th{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);text-align:left;padding:6px 6px 8px}.dev td{padding:8px 6px;border-top:1px solid var(--rail);vertical-align:middle}.dev td.nm{font-weight:800}.dev td.nm small{display:block;font-weight:600;color:var(--tx3);font-size:11.5px}
+.use{font:700 12px var(--f,inherit);padding:7px 10px;border-radius:9px;background:var(--rail);color:var(--tx2);white-space:nowrap}.use:hover{background:var(--soft);color:var(--a1)}.use.on{background:var(--grad);color:#fff}
+.scrollx{overflow-x:auto}details.adv{margin-top:14px}details.adv summary{cursor:pointer;font-weight:700;color:var(--a1);font-size:13px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px}
 .seg button{border-radius:10px;padding:9px 6px;font-weight:700;font-size:13.5px;color:var(--tx2);transition:background .15s,color .15s}
 .seg button small{display:block;font-size:10.5px;font-weight:600;color:var(--tx3)}
@@ -165,10 +168,7 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
   <div class="orb"><div><b id="mLat">–</b><span id="mTxt">Offline</span></div></div>
   <div class="oled"><span class="led" id="led"></span><h2 id="st">Not linked</h2><div id="sub">Set up below, then press Start sharing.</div></div>
  </div>
- <div class="ctl">
-  <div class="seg"><button id="r-host" onclick="setRole('host')" title="This computer has the keyboard and mouse to share">Host<small>shares its keyboard</small></button><button id="r-client" onclick="setRole('client')" title="This computer is controlled from the host">Client<small>is controlled</small></button></div>
-  <button class="go" id="go" onclick="toggle()">Start sharing</button>
- </div>
+ <div class="ctl one"><button class="go" id="go" onclick="toggle()">Connect</button></div>
 </section>
 <nav class="tabs" id="tabs">
  <button class="tab on" data-t="connect" onclick="tab('connect')"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connect</span></button>
@@ -184,20 +184,26 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
 <div id="err"></div>
 <div id="pairBox"></div>
 
-<div class="pane on" id="p-connect"><div class="card rt hide" id="routeCard">
- <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Mouse &amp; keyboard</h3>
+<div class="pane on" id="p-connect"><div class="card hide" id="devCard">
+ <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M6 18h5"/></svg></span>Your computers<span class="sp"></span><span class="hint" style="margin:0">Choices apply to every linked computer</span></h3>
+ <div class="scrollx"><table class="dev"><thead><tr><th>Computer</th><th>Keyboard &amp; mouse</th><th>Microphone</th><th>Speakers</th><th>Camera</th></tr></thead><tbody id="devBody"></tbody></table></div>
+ <p class="hint"><b>Keyboard &amp; mouse:</b> whose keyboard and mouse control all computers. <b>Microphone:</b> that computer's mic plays on the others (or on the chosen speakers). <b>Speakers:</b> every other computer's sound plays there. <b>Camera:</b> shown on the others' Sound &amp; Camera tab. Press a highlighted button again to turn it off.</p>
+ <div class="sw"><div class="t"><b>Mac ↔ PC shortcuts</b><span>Ctrl and Cmd trade places between a Mac and a PC, so Ctrl+C on the PC is Cmd+C on the Mac</span></div><input type="checkbox" id="devSwap" onchange="shareSet({noAutoSwap:!this.checked})"></div>
+ <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another</span></div><input type="checkbox" id="devClip" onchange="shareSet({noClip:!this.checked})"></div>
+</div><div class="card rt hide" id="routeCard">
+ <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Where the pointer and typing go</h3>
  <div class="list" id="routeList"></div>
  <div class="sw"><div class="t"><b>Keyboard follows the mouse</b><span>Off: choose one computer that gets all typing, wherever the pointer is</span></div><input type="checkbox" id="kbdFollow" onchange="route(this.checked?'follow':'kbd',this.checked?'':(S.route||{}).mouse)"></div>
 </div><div class="card">
  <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg></span>Link your computers</h3>
- <p class="hint" id="roleHint" style="margin:0 0 4px"></p>
+ <p class="hint" style="margin:0 0 4px">Open FAI DeskLink on each computer with the <b>same passphrase</b> and press <b>Connect</b>. They find each other on your network. Choose whose keyboard, mouse, microphone, speakers and camera to use once they are linked.</p>
  <label class="f">Device name</label><input type="text" id="name" placeholder="e.g. Office-PC">
- <div id="f-host" class="hide"><label class="f">Your IP address (enter it on the other computers, or they can Scan)</label><div id="ips"></div></div>
- <div id="f-client" class="hide"><label class="f">Host computer</label>
-  <div class="in"><input type="text" id="peer" placeholder="IP address, e.g. 192.168.1.20"><button type="button" class="mini" id="scanbtn" onclick="scan()">Scan</button></div>
-  <div id="found"></div></div>
  <label class="f">Shared passphrase</label>
  <div class="in"><input type="password" id="pass" placeholder="Same on every computer"><button type="button" class="mini" onclick="const p=$('pass');p.type=p.type=='password'?'text':'password'">Show</button></div>
+ <label class="f">This computer's address</label><div id="ips"></div>
+ <details class="adv"><summary>Connect to a specific computer (optional)</summary>
+  <div class="in" style="margin-top:8px"><input type="text" id="peer" placeholder="IP address of the other computer"><button type="button" class="mini" id="scanbtn" onclick="scan()">Scan</button></div>
+  <div id="found"></div><p class="hint">Normally not needed: computers with the same passphrase find each other. Use it when your network blocks the search.</p></details>
  <label class="f">This computer's fingerprint</label><div><span class="mono" id="myfp">…</span></div>
  <p class="hint">The first time two computers connect, each asks you to confirm the other's fingerprint. After that they reconnect automatically.</p>
 </div></div>
@@ -214,11 +220,11 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
  <div class="note hide" id="mediaOff" style="margin:0 0 14px">Link your computers first (press Start sharing on both). Sound and camera go to every computer you are linked with.</div>
  <div class="grid2">
   <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>My microphone<span class="sp"></span><span class="state" id="micState">off</span></h3>
-   <div class="sw first"><div class="t"><b>Share my microphone</b><span>Your voice plays on the other computer</span></div><input type="checkbox" id="sendMic" onchange="saveMedia()"></div>
+   <div class="sw first"><div class="t"><b>Use this microphone</b><span>This computer's mic plays on your other computers</span></div><input type="checkbox" id="sendMic" onchange="shareSet({micFrom:this.checked?me():''})"></div>
    <label class="f">Microphone</label><select id="micDev" class="wide" onchange="saveMedia()"></select>
    <div class="meter"><i id="micLvl"></i></div><div class="errline" id="micErr"></div></div>
   <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>My computer's sound<span class="sp"></span><span class="state" id="sysState">off</span></h3>
-   <div class="sw first"><div class="t"><b>Share this computer's sound</b><span>Music, videos and calls play on the other computer's speakers</span></div><input type="checkbox" id="sendSys" onchange="saveMedia()"></div>
+   <div class="sw first"><div class="t"><b>Play this computer's sound elsewhere</b><span>Music, videos and calls play on the speakers chosen on the Connect tab</span></div><input type="checkbox" id="sendSys" onchange="shareSet({soundTo:this.checked?firstOther():''})"></div>
    <label class="f">Sound source</label><select id="sysDev" class="wide" onchange="saveMedia()"></select>
    <div class="meter"><i id="sysLvl"></i></div><div class="errline" id="sysErr"></div><div class="note hide" id="loopNote"></div></div>
  </div>
@@ -229,7 +235,7 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
   <div class="list" id="recvList"></div>
   <p class="hint" id="vmicHint">To use the other computer's microphone <b>inside Zoom, Teams or Meet</b> here, play it into a virtual audio cable and pick that cable as the microphone in your call app: <b>Linux</b> — choose “FAI DeskLink virtual microphone” above (built in). <b>Mac</b> — install the free BlackHole. <b>Windows</b> — install the free VB-CABLE.</p></div>
  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>Camera<span class="sp"></span><span class="state" id="camState">off</span></h3>
-  <div class="sw first"><div class="t"><b>Share my camera</b><span>Shows this computer's camera on the other computers. Keep this window open while sharing.</span></div><input type="checkbox" id="camShare" onchange="camToggle(this.checked)"></div>
+  <div class="sw first"><div class="t"><b>Show this camera on my other computers</b><span>Shows this computer's camera on the other computers. Keep this window open while sharing.</span></div><input type="checkbox" id="camShare" onchange="shareSet({camFrom:this.checked?me():\'\'})"></div>
   <label class="f">Camera</label><select id="camDev" class="wide" onchange="if($('camShare').checked){camToggle(false);camToggle(true)}"><option value="">Default camera</option></select>
   <div class="errline" id="camErr"></div>
   <div class="cams"><div class="cam local hide" id="camLocal"><video id="camPrev" autoplay muted playsinline></video><span>You</span></div></div>
@@ -260,14 +266,14 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
  <div class="card">
   <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Options</h3>
   <div class="sw first"><div class="t"><b>Start with my computer</b><span>Runs in the menu bar or tray and reconnects by itself</span></div><input type="checkbox" id="auto" checked></div>
-  <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another (text only)</span></div><input type="checkbox" id="clip" checked></div>
-  <div class="sw"><div class="t"><b>Mac ↔ PC shortcuts</b><span>Between a Mac and a PC, Ctrl and Cmd trade places, so Ctrl+C on the PC is Cmd+C on the Mac (and Cmd+C on the Mac is Ctrl+C on the PC)</span></div><input type="checkbox" id="autoSwap" checked></div>
-  <div class="sw"><div class="t"><b>Always swap Ctrl ↔ Cmd / Win</b><span>Also between two Macs or two PCs</span></div><input type="checkbox" id="swap"></div>
-  <div class="sw"><div class="t"><b>Reverse scroll direction</b><span>Match natural scrolling between Mac and Windows</span></div><input type="checkbox" id="inv"></div>
+  <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another (text only)</span></div><input type="checkbox" id="clip" checked onchange="shareSet({noClip:!this.checked})"></div>
+  <div class="sw"><div class="t"><b>Mac ↔ PC shortcuts</b><span>Between a Mac and a PC, Ctrl and Cmd trade places, so Ctrl+C on the PC is Cmd+C on the Mac (and Cmd+C on the Mac is Ctrl+C on the PC)</span></div><input type="checkbox" id="autoSwap" checked onchange="shareSet({noAutoSwap:!this.checked})"></div>
+  <div class="sw"><div class="t"><b>Always swap Ctrl ↔ Cmd / Win</b><span>Also between two Macs or two PCs</span></div><input type="checkbox" id="swap" onchange="shareSet({swap:this.checked})"></div>
+  <div class="sw"><div class="t"><b>Reverse scroll direction</b><span>Match natural scrolling between Mac and Windows</span></div><input type="checkbox" id="inv" onchange="shareSet({invertScroll:this.checked})"></div>
   <div class="sw"><div class="t"><b>Show latency in the tray or menu bar</b><span>Slowest round trip to your computers, e.g. 12 ms</span></div><input type="checkbox" id="trayLat" onchange="saveSettings()"></div>
   <div class="grid2" style="margin-top:6px"><div><label class="f">Appearance</label><select id="theme" class="wide" onchange="saveSettings()"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
   <div><label class="f">Network port</label><input type="number" id="port" value="24800"></div></div>
-  <p class="hint">Press Stop, then Start, to apply changes to these options. Allow this port in your firewall if computers can't find each other.</p>
+  <p class="hint">Clipboard, shortcuts and scrolling are shared: changing them here changes them on every linked computer right away. A new port applies after Disconnect and Connect.</p>
  </div>
  <div class="card"><h3>Profiles</h3>
   <div class="in"><input type="text" id="profName" placeholder="Profile name, e.g. Office desk"><button class="mini" onclick="saveProfile()">Save current</button></div>
@@ -287,19 +293,13 @@ let role='',running=false,init=false,layout=[],peers=[],dragging=false,curTab='c
 const $=i=>document.getElementById(i),W=5,H=3,HOST='@host';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function tab(t){curTab=t;document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+t));if(t=='screens')setTimeout(render,30);if(S){if(t=='monitor')renderMon();if(t=='files')renderFiles()}if(t=='media')pollMedia();if(t=='setup')loadPerms()}
-function setRole(r){role=r;$('r-host').classList.toggle('on',r=='host');$('r-client').classList.toggle('on',r=='client');$('f-host').classList.toggle('hide',r!='host');$('f-client').classList.toggle('hide',r!='client');
- $('roleHint').textContent=r=='host'?'Host: this computer has the keyboard and mouse you want to share.':'Client: this computer is controlled from the host.';
- gridVisible();if(r=='client'&&!$('peer').value&&!running)scan()}
 async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'X-KM':'1'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());return r}
 async function toggle(){$('err').textContent='';try{if(running){await api('stop',{})}else{
-if(!role){tab('connect');throw new Error('Choose Host or Client first.')}
-if(role=='client'&&!$('peer').value.trim()){await scan()}
-if(role=='client'&&!$('peer').value.trim()){tab('connect');throw new Error('Enter the host computer’s IP address, or press Scan.')}
 if(!$('pass').value){tab('connect');throw new Error('Enter a shared passphrase (the same on every computer).')}
-await api('start',{role,name:$('name').value.trim(),peer:$('peer').value,port:+$('port').value,pass:$('pass').value,swap:$('swap').checked,noAutoSwap:!$('autoSwap').checked,invertScroll:$('inv').checked,noClip:!$('clip').checked,autostart:$('auto').checked})}}
+await api('start',{role:'auto',name:$('name').value.trim(),peer:$('peer').value,port:+$('port').value,pass:$('pass').value,autostart:$('auto').checked})}}
 catch(e){$('err').textContent=e.message;if(/restarting/.test(e.message)){setTimeout(()=>{$('err').textContent='';toggle()},4000)}}poll()}
 async function scan(){const b=$('scanbtn'),f=$('found');b.disabled=true;b.textContent='Scanning…';f.innerHTML='';try{const l=await (await api('scan?port='+(+$('port').value||24800))).json();
-if(!l.length){f.innerHTML='<p class="hint">No host found yet. Start the app as Host on the other computer (same Wi-Fi or network), then Scan again.</p>'}
+if(!l.length){f.innerHTML='<p class="hint">No other computer found yet. Open FAI DeskLink on it with the same passphrase and press Connect, then Scan again.</p>'}
 else{f.innerHTML='<p class="hint">Found on your network. Tap one to use it:</p>';l.forEach(ip=>{const a=document.createElement('button');a.type='button';a.className='mini';a.textContent=ip;a.onclick=()=>{$('peer').value=ip};f.appendChild(a)});if(!$('peer').value)$('peer').value=l[0]}}
 catch(e){f.innerHTML='<p class="hint">Scan failed: '+esc(e.message)+'</p>'}b.disabled=false;b.textContent='Scan'}
 async function quit(){try{await api('quit',{})}catch(e){}document.body.innerHTML='<main><h1 style="margin-top:40px">FAI DeskLink stopped</h1><p class="hint" style="margin-top:8px">Open it again to resume. You can close this window.</p></main>'}
@@ -392,9 +392,9 @@ function renderRoute(){const r=S.route,c=$('routeCard');c.classList.toggle('hide
   '<button class="mini'+(m?' on':'')+'" data-a="mouse" data-n="'+esc(n)+'">Mouse here</button><button class="mini'+(kb&&!r.follow?' on':'')+'" data-a="kbd" data-n="'+esc(n)+'">Keyboard here</button></div>'}).join('');
  $('routeList').querySelectorAll('button').forEach(b=>b.onclick=()=>route(b.dataset.a,b.dataset.n))}
 function renderPair(){const p=S.pairing||[],key=JSON.stringify(p);if(key===lastPair)return;lastPair=key;
- $('pairBox').innerHTML=p.map((r,i)=>'<div class="pair"><b>'+(r.side=='host'?'“'+esc(r.name)+'” wants to join':'Confirm your host “'+esc(r.name)+'”')+'</b>'+
+ $('pairBox').innerHTML=p.map((r,i)=>'<div class="pair"><b>'+(r.side=='host'?'“'+esc(r.name)+'” wants to join':'Confirm “'+esc(r.name)+'”')+'</b>'+
  (r.changed?'<div style="color:var(--err);font-size:12.5px;margin-top:4px">⚠ Its fingerprint changed since you last approved it. Only continue if you reinstalled that computer.</div>':'')+
- '<div class="hint">Check that this matches the fingerprint on the Connect tab of '+(r.side=='host'?'that computer':'the host')+':</div><div class="fp">'+esc(r.fp)+'</div>'+
+ '<div class="hint">Check that this matches the fingerprint on the Connect tab of '+'that computer'+':</div><div class="fp">'+esc(r.fp)+'</div>'+
  '<div class="btns"><button class="yes" data-i="'+i+'" data-y="1">Approve</button><button class="no" data-i="'+i+'" data-y="0">Decline</button></div></div>').join('');
  $('pairBox').querySelectorAll('button').forEach(b=>b.onclick=()=>decide(p[+b.dataset.i].name,b.dataset.y=='1'))}
 async function loadProfile(n){if(!n)return;$('err').textContent='';try{await api('profile',{action:'load',name:n});init=false}catch(e){$('err').textContent=e.message}poll()}
@@ -408,19 +408,41 @@ async function checkUpd(){const m=$('updMsg');m.textContent='Checking…';try{aw
 async function getUpd(){const m=$('updMsg');m.textContent='Downloading…';try{const p=await (await api('update/get',{})).text();m.textContent='Downloaded and verified: '+p+'. Run the installer to finish.'}catch(e){m.textContent=e.message}}
 async function diag(){try{const p=await (await api('diag',{})).text();$('diagMsg').textContent='Saved: '+p}catch(e){$('diagMsg').textContent=e.message}}
 
+function others(){return ((S&&S.devices)||[]).filter(n=>n!=me())}
 function hero(s){const st=s.status||'Stopped',on=st.startsWith('Connected'),busy=!on&&s.running;
  $('desk').className='desk'+(on?' live':busy?' busy':'');$('led').className='led'+(on?' on':busy?' busy':'');
- $('st').textContent=on?'Linked up':busy?(role=='host'?'Waiting…':'Searching…'):'Not linked';
- let sub='Set up below, then press Start sharing.';
- if(on)sub=role=='host'?'Linked to '+(s.peers||[]).join(', ')+'. Move the mouse off a screen edge to cross.':st.replace('Connected to','Linked to')+'. The cursor arrives from the host.';
- else if(busy)sub=st;else if(s.config&&s.config.role)sub='Ready when you are. Press Start sharing.';
- $('sub').textContent=sub;$('go').textContent=s.running?'Stop sharing':'Start sharing';$('go').className='go'+(s.running?' stop':'');
+ $('st').textContent=on?'Linked up':busy?'Looking for your computers…':'Not linked';
+ let sub='Enter the same passphrase on each computer and press Connect.';
+ const o=others(),k=kbdOwner();
+ if(on)sub='Linked to '+(o.length?o.join(', '):'your other computer')+'. Using the keyboard and mouse of '+(k==me()?'this computer':k)+'.';
+ else if(busy)sub=/Approve|Waiting|Connecting|Reached/.test(st)?st.replace(/ \(port \d+\)/,''):'Searching the network…';
+ $('sub').textContent=sub;$('go').textContent=s.running?'Disconnect':'Connect';$('go').className='go'+(s.running?' stop':'');
  let w=0;Object.values(s.monitor||{}).forEach(m=>{const l=last(m.lat);if(l!=null&&l>w)w=l});
  $('mLat').textContent=on&&w>0?Math.round(w)+' ms':on?'OK':busy?'…':'–';$('mTxt').textContent=on?'Linked':busy?'Searching':'Offline'}
-async function poll(){try{const s=await (await api('state')).json();S=s;running=s.running;
- if(!init){init=true;const c=s.config;if(c.role)setRole(c.role);$('name').value=c.name||'';$('peer').value=c.peer||'';$('port').value=c.port||24800;$('pass').value=c.pass||'';$('swap').checked=!!c.swap;$('autoSwap').checked=!c.noAutoSwap;$('inv').checked=!!c.invertScroll;$('clip').checked=!c.noClip;$('auto').checked=c.autostart!==false;
+function me(){return (S&&S.config&&S.config.name)||''}
+function firstOther(){return others()[0]||''}
+function kbdOwner(){const sh=(S&&S.shared)||{};if(S&&S.mode=='host')return me();const r=S&&S.route;return (r&&r.devices&&r.devices[0])||sh.kbdFrom||''}
+async function shareSet(b){try{const r=await api('shared',b);S.shared=await r.json();renderDevices()}catch(e){$('err').textContent=e.message}setTimeout(poll,300)}
+function renderDevices(){const s=S,c=$('devCard'),on=(s.status||'').startsWith('Connected')&&(s.devices||[]).length>1;c.classList.toggle('hide',!on);
+ const sh=s.shared||{};$('devSwap').checked=!sh.noAutoSwap;$('devClip').checked=!sh.noClip;
+ $('clip').checked=!sh.noClip;$('autoSwap').checked=!sh.noAutoSwap;$('swap').checked=!!sh.swap;$('inv').checked=!!sh.invertScroll;
+ $('sendMic').checked=sh.micFrom==me();$('sendSys').checked=!!sh.soundTo&&sh.soundTo!=me();$('camShare').checked=sh.camFrom==me();
+ if(!on)return;const k=kbdOwner(),key=JSON.stringify([s.devices,sh,k]);if(c.dataset.k===key)return;c.dataset.k=key;
+ const btn=(f,n,act,label)=>'<button class="use'+(act?' on':'')+'" data-f="'+f+'" data-n="'+esc(n)+'" data-on="'+(act?1:0)+'">'+(act?'✓ '+label:label)+'</button>';
+ $('devBody').innerHTML=(s.devices||[]).map(n=>'<tr><td class="nm">'+esc(n)+(n==me()?'<small>this computer</small>':'')+'</td>'+
+  '<td>'+btn('kbdFrom',n,n==k,n==k?'In use':'Use')+'</td><td>'+btn('micFrom',n,sh.micFrom==n,sh.micFrom==n?'In use':'Use')+'</td>'+
+  '<td>'+btn('soundTo',n,sh.soundTo==n,sh.soundTo==n?'Playing here':'Play here')+'</td><td>'+btn('camFrom',n,sh.camFrom==n,sh.camFrom==n?'Showing':'Show')+'</td></tr>').join('');
+ $('devBody').querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=b.dataset.f,n=b.dataset.n,o={};
+  if(f=='kbdFrom'){if(b.dataset.on=='1')return;o.kbdFrom=n}else o[f]=b.dataset.on=='1'?'':n;shareSet(o)})}
+let camFailFor='';
+function camFollow(){const sh=(S&&S.shared)||{},want=sh.camFrom&&sh.camFrom==me()&&(S.status||'').startsWith('Connected');
+ if(want&&!camStream&&camFailFor!==sh.camFrom+'|'+sh.v){camFailFor=sh.camFrom+'|'+sh.v;camToggle(true)}
+ if(!want&&camStream)camToggle(false);if(!want)camFailFor=''}
+
+async function poll(){try{const s=await (await api('state')).json();S=s;running=s.running;role=s.mode||'';
+ if(!init){init=true;const c=s.config;$('name').value=c.name||'';$('peer').value=c.peer||'';$('port').value=c.port||24800;$('pass').value=c.pass||'';$('auto').checked=c.autostart!==false;
   $('theme').value=c.theme||'system';applyTheme(c.theme||'system');$('trayLat').checked=!!c.trayLatency;$('updUrl').value=c.updateUrl||'';
-  if(!c.role)setRole(s.os=='darwin'?'host':'client')}
+  }
  if(!dragging){if(role=='client'&&s.remote){layout=s.remote.layout||[];peers=s.remote.peers||[];screens=s.remote.screens||{};hostLabel=s.remote.host||''}else{layout=s.config.layout||layout;peers=s.peers||[];screens=s.screens||{};hostLabel=''}render()}
  const ips=$('ips');ips.innerHTML='';(s.ips||[]).forEach(ip=>{const e=document.createElement('span');e.textContent=ip;ips.appendChild(e)});if(!(s.ips||[]).length)ips.textContent='(not connected to a network)';
  $('myfp').textContent=s.fp||'';$('ver').textContent=s.version||'';
@@ -430,7 +452,7 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
  $('profList').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a=='l'?loadProfile(b.dataset.n):delProfile(b.dataset.n));
  $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
  $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>untrust(b.dataset.n))}
- hero(s);renderPair();renderRoute();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
+ hero(s);renderPair();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
  $('log').textContent=(s.logs||[]).slice().reverse().join('\n')||'Nothing yet.'}catch(e){}}
 $('name').addEventListener('input',()=>render());
 window.addEventListener('resize',()=>render());
@@ -460,9 +482,9 @@ async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('send
  try{M=await (await api('media',b)).json()}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,600)}
 async function camToggle(on){$('camErr').textContent='';
  if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camErr').textContent='This window cannot use the camera. Open http://127.0.0.1:24801 in Chrome, Edge or Safari instead.';$('camShare').checked=false;return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camErr').textContent='This window cannot use the camera. Open http://127.0.0.1:24801 in Chrome, Edge or Safari instead.';return}
  try{const id=$('camDev').value;camStream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:640,height:360}:{width:640,height:360},audio:false})}
- catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Check the Setup tab.':e.message);$('camShare').checked=false;return}
+ catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Check the Setup tab.':e.message);return}
  try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');fillSel($('camDev'),ds.map(d=>({id:d.deviceId,name:d.label||'Camera'})),'Default camera')}catch(e){}
  const v=$('camPrev');v.srcObject=camStream;$('camLocal').classList.remove('hide');setState($('camState'),true);
  const cv=document.createElement('canvas');cv.width=640;cv.height=360;const cx=cv.getContext('2d');

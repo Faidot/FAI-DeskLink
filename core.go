@@ -38,6 +38,7 @@ type Config struct {
 	NoAutoSwap   bool               `json:"noAutoSwap"` // keep Ctrl as Ctrl between Mac and Windows
 	Media        MediaCfg           `json:"media"`      // sound, microphone and camera sharing
 	SetupDone    bool               `json:"setupDone,omitempty"`
+	Shared       Shared             `json:"shared"` // the same on every linked computer
 	OS           string             `json:"-"`          // tests only: pretend to be this OS
 }
 
@@ -207,7 +208,7 @@ func (e *Engine) Start(cfg Config) error {
 			cancel()
 			return err
 		}
-		ln, err := net.Listen("tcp", fmt.Sprintf(":%d", cfg.Port))
+		ln, err := net.Listen("tcp", listenAddr(cfg.Port))
 		if err != nil {
 			cancel()
 			return err
@@ -287,6 +288,7 @@ func (c *clipSync) apply(s string) {
 
 type peer struct {
 	name     string
+	ip       string // address it connected from (for handing over the keyboard and mouse)
 	sess     *session
 	ready    bool         // the client confirmed this host and will act on input
 	lastSeen atomic.Int64 // unix nanoseconds of the last message from this computer
@@ -521,7 +523,7 @@ func capWheel(dx, dy int) bool {
 	if pe == nil {
 		return false
 	}
-	if h.cfg.InvertScroll {
+	if h.cfg.InvertScroll || sharedNow().InvertScroll {
 		dx, dy = -dx, -dy
 	}
 	pe.sess.send(Msg{T: "wh", X: dx, Y: dy})
@@ -758,7 +760,11 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 		placed = true
 	}
 	layout := append([]Cell(nil), hs.layout...)
-	np := &peer{name: name, sess: sess}
+	ip, _, _ := net.SplitHostPort(c.RemoteAddr().String())
+	if hello.Q != "" { // tests: the address this computer listens on
+		ip = hello.Q
+	}
+	np := &peer{name: name, sess: sess, ip: ip}
 	np.lastSeen.Store(time.Now().UnixNano())
 	hs.peers[name] = np
 	hs.mu.Unlock()
@@ -796,6 +802,7 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 			}
 			hs.mu.Unlock()
 			e.logf("%s is ready", name)
+			sess.send(sharedMsg())
 			e.refreshPeers(hs)
 		case "route": // a client chose where the mouse or keyboard goes
 			hs.route(m.S, m.Q)
@@ -826,6 +833,8 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 			hs.broadcast(m, name)
 		case "au", "cam":
 			mediaRecv(name, m)
+		case "shared":
+			sharedRecv(name, m)
 		case "ret":
 			hs.mu.Lock()
 			if hs.active == name {
@@ -1014,6 +1023,10 @@ func (c *clientState) handle(m Msg) {
 		c.clip.apply(m.S)
 	case "au", "cam":
 		mediaRecv(m.R, m)
+	case "shared":
+		sharedRecv("", m)
+	case "rehost":
+		rehostTo(m.S)
 	case "enter":
 		c.activate(m.E, m.P, m.N)
 	case "leave":
@@ -1054,6 +1067,9 @@ func (c *clientState) handle(m Msg) {
 func (e *Engine) runClient(ctx context.Context, cfg Config, base []byte, done chan struct{}) {
 	defer close(done)
 	addr := net.JoinHostPort(cfg.Peer, fmt.Sprint(cfg.Port))
+	if _, _, err := net.SplitHostPort(cfg.Peer); err == nil { // address with its own port
+		addr = cfg.Peer
+	}
 	e.logf("Client started. Connecting to %s", addr)
 	lastErr := ""
 	for ctx.Err() == nil {
@@ -1088,7 +1104,7 @@ func (e *Engine) runClient(ctx context.Context, cfg Config, base []byte, done ch
 			x0, y0, x1, y1 := plat.Bounds()
 			bw, bh = x1-x0, y1-y0
 		}
-		sess.send(Msg{T: "hello", S: cfg.Name, F: selfFP(), W: bw, H: bh, O: osOf(cfg)})
+		sess.send(Msg{T: "hello", S: cfg.Name, F: selfFP(), W: bw, H: bh, O: osOf(cfg), Q: os.Getenv("KMSHARE_LISTEN")})
 		cs.addr = addr
 		curClient.Store(cs)
 		go cs.clip.run(sess.done, sess.send)
@@ -1161,7 +1177,10 @@ func sendFileTo(to, name string, size int64, r io.Reader) error {
 
 // pair confirms the host's fingerprint (first time: the user must approve it).
 func (c *clientState) pair(m Msg) {
-	if pinGet(c.addr) == m.F && m.F != "" {
+	if m.F != "" && (pinGet(c.addr) == m.F || trustedFP(m.S) == m.F) { // approved before (also as a client of this computer)
+		if trustedFP(m.S) != m.F {
+			trustSet(m.S, m.F)
+		}
 		c.markPaired(m.S)
 		return
 	}
@@ -1172,6 +1191,7 @@ func (c *clientState) pair(m Msg) {
 	}
 	if pairAsk("client", m.S, m.F, pinGet(c.addr) != "") {
 		pinSet(c.addr, m.F)
+		trustSet(m.S, m.F) // no second approval when the keyboard and mouse move to that computer
 		eng.logf("Paired with %s", m.S)
 		c.markPaired(m.S)
 		return
@@ -1254,6 +1274,7 @@ func (c *clientState) hostLabel() string {
 func (c *clientState) markPaired(host string) {
 	c.paired.Store(true)
 	c.sess.send(Msg{T: "ready"})
+	c.sess.send(sharedMsg())
 	eng.setStatus("Connected to " + host + " (" + c.addr + ")")
 	eng.logf("Connected to %s", host)
 }

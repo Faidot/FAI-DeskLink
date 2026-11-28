@@ -201,7 +201,7 @@ func mediaRecv(from string, m Msg) {
 	out := in.out
 	failed := time.Since(in.fail) < 10*time.Second
 	med.Unlock()
-	if cfg.Mute || (out == nil && failed) {
+	if cfg.Mute || (out == nil && failed) || !playsHere(from, m.S) {
 		return
 	}
 	if out == nil {
@@ -293,8 +293,11 @@ func mediaTick() {
 			med.Unlock()
 		}
 	}
-	reconcile(cfg.SendMic && linked, cfg.MicDev, false, &med.stopMic, &med.micOn, &med.micLvl, &med.micErr, "mic")
-	reconcile(cfg.SendSys && linked, cfg.SysDev, cfg.SysDev == "", &med.stopSy, &med.sysOn, &med.sysLvl, &med.sysErr, "sys")
+	sh, me := sharedNow(), myName()
+	wantMic := cfg.SendMic || (sh.MicFrom != "" && sh.MicFrom == me)
+	wantSys := cfg.SendSys || (sh.SoundTo != "" && sh.SoundTo != me)
+	reconcile(wantMic && linked, cfg.MicDev, false, &med.stopMic, &med.micOn, &med.micLvl, &med.micErr, "mic")
+	reconcile(wantSys && linked, cfg.SysDev, cfg.SysDev == "", &med.stopSy, &med.sysOn, &med.sysLvl, &med.sysErr, "sys")
 
 	med.Lock()
 	var idle []audioOut
@@ -477,4 +480,14 @@ type perm struct {
 	Status string `json:"status"` // ok | needed | denied | info
 	Note   string `json:"note,omitempty"`
 	Button string `json:"button,omitempty"` // label of the action button ("" = none)
+}
+
+// playsHere: sound from another computer plays on the computer chosen for the speakers; with
+// none chosen (or when that computer is the one sending), it plays on every other computer.
+func playsHere(from, kind string) bool {
+	sh := sharedNow()
+	if sh.SoundTo == "" || sh.SoundTo == from {
+		return true
+	}
+	return sh.SoundTo == myName()
 }

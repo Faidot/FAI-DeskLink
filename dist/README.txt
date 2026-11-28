@@ -1,4 +1,4 @@
-FAI DeskLink 2.0 - one keyboard and mouse for your Mac, Windows and Linux computers
+FAI DeskLink 2.1 - one keyboard and mouse for your Mac, Windows and Linux computers
 (formerly "FAI KM Share")
 
 Also shares: clipboard, files, microphone, speakers / computer sound, and camera.
@@ -19,10 +19,13 @@ FIRST START
   Linux:   Keyboard & mouse, Clipboard tool, Sound tools, Firewall, Start at login
  Press Allow on each, then "Done - go to Connect".
 
-LINK
- 1. Pick Host (the computer whose keyboard/mouse you use) or Client on each computer.
- 2. Same passphrase on every computer. On the client press Scan (or type the host's IP).
- 3. Start sharing on both, approve the fingerprint once.
+LINK (no Host/Client to choose any more)
+ 1. Same passphrase on every computer, press Connect on each. They find each other.
+ 2. Approve the fingerprint once on each computer.
+ 3. Connect tab > "Your computers": choose whose Keyboard & mouse, Microphone, Speakers and Camera
+    are used. Choices and settings (clipboard, Mac <-> PC shortcuts, scrolling) are the same on
+    every linked computer; change them on any one.
+ After that they start at login and reconnect by themselves.
 
 SOUND & CAMERA tab
  - Share my microphone: your voice plays on the other computer.

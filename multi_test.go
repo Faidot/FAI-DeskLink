@@ -252,6 +252,7 @@ func TestDragFileAcrossEdge(t *testing.T) {
 // The bug from real use: the host sent the cursor to a client still waiting for approval, and the mouse got stuck.
 func TestCursorWaitsForClientApproval(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
+	resetMemory() // a fresh install: nothing approved yet
 	stop := make(chan struct{})
 	defer close(stop)
 	var approveClient atomic.Bool

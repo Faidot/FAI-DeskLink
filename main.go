@@ -37,6 +37,7 @@ func loadConfig() Config {
 	if b, err := os.ReadFile(cfgPath()); err == nil {
 		json.Unmarshal(b, &c)
 	}
+	migrateShared(&c)
 	return c
 }
 
@@ -110,7 +111,7 @@ func autoStartEngine(cfg Config) {
 		return
 	}
 	for i := 0; i < 6; i++ {
-		err := eng.Start(cfg)
+		err := startLink(cfg)
 		if err == nil {
 			return
 		}
@@ -129,7 +130,7 @@ func keepPersistent(c *Config, old Config) {
 	c.Layout = old.Layout
 	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf
 	c.Theme, c.TrayLatency, c.UpdateURL = old.Theme, old.TrayLatency, old.UpdateURL
-	c.Media, c.SetupDone = old.Media, old.SetupDone
+	c.Media, c.SetupDone, c.Shared = old.Media, old.SetupDone, old.Shared
 }
 
 func freshProcessHasPermission() bool {
@@ -167,7 +168,7 @@ func main() {
 		runWindow(url)
 		return
 	}
-	plat = newPlatform()
+	plat = newPlat()
 	ln, err := net.Listen("tcp", addr)
 	if err != nil { // service already running
 		return
@@ -202,10 +203,11 @@ func main() {
 		c := appCfg
 		cfgMu.Unlock()
 		eng.mu.Lock()
-		st := map[string]any{"running": eng.running, "status": eng.status, "logs": eng.logs,
+		st := map[string]any{"running": eng.running || lk.running(), "status": eng.status, "logs": eng.logs,
 			"ips": localIPs(), "os": runtime.GOOS, "config": publicConfig(c), "peers": eng.peers}
 		eng.mu.Unlock()
 		addFeatureState(st, c)
+		st["mode"], st["shared"], st["devices"] = lk.Mode(), c.Shared, devicesState()
 		json.NewEncoder(w).Encode(st)
 	}))
 	mux.HandleFunc("/api/start", guard(func(w http.ResponseWriter, r *http.Request) {
@@ -219,7 +221,7 @@ func main() {
 		cfgMu.Lock()
 		keepPersistent(&c, appCfg)
 		cfgMu.Unlock()
-		if err := eng.Start(c); err != nil {
+		if err := startLink(c); err != nil {
 			// A long-running process can keep a stale "no permission" answer from macOS even after
 			// the user granted it. If a fresh process is allowed, restart this service.
 			if strings.Contains(err.Error(), "permission") && freshProcessHasPermission() {
@@ -243,7 +245,7 @@ func main() {
 		w.Write([]byte("ok"))
 	}))
 	mux.HandleFunc("/api/stop", guard(func(w http.ResponseWriter, r *http.Request) {
-		eng.Stop()
+		linkStop()
 		cfgMu.Lock()
 		appCfg.Enabled = false
 		saveConfig(appCfg)
@@ -252,6 +254,7 @@ func main() {
 	}))
 	registerFeatureAPI(mux, guard)
 	registerMediaAPI(mux, guard)
+	registerLinkAPI(mux, guard)
 	go mediaLoop()
 	mux.HandleFunc("/icon.png", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
@@ -303,7 +306,7 @@ func main() {
 		w.Write([]byte("ok"))
 	}))
 	mux.HandleFunc("/api/quit", guard(func(w http.ResponseWriter, r *http.Request) {
-		eng.Stop()
+		linkStop()
 		w.Write([]byte("bye"))
 		go func() { time.Sleep(200 * time.Millisecond); os.Exit(0) }()
 	}))
@@ -311,3 +314,14 @@ func main() {
 	go autoStartEngine(appCfg)
 	http.Serve(ln, mux)
 }
+
+// startLink starts linking: automatically for "auto" (the default), or with a fixed role.
+func startLink(c Config) error {
+	if c.Role == "host" || c.Role == "client" {
+		return eng.Start(c)
+	}
+	return linkStart(c)
+}
+
+// newPlat creates the keyboard/mouse platform (tests replace it).
+var newPlat = newPlatform
