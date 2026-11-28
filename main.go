@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -164,6 +165,11 @@ func main() {
 		if plat.CheckPermission() != nil {
 			os.Exit(1)
 		}
+		return
+	}
+	if hasFlag("--check-mic") { // support: can this computer see apps using the virtual microphone?
+		inUse, known := virtualMicInUse()
+		fmt.Printf("virtual microphone found=%v in use=%v\n", known, inUse)
 		return
 	}
 	if hasFlag("--uninstall") {

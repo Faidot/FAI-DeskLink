@@ -396,9 +396,9 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
  <div class="note hide" id="mediaOff" style="margin:0 0 14px">Link your computers first (press Start sharing on both). Sound and camera go to every computer you are linked with.</div>
  <div class="grid2">
   <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>My microphone<span class="sp"></span><span class="state" id="micState">off</span></h3>
-   <div class="sw first"><div class="t"><b>Use this microphone</b><span>This computer's mic plays on your other computers</span></div><input type="checkbox" id="sendMic" onchange="shareSet({micFrom:this.checked?me():''})"></div>
+   <div class="sw first"><div class="t"><b>Use this microphone</b><span>Your other computers can use this mic like a plug-in microphone. It switches on only while an app there records with it.</span></div><input type="checkbox" id="sendMic" onchange="shareSet({micFrom:this.checked?me():''})"></div>
    <label class="f">Microphone</label><select id="micDev" class="wide" onchange="saveMedia()"></select>
-   <div class="meter"><i id="micLvl"></i></div><div class="errline" id="micErr"></div></div>
+   <div class="meter"><i id="micLvl"></i></div><div class="errline" id="micErr"></div><div class="hint" id="micDemand" style="margin:8px 0 0"></div></div>
   <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>My computer's sound<span class="sp"></span><span class="state" id="sysState">off</span></h3>
    <div class="sw first"><div class="t"><b>Play this computer's sound elsewhere</b><span>Music, videos and calls play on the speakers chosen on the Computers page</span></div><input type="checkbox" id="sendSys" onchange="shareSet({soundTo:this.checked?firstOther():''})"></div>
    <label class="f">Sound source</label><select id="sysDev" class="wide" onchange="saveMedia()"></select>
@@ -413,12 +413,13 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
   <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>Microphone from my other computer<span class="sp"></span><button class="mini" id="meetBtn" onclick="meetToggle()">Meeting devices off</button></h3>
    <label class="f">Send it to</label><select id="micOut" class="wide" onchange="saveMedia()"></select>
    <div class="note" id="micSinkNote" style="margin-top:10px"></div>
-   <p class="hint">Use the other computer's microphone <b>inside Google Meet, Zoom or Teams</b> here: send it to a virtual microphone, then pick that same virtual microphone as the mic in your call app. <b>Windows:</b> install the free <b>VB-CABLE</b> and pick <b>“CABLE Output”</b> in the call app. <b>Mac:</b> install the free <b>BlackHole 2ch</b> and pick <b>BlackHole</b>. <b>Linux:</b> built in, pick “FAI DeskLink virtual microphone”. It is never played on the speakers unless you choose that, because that is what makes your voice echo in calls.</p>
+   <div class="sw"><div class="t"><b>Keep the other computer's mic and camera on all the time</b><span>Off (recommended): they switch on only while an app here uses them, like a plug-in webcam, so the other computer's camera light stays off. On: they start a second faster, but stay on.</span></div><input type="checkbox" id="always" onchange="saveMedia()"></div>
+   <p class="hint">Use the other computer's microphone in <b>any app</b> here (Meet, Zoom, Teams, Discord, OBS, Sound Recorder…), like a plug-in microphone. One-time setup: <b>Windows:</b> install the free <b>VB-CABLE</b>. Then, if you like, open Sound settings, click <b>CABLE Output</b>, choose <b>Rename</b> and call it <b>FAI DeskLink Microphone</b>. Pick it as the microphone in your apps or in the taskbar sound menu. <b>Mac:</b> install the free <b>BlackHole 2ch</b> and pick <b>BlackHole</b>. <b>Linux:</b> built in, pick “FAI DeskLink Remote Microphone”. It is never played on the speakers unless you choose that, because that is what makes your voice echo in calls.</p>
    <p class="hint"><b>Ctrl+Alt+Shift+M</b> on the keyboard you use turns the shared microphone, speakers and camera off and on again, for example at the start and end of a meeting.</p></div>
  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>Camera<span class="sp"></span><span class="state" id="camState">off</span></h3>
-  <div class="sw first"><div class="t"><b>Show this camera on my other computers</b><span>Shows this computer's camera on the other computers. Keep this window open while sharing.</span></div><input type="checkbox" id="camShare" onchange="shareSet({camFrom:this.checked?me():\'\'})"></div>
+  <div class="sw first"><div class="t"><b>Show this camera on my other computers</b><span>Your other computers can show this camera. It switches on only while one of them is showing it. Keep this window open.</span></div><input type="checkbox" id="camShare" onchange="shareSet({camFrom:this.checked?me():\'\'})"></div>
   <label class="f">Camera</label><select id="camDev" class="wide" onchange="if($('camShare').checked){camToggle(false);camToggle(true)}"><option value="">Default camera</option></select>
-  <div class="errline" id="camErr"></div>
+  <div class="errline" id="camErr"></div><div class="hint" id="camDemand" style="margin:6px 0 0"></div>
   <div class="cams"><div class="cam local hide" id="camLocal"><video id="camPrev" autoplay muted playsinline></video><span>You</span></div></div>
   <label class="f" style="margin-top:16px">Cameras from other computers</label>
   <div class="cams" id="camGrid"></div><p class="empty" id="camNone">No camera is being shared to this computer.</p></div>
@@ -685,7 +686,7 @@ function renderIncoming(){const l=S.incoming||[],k=JSON.stringify(l);if(k===last
  $('inBox').querySelectorAll('button').forEach(b=>b.onclick=async()=>{try{await api('add/answer',{id:b.dataset.id,ok:b.dataset.y=='1'})}catch(e){$('err').textContent=e.message}poll()});
  if(l.length){tab('connect');try{window.focus()}catch(e){}}}
 let camFailFor='';
-function camFollow(){const sh=(S&&S.shared)||{},want=sh.camFrom&&sh.camFrom==me()&&(S.status||'').startsWith('Connected');
+function camFollow(){const sh=(S&&S.shared)||{},want=!!S.camWanted&&sh.camFrom==me()&&(S.status||'').startsWith('Connected');
  if(want&&!camStream&&camFailFor!==sh.camFrom+'|'+sh.v){camFailFor=sh.camFrom+'|'+sh.v;camToggle(true)}
  if(!want&&camStream)camToggle(false);if(!want)camFailFor=''}
 
@@ -718,7 +719,7 @@ async function pollMedia(){try{M=await (await api('media')).json()}catch(e){retu
  fillSel($('micDev'),M.inputs,'Default microphone');
  fillSel($('sysDev'),M.inputs,mac?'Choose a loopback device (e.g. BlackHole)…':'This computer\'s sound (what the speakers play)');
  fillSel($('outDev'),M.outputs,'Default speakers');
- if(!mediaInit){mediaInit=true;$('sendMic').checked=!!c.sendMic;$('sendSys').checked=!!c.sendSys;$('mute').checked=!!c.mute;$('vol').value=c.vol||100;$('volv').textContent=(c.vol||100)+'%'}
+ if(!mediaInit){mediaInit=true;$('sendMic').checked=!!c.sendMic;$('sendSys').checked=!!c.sendSys;$('mute').checked=!!c.mute;$('always').checked=!!c.always;$('vol').value=c.vol||100;$('volv').textContent=(c.vol||100)+'%'}
  $('mediaOff').classList.toggle('hide',!!M.linked);
  setState($('micState'),M.mic.on,M.mic.err);setState($('sysState'),M.sys.on,M.sys.err);
  $('micLvl').style.width=Math.min(100,Math.round((M.mic.level||0)*140))+'%';$('sysLvl').style.width=Math.min(100,Math.round((M.sys.level||0)*140))+'%';
@@ -730,12 +731,16 @@ function renderMicOut(c){const sel=$('micOut'),outs=M.outputs||[],k=JSON.stringi
  if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML='<option value="">Virtual microphone (automatic)</option>'+outs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name||d.id)+'</option>').join('')+'<option value="speakers">Speakers (only to listen, echoes in calls)</option><option value="off">Nowhere</option>'}
  if(document.activeElement!==sel)sel.value=c.micOut||'';
  const n=$('micSinkNote'),win=S&&S.os=='windows',mac=S&&S.os=='darwin';
- if(M.micSink){n.className='note';n.innerHTML='Microphone from the other computer goes to <b>'+esc(M.micSink)+'</b>.'+(M.micSink=='speakers'?' Turn this off for calls: it echoes.':' In your call app pick the matching microphone'+(win?' (<b>CABLE Output</b>)':'')+'.')}
+ if(M.micSink){n.className='note';n.innerHTML='Microphone from the other computer goes to <b>'+esc(M.micSink)+'</b>.'+(M.micSink=='speakers'?' Turn this off for calls: it echoes.':' In your apps pick the matching microphone'+(win?' (<b>CABLE Output</b>, or the name you gave it)':'')+'.')}
  else if((c.micOut||'')=='off'){n.className='note';n.textContent='A microphone from another computer is not used here.'}
  else{n.className='note warn';n.innerHTML='No virtual microphone found. Install the free '+(win?'<b>VB-CABLE</b> (vb-audio.com/Cable)':mac?'<b>BlackHole 2ch</b> (existential.audio/blackhole)':'virtual microphone')+', then open this page again. Until then the other computer\'s microphone is not played here, so it cannot echo.'}
- const sh=(S&&S.shared)||{},on=!!(sh.micFrom||sh.soundTo||sh.camFrom);$('meetBtn').textContent=on?'Meeting devices: on (turn off)':'Meeting devices: off (turn on)'}
+ const sh=(S&&S.shared)||{},on=!!(sh.micFrom||sh.soundTo||sh.camFrom);$('meetBtn').textContent=on?'Meeting devices: on (turn off)':'Meeting devices: off (turn on)';
+ const d=(S&&S.demand)||{};
+ $('micDemand').textContent=sh.micFrom==me()?(d.micAsked?'In use by another computer right now.':'Off until an app on another computer records with it.'):'';
+ $('camDemand').textContent=sh.camFrom==me()?(d.camAsked?'In use: another computer is showing it.':'Off until another computer shows it.'):'';
+ if(sh.micFrom&&sh.micFrom!=me()&&M.micSink)n.innerHTML+=d.micNeed?' <b>In use now</b>: the microphone of '+esc(sh.micFrom)+' is on.':' The microphone of '+esc(sh.micFrom)+' stays off until an app here records with it.'}
 async function meetToggle(){try{await api('meeting',{})}catch(e){$('err').textContent=e.message}setTimeout(()=>{poll();pollMedia()},400)}
-async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value,micOut:$('micOut').value};
+async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value,micOut:$('micOut').value,always:$('always').checked};
  try{M=await (await api('media',b)).json()}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,600)}
 async function camToggle(on){$('camErr').textContent='';
  if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}
@@ -747,7 +752,8 @@ async function camToggle(on){$('camErr').textContent='';
  const cv=document.createElement('canvas');cv.width=640;cv.height=360;const cx=cv.getContext('2d');
  camTimer=setInterval(()=>{if(camBusy||!camStream||v.readyState<2)return;camBusy=true;cx.drawImage(v,0,0,640,360);
   cv.toBlob(b=>{if(!b){camBusy=false;return}fetch('/api/cam',{method:'POST',headers:{'X-KM':'1'},body:b}).then(r=>{setState($('camState'),r.ok,r.ok?'':'x');$('camErr').textContent='';if(!r.ok)r.text().then(t=>$('camErr').textContent=t)}).catch(()=>{}).finally(()=>camBusy=false)},'image/jpeg',.62)},100)}
-function renderCams(){const list=(M&&M.cams)||[],g=$('camGrid'),names=list.map(c=>c.from);
+function renderCams(){const list=(M&&M.cams)||[],g=$('camGrid'),names=list.map(c=>c.from),sh=(S&&S.shared)||{};
+ if(sh.camFrom&&sh.camFrom!=me()&&M&&M.linked&&!names.includes(sh.camFrom))names.push(sh.camFrom); // showing it asks for it
  Object.keys(camImgs).forEach(n=>{if(!names.includes(n)){camImgs[n].el.remove();if(camImgs[n].url)URL.revokeObjectURL(camImgs[n].url);delete camImgs[n]}});
  names.forEach(n=>{if(camImgs[n])return;const d=document.createElement('div');d.className='cam';d.innerHTML='<img alt=""><span></span><button>Full screen</button>';d.querySelector('span').textContent=n;
   d.querySelector('button').onclick=()=>{(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};g.appendChild(d);camImgs[n]={el:d,img:d.querySelector('img'),busy:false}});

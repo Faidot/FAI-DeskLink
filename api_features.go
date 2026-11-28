@@ -54,6 +54,8 @@ func addFeatureState(st map[string]any, c Config) {
 	st["downloads"] = downloadDir()
 	st["logfile"] = logPath()
 	st["update"] = updateSnapshot()
+	st["camWanted"] = camWanted()
+	st["demand"] = demandState()
 	if r := routeState(); r != nil {
 		st["route"] = r
 	}

@@ -1,4 +1,4 @@
-FAI DeskLink 2.4.0 - one keyboard and mouse for your Mac, Windows and Linux computers
+FAI DeskLink 2.5.0 - one keyboard and mouse for your Mac, Windows and Linux computers
 (formerly "FAI KM Share")
 
 Also shares: clipboard, files, microphone, speakers / computer sound, and camera.
@@ -27,6 +27,13 @@ IF THE COMPUTERS DON'T FIND EACH OTHER
  macOS 13:    there is no Local Network setting (it starts with macOS 15). Check System Settings >
               Network > Firewall > Options: FAI DeskLink = Allow incoming connections.
  macOS 15+:   System Settings > Privacy & Security > Local Network: switch FAI DeskLink on.
+
+PLUG-IN WEBCAM AND MIC (new in 2.5.0)
+ A shared microphone or camera stays switched off until another computer uses it. Windows:
+ install VB-CABLE once (you can rename "CABLE Output" to "FAI DeskLink Microphone" in Sound
+ settings), then pick it in any app; the other computer's mic switches on while that app records
+ and off when it stops. The camera switches on while another computer's window shows it.
+ Sound & Camera has "Keep ... on all the time" if you prefer that.
 
 MEETINGS (new in 2.4.0)
  Use the other computer's microphone in Google Meet, Zoom or Teams: install a free virtual

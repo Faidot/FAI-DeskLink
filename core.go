@@ -849,6 +849,8 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 			hs.broadcast(m, name)
 		case "au", "cam":
 			mediaRecv(name, m)
+		case "dm":
+			demandRecv(m)
 		case "shared":
 			sharedRecv(name, m)
 		case "ret":
@@ -1039,6 +1041,8 @@ func (c *clientState) handle(m Msg) {
 		c.clip.apply(m.S)
 	case "au", "cam":
 		mediaRecv(m.R, m)
+	case "dm":
+		demandRecv(m)
 	case "shared":
 		sharedRecv("", m)
 	case "rehost":
