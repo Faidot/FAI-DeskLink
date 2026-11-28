@@ -161,6 +161,7 @@ func main() {
 	url := "http://" + addr
 	if !hasFlag("--background") {
 		// Window launch: make sure the background service runs, then show the window.
+		go startupNetCheck(false)
 		ensureService(addr)
 		if !hasFlag("--tray") && showExistingTray(url) {
 			return
@@ -176,6 +177,7 @@ func main() {
 	appCfg = loadConfig()
 	appCfg.Layout = normalizeLayout(appCfg.Layout)
 	go removeOldApp()
+	go startupNetCheck(true)
 	if appCfg.Autostart {
 		setAutostart(true)
 	}
