@@ -731,14 +731,22 @@ function renderMicOut(c){const sel=$('micOut'),outs=M.outputs||[],k=JSON.stringi
  if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML='<option value="">Virtual microphone (automatic)</option>'+outs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name||d.id)+'</option>').join('')+'<option value="speakers">Speakers (only to listen, echoes in calls)</option><option value="off">Nowhere</option>'}
  if(document.activeElement!==sel)sel.value=c.micOut||'';
  const n=$('micSinkNote'),win=S&&S.os=='windows',mac=S&&S.os=='darwin';
- if(M.micSink){n.className='note';n.innerHTML='Microphone from the other computer goes to <b>'+esc(M.micSink)+'</b>.'+(M.micSink=='speakers'?' Turn this off for calls: it echoes.':' In your apps pick the matching microphone'+(win?' (<b>CABLE Output</b>, or the name you gave it)':'')+'.')}
- else if((c.micOut||'')=='off'){n.className='note';n.textContent='A microphone from another computer is not used here.'}
- else{n.className='note warn';n.innerHTML='No virtual microphone found. Install the free '+(win?'<b>VB-CABLE</b> (vb-audio.com/Cable)':mac?'<b>BlackHole 2ch</b> (existential.audio/blackhole)':'virtual microphone')+', then open this page again. Until then the other computer\'s microphone is not played here, so it cannot echo.'}
+ if(M.micSink){n.dataset.h='';n.className='note';n.innerHTML='Microphone from the other computer goes to <b>'+esc(M.micSink)+'</b>.'+(M.micSink=='speakers'?' Turn this off for calls: it echoes.':' In your apps pick the matching microphone'+(win?' (<b>CABLE Output</b>, or the name you gave it)':'')+'.')}
+ else if((c.micOut||'')=='off'){n.dataset.h='';n.className='note';n.textContent='A microphone from another computer is not used here.'}
+ else if(win&&M.vbcable){const v=M.vbcable,busy=v.stage=='download'||v.stage=='install';n.className='note warn';
+  const h='<b>One-time setup:</b> to use the other computer\'s microphone in any app on this PC, install the free virtual microphone <b>VB-CABLE</b>. FAI DeskLink downloads it from vb-audio.com, checks it is signed by VB-Audio, and Windows asks for administrator approval.'+
+  '<div class="btns" style="margin-top:10px"><button class="btn1" id="vbInst" '+(busy?'disabled':'')+'>'+(v.stage=='download'?'Downloading VB-CABLE…':v.stage=='install'?'Installing… approve the Windows prompt':'Install VB-CABLE now')+'</button><button class="btn2" id="vbPage">Open vb-audio.com</button></div>'+
+  (v.stage=='failed'?'<div class="errline">'+esc(v.err||'')+'</div>':v.stage=='done'?'<div>Installed. You may need to restart the PC once.</div>':'')+
+  '<div class="hint" style="margin:8px 0 0">'+esc(v.credit||'')+'</div>';
+  if(n.dataset.h!==h){n.dataset.h=h;n.innerHTML=h}
+  $('vbInst').onclick=()=>vbCable('install');$('vbPage').onclick=()=>vbCable('page')}
+ else{n.dataset.h='';n.className='note warn';n.innerHTML='No virtual microphone found. Install the free '+(win?'<b>VB-CABLE</b> (vb-audio.com/Cable)':mac?'<b>BlackHole 2ch</b> (existential.audio/blackhole)':'virtual microphone')+', then open this page again. Until then the other computer\'s microphone is not played here, so it cannot echo.'}
  const sh=(S&&S.shared)||{},on=!!(sh.micFrom||sh.soundTo||sh.camFrom);$('meetBtn').textContent=on?'Meeting devices: on (turn off)':'Meeting devices: off (turn on)';
  const d=(S&&S.demand)||{};
  $('micDemand').textContent=sh.micFrom==me()?(d.micAsked?'In use by another computer right now.':'Off until an app on another computer records with it.'):'';
  $('camDemand').textContent=sh.camFrom==me()?(d.camAsked?'In use: another computer is showing it.':'Off until another computer shows it.'):'';
  if(sh.micFrom&&sh.micFrom!=me()&&M.micSink)n.innerHTML+=d.micNeed?' <b>In use now</b>: the microphone of '+esc(sh.micFrom)+' is on.':' The microphone of '+esc(sh.micFrom)+' stays off until an app here records with it.'}
+async function vbCable(d){try{await api('vbcable?do='+d,{})}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,500)}
 async function meetToggle(){try{await api('meeting',{})}catch(e){$('err').textContent=e.message}setTimeout(()=>{poll();pollMedia()},400)}
 async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value,micOut:$('micOut').value,always:$('always').checked};
  try{M=await (await api('media',b)).json()}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,600)}

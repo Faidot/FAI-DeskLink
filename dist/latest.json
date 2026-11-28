@@ -4,40 +4,40 @@
   "built": "2026-11-28",
   "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
-  "mac": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-macOS.dmg",
+  "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "9aa6f9f3d9597fa2391a4b04da998c28d2e4ae1fd6375d9a87a3dcefaa3751d8",
-  "windows": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-Setup-x64.exe",
-  "sha256_windows": "521cac75868f10cdc7dc1d83b98846958e35949aadd43df92d5247bf1e5c0a02",
+  "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
+  "sha256_windows": "ad7f3c04287ba99c291d3ba4af24627ecc26a9a03fb665c3bad9eafa76884102",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-macOS.dmg",
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
       "size": 7667242,
       "sha256": "9aa6f9f3d9597fa2391a4b04da998c28d2e4ae1fd6375d9a87a3dcefaa3751d8"
     },
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-Setup-x64.exe",
-      "size": 21210112,
-      "sha256": "521cac75868f10cdc7dc1d83b98846958e35949aadd43df92d5247bf1e5c0a02"
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
+      "size": 21348864,
+      "sha256": "ad7f3c04287ba99c291d3ba4af24627ecc26a9a03fb665c3bad9eafa76884102"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-Setup-arm64.exe",
-      "size": 19508736,
-      "sha256": "da97b66a4ad982ef55a04f88df62f1bccd7607952d0cd2f5a0c1a7c061aebd54"
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
+      "size": 19639808,
+      "sha256": "0fa64280b8d84aefb86643f1853fc39d1a8df7624824f3a39fbcb3c8b83449e0"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 3430873,
-      "sha256": "e81c28d164b195f74ab44f15b1f008df9b065e2408995b61eb4fd0d51d75de27"
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
+      "size": 3433078,
+      "sha256": "03908f3609d84097d9313ca2255261a41eee19ee7bd43fc159eed894c67270d5"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
-      "url": "https://github.com/Faidot/FAI-DeskLink/raw/feat/on-demand-devices/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3115456,
-      "sha256": "05c64d23b478f812266ddeb6de28567735a84a9eda28ed9678f1ef291074d24c"
+      "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
+      "size": 3118263,
+      "sha256": "9c7b2566742e0836040044b55c9ad1d67245647f45bc90e00f6f17c65f4d3b0b"
     }
   }
 }

@@ -409,6 +409,7 @@ type mediaState struct {
 	Cams    []map[string]any `json:"cams"`
 	LoopNote string        `json:"loopNote"`
 	MicSink  string        `json:"micSink"` // where a received microphone goes now ("" = nowhere)
+	VBCable  map[string]any `json:"vbcable"` // one-click VB-CABLE install (Windows)
 }
 
 var devCache struct {
@@ -432,6 +433,7 @@ func mediaSnapshot() mediaState {
 	if _, n, ok := micSink(st.Cfg, out); ok {
 		st.MicSink = n
 	}
+	st.VBCable = vbCableState()
 	if st.Inputs == nil {
 		st.Inputs = []audioDev{}
 	}

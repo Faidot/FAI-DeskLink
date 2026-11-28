@@ -172,6 +172,19 @@ func main() {
 		fmt.Printf("virtual microphone found=%v in use=%v\n", known, inUse)
 		return
 	}
+	if hasFlag("--has-vbcable") { // used by the Windows setup
+		if !vbCablePresent() {
+			os.Exit(1)
+		}
+		return
+	}
+	if hasFlag("--install-vbcable") { // used by the Windows setup; asks for administrator approval
+		if err := installVBCable(); err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
+		return
+	}
 	if hasFlag("--uninstall") {
 		uninstall()
 		return
@@ -288,6 +301,7 @@ func main() {
 	registerFeatureAPI(mux, guard)
 	registerMediaAPI(mux, guard)
 	registerMeetingAPI(mux, guard)
+	registerVBCableAPI(mux, guard)
 	registerLinkAPI(mux, guard)
 	registerPairAPI(mux, guard)
 	go startPairService(appCfg.Port)

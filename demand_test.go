@@ -141,3 +141,11 @@ func TestCameraOnDemand(t *testing.T) {
 		t.Fatal("showing the camera (or Always) must ask for it")
 	}
 }
+
+func TestVBCableZipPathsStayInside(t *testing.T) {
+	for in, want := range map[string]string{"../../evil.exe": "evil.exe", `C:\x\y.sys`: "x/y.sys", "VBCABLE/Setup.exe": "VBCABLE/Setup.exe", "./a/../b": "a/b"} {
+		if got := cleanRel(in); got != want {
+			t.Errorf("cleanRel(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
