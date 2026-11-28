@@ -2,18 +2,18 @@
   "app": "FAI DeskLink",
   "version": "2.4.0",
   "built": "2026-11-28",
-  "notes": "No more echo in calls: the shared microphone goes to a virtual microphone. Ctrl+Alt+Shift+M turns meeting devices on and off.",
+  "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-  "sha256_mac": "a33484df5900a9ad50301073e8dc7c289410b8b9cc7ee68f7cc2ed3522aef496",
+  "sha256_mac": "27261cd83740fafb82a80fc3e32cb6e51611809af1f984276cc96049f2876e6f",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
   "sha256_windows": "807c1d754b512ac5f7286712fc7f292ff0a74acafef779c67611020b1fb8e457",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-      "size": 7643834,
-      "sha256": "a33484df5900a9ad50301073e8dc7c289410b8b9cc7ee68f7cc2ed3522aef496"
+      "size": 7653490,
+      "sha256": "27261cd83740fafb82a80fc3e32cb6e51611809af1f984276cc96049f2876e6f"
     },
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
