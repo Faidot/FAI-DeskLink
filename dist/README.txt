@@ -1,4 +1,4 @@
-FAI DeskLink 2.1.1 - one keyboard and mouse for your Mac, Windows and Linux computers
+FAI DeskLink 2.1.2 - one keyboard and mouse for your Mac, Windows and Linux computers
 (formerly "FAI KM Share")
 
 Also shares: clipboard, files, microphone, speakers / computer sound, and camera.

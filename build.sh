@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.1.1
+V=2.1.2
 MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
 rm -rf build dist/*.exe dist/*.run; [ $MAC = 1 ] && rm -f dist/*.dmg; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # ---- Windows

@@ -55,14 +55,21 @@ func (c *child) stop() {
 	}
 }
 
-func newChild(t *testing.T, name string, listen, peer, ui string) *child {
+func newChild(t *testing.T, name string, listen, peer, ui string, edit ...func(*Config)) *child {
 	home := t.TempDir()
 	cfg := Config{Role: "auto", Name: name, Pass: "pw-link-test", Port: 24800, Enabled: true, SetupDone: true}
-	dir := filepath.Join(home, "Library", "Application Support", "KMShare") // macOS
-	os.MkdirAll(dir, 0o700)
+	for _, f := range edit {
+		f(&cfg)
+	}
 	b, _ := json.Marshal(cfg)
-	os.WriteFile(filepath.Join(dir, "config.json"), b, 0o600)
-	c := &child{name: name, ui: ui, home: home, env: []string{"FAI_CHILD=1", "HOME=" + home,
+	for _, dir := range []string{
+		filepath.Join(home, "Library", "Application Support", "KMShare"), // macOS
+		filepath.Join(home, ".config", "KMShare"),                        // Linux
+	} {
+		os.MkdirAll(dir, 0o700)
+		os.WriteFile(filepath.Join(dir, "config.json"), b, 0o600)
+	}
+	c := &child{name: name, ui: ui, home: home, env: []string{"FAI_CHILD=1", "HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"),
 		"KMSHARE_UI=" + ui, "KMSHARE_LISTEN=" + listen, "KMSHARE_PEERS=" + peer}}
 	startChild(t, c)
 	t.Cleanup(c.stop)

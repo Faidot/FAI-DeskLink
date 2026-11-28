@@ -15,8 +15,8 @@ def vnode(key, value=b'', typ=1, vlen=None, children=b''):
 
 def version_info():
     info = [('CompanyName', 'Terafort'), ('FileDescription', 'FAI DeskLink'),
-            ('FileVersion', '2.1.1.0'), ('InternalName', 'FAI DeskLink'), ('LegalCopyright', 'Copyright (c) Terafort'),
-            ('OriginalFilename', 'KMShare.exe'), ('ProductName', 'FAI DeskLink'), ('ProductVersion', '2.1.1.0')]
+            ('FileVersion', '2.1.2.0'), ('InternalName', 'FAI DeskLink'), ('LegalCopyright', 'Copyright (c) Terafort'),
+            ('OriginalFilename', 'KMShare.exe'), ('ProductName', 'FAI DeskLink'), ('ProductVersion', '2.1.2.0')]
     strs = b''.join(vnode(k, u16(v)) for k, v in info)
     table = vnode('040904B0', children=strs, vlen=0)
     sfi = vnode('StringFileInfo', children=table, vlen=0)
@@ -28,7 +28,7 @@ def version_info():
 
 MANIFEST = b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-<assemblyIdentity type="win32" name="Terafort.KMShare" version="2.1.1.0"/>
+<assemblyIdentity type="win32" name="Terafort.KMShare" version="2.1.2.0"/>
 <description>FAI DeskLink</description>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo>
 <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application>
