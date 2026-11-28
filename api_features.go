@@ -53,6 +53,7 @@ func addFeatureState(st map[string]any, c Config) {
 	st["tray"] = trayText()
 	st["downloads"] = downloadDir()
 	st["logfile"] = logPath()
+	st["update"] = updateSnapshot()
 	if r := routeState(); r != nil {
 		st["route"] = r
 	}
@@ -193,31 +194,28 @@ func registerFeatureAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Ha
 		w.Write([]byte("ok"))
 	})
 	post("/api/update/check", func(w http.ResponseWriter, r *http.Request) {
-		cfgMu.Lock()
-		feed := appCfg.UpdateURL
-		cfgMu.Unlock()
-		u, err := checkUpdate(feed)
+		u, err := refreshUpdate()
 		if err != nil {
 			http.Error(w, err.Error(), 400)
 			return
 		}
 		json.NewEncoder(w).Encode(u)
 	})
-	post("/api/update/get", func(w http.ResponseWriter, r *http.Request) {
-		cfgMu.Lock()
-		feed := appCfg.UpdateURL
-		cfgMu.Unlock()
-		u, err := checkUpdate(feed) // re-read the feed: the browser never supplies the download address
-		if err != nil || !u.Newer {
-			http.Error(w, "no newer version available", 400)
-			return
-		}
-		path, err := downloadUpdate(u)
-		if err != nil {
+	post("/api/update/install", func(w http.ResponseWriter, r *http.Request) {
+		if err := startUpdate(); err != nil {
 			http.Error(w, err.Error(), 400)
 			return
 		}
-		w.Write([]byte(path))
+		w.Write([]byte("ok"))
+	})
+	post("/api/update/manual", func(w http.ResponseWriter, r *http.Request) { // open the download in the browser
+		u, err := refreshUpdate()
+		target := u.Page
+		if err == nil && strings.HasPrefix(u.URL, "https://") {
+			target = u.URL
+		}
+		openBrowser(target)
+		w.Write([]byte("ok"))
 	})
 	post("/api/diag", func(w http.ResponseWriter, r *http.Request) {
 		cfgMu.Lock()

@@ -351,6 +351,7 @@ func main() {
 	}))
 	startTray()
 	go autoStartEngine(appCfg)
+	go updateLoop()
 	http.Serve(ln, mux)
 }
 

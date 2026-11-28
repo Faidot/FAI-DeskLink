@@ -73,7 +73,7 @@ func newChild(t *testing.T, name string, listen, peer, ui string, edit ...func(*
 		os.WriteFile(filepath.Join(dir, "config.json"), b, 0o600)
 	}
 	c := &child{name: name, ui: ui, home: home, env: []string{"FAI_CHILD=1", "HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"),
-		"KMSHARE_UI=" + ui, "KMSHARE_LISTEN=" + listen, "KMSHARE_PEERS=" + peer, "KMSHARE_PAIR=127.0.0.1:0"}}
+		"KMSHARE_UI=" + ui, "KMSHARE_LISTEN=" + listen, "KMSHARE_PEERS=" + peer, "KMSHARE_PAIR=127.0.0.1:0", "KMSHARE_NOUPDATE=1"}}
 	c.env = append(c.env, childEnv...)
 	childEnv = nil
 	startChild(t, c)
