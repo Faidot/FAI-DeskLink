@@ -40,6 +40,9 @@ type MediaCfg struct {
 	// (only for listening; it echoes in calls), "off", or an output device ID.
 	MicOut string  `json:"micOut"`
 	Meet   Meeting `json:"meet"` // what Ctrl+Alt+Shift+M turns back on
+	// Always keeps asking for the other computer's shared microphone and camera, even when no
+	// app here uses them (quicker to start, but that computer's camera light stays on).
+	Always bool `json:"always"`
 }
 
 // Meeting remembers whose microphone, speakers and camera the meeting shortcut switches to.
@@ -348,7 +351,9 @@ func mediaTick() {
 		}
 	}
 	sh, me := sharedNow(), myName()
-	wantMic := cfg.SendMic || (sh.MicFrom != "" && sh.MicFrom == me)
+	demandTick(cfg, sh, me, linked)
+	// the shared microphone is only opened while another computer uses it (see demand.go)
+	wantMic := cfg.SendMic || (sh.MicFrom != "" && sh.MicFrom == me && demanded("mic"))
 	wantSys := cfg.SendSys || (sh.SoundTo != "" && sh.SoundTo != me)
 	reconcile(wantMic && linked, cfg.MicDev, false, &med.stopMic, &med.micOn, &med.micLvl, &med.micErr, "mic")
 	reconcile(wantSys && linked, cfg.SysDev, cfg.SysDev == "", &med.stopSy, &med.sysOn, &med.sysLvl, &med.sysErr, "sys")
@@ -404,6 +409,7 @@ type mediaState struct {
 	Cams    []map[string]any `json:"cams"`
 	LoopNote string        `json:"loopNote"`
 	MicSink  string        `json:"micSink"` // where a received microphone goes now ("" = nowhere)
+	VBCable  map[string]any `json:"vbcable"` // one-click VB-CABLE install (Windows)
 }
 
 var devCache struct {
@@ -427,6 +433,7 @@ func mediaSnapshot() mediaState {
 	if _, n, ok := micSink(st.Cfg, out); ok {
 		st.MicSink = n
 	}
+	st.VBCable = vbCableState()
 	if st.Inputs == nil {
 		st.Inputs = []audioDev{}
 	}
@@ -496,6 +503,7 @@ func registerMediaAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Hand
 			return
 		}
 		from := r.URL.Query().Get("from")
+		camViewed(from) // the window shows it: ask that computer to keep its camera on
 		med.Lock()
 		c := med.cams[from]
 		med.Unlock()

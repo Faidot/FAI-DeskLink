@@ -161,7 +161,7 @@ func (s *session) send(m Msg) {
 	case s.out <- m:
 	case <-s.done:
 	default:
-		if m.T != "mv" && m.T != "au" && m.T != "cam" { // media is dropped, never fatal
+		if m.T != "mv" && m.T != "au" && m.T != "cam" && m.T != "dm" { // media is dropped, never fatal
 			go s.close()
 		}
 	}

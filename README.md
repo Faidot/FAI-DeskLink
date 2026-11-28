@@ -4,7 +4,7 @@
 
 <p align="center"><b>Share one keyboard, mouse, microphone, speakers and camera between Mac, Windows and Linux computers.</b><br>
 Free, open-source software KVM with a shared clipboard and file transfer. Works over your local network, no cloud, no account.<br>
-Version 2.4.0 · formerly “FAI KM Share”</p>
+Version 2.5.0 · formerly “FAI KM Share”</p>
 
 <p align="center">
 <a href="https://desklink.sudofaizan.me"><b>Website</b></a> ·
@@ -63,7 +63,7 @@ Click a file to download it directly.
 
 More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt) · [Visual guide (HTML)](docs/fai-desklink-guide.html)
 
-> Install **2.4.0 on every computer**. *Add computer* needs 2.2.0 or newer on both sides. From 2.3.0 on, the app updates itself.
+> Install **2.5.0 on every computer**. *Add computer* needs 2.2.0 or newer on both sides. From 2.3.0 on, the app updates itself.
 
 ### “Unknown publisher” / “Apple could not verify” warning
 The downloads are not yet signed with a paid code-signing certificate, so Windows and macOS warn the first time. It is safe to continue:
@@ -71,6 +71,14 @@ The downloads are not yet signed with a paid code-signing certificate, so Window
 - **Mac:** right-click (or Control-click) *FAI DeskLink* in Applications → **Open** → **Open**. On macOS 15 and later: System Settings → Privacy & Security → scroll down → **Open Anyway**.
 
 The warnings go away for good once the builds are signed: see [docs/SIGNING.md](docs/SIGNING.md).
+
+### New in 2.5.0
+- **Your other computer works like a plug-in webcam and microphone.** The computer whose microphone or camera you share now keeps it **switched off** (no camera light, no mic indicator) until another computer actually uses it, and switches it off again a few seconds after.
+  - **Microphone:** on Windows it switches on while **any app** records from the virtual microphone (Meet, Zoom, Teams, Discord, OBS, Sound Recorder…), and off when the app stops. Linux works the same with its built-in virtual microphone. On a Mac it cannot see that yet, so a Mac using another computer's mic keeps asking for it, as before.
+  - **Camera:** switches on only while another computer's window is showing it.
+- **One-time setup on Windows:** install the free **VB-CABLE**, then (optional) in Sound settings rename *CABLE Output* to **FAI DeskLink Microphone**. It then shows with that name in the taskbar sound menu and in every app.
+- **Keep them on all the time** (Sound & Camera → *Microphone from my other computer*) if you prefer a faster start over the camera light staying off.
+- Both computers need 2.5.0: a 2.4.0 computer never asks, so a shared microphone or camera on a 2.5.0 computer stays off for it.
 
 ### New in 2.4.0
 - **No more echo in calls.** A microphone from another computer is never played on the speakers any more (it was heard again by the other computer and came back as echo). It goes to a **virtual microphone** instead, which you pick as the mic in Google Meet, Zoom or Teams. Windows: install the free **VB-CABLE** and pick *CABLE Output*. Mac: install the free **BlackHole 2ch**. Linux: built in. Sound & Camera → *Microphone from my other computer* shows where it goes and lets you change it.
