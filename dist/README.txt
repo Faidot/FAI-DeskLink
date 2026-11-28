@@ -1,4 +1,4 @@
-FAI DeskLink 2.1.3 - one keyboard and mouse for your Mac, Windows and Linux computers
+FAI DeskLink 2.2.0 - one keyboard and mouse for your Mac, Windows and Linux computers
 (formerly "FAI KM Share")
 
 Also shares: clipboard, files, microphone, speakers / computer sound, and camera.
@@ -10,15 +10,15 @@ INSTALL
           Setup asks, step by step: start with Windows, firewall (admin prompt), microphone/camera.
  Linux:   bash FAI-DeskLink-Linux-x64.run   (or -arm64.run)
           The installer asks, step by step: keyboard & mouse access (sudo), clipboard and sound
-          tools, firewall port 24800, start at login. Log out and back in once afterwards.
+          tools, firewall ports 24800 and 24802, start at login. Log out and back in once afterwards.
 
 FIRST START
- The app opens on the Setup tab. It lists every permission with a green tick or an Allow button:
+ The app opens on the Permissions page. It lists every permission with a green tick or an Allow button:
   Mac:     Accessibility, Input Monitoring, Microphone, Camera, Local Network (macOS 15+),
            Firewall, Open at login
   Windows: Firewall, Microphone, Camera, Start with Windows
   Linux:   Keyboard & mouse, Clipboard tool, Sound tools, Firewall, Start at login
- Press Allow on each, then "Done - go to Connect".
+ Press Allow on each, then "Done - go to Computers".
 
 IF THE COMPUTERS DON'T FIND EACH OTHER
  Windows:     set the network to Private (Settings > Network & internet > your network) and tick
@@ -28,13 +28,20 @@ IF THE COMPUTERS DON'T FIND EACH OTHER
               Network > Firewall > Options: FAI DeskLink = Allow incoming connections.
  macOS 15+:   System Settings > Privacy & Security > Local Network: switch FAI DeskLink on.
 
-LINK (no Host/Client to choose any more)
- 1. Same passphrase on every computer, press Connect on each. They find each other.
- 2. Approve the fingerprint once on each computer.
- 3. Connect tab > "Your computers": choose whose Keyboard & mouse, Microphone, Speakers and Camera
-    are used. Choices and settings (clipboard, Mac <-> PC shortcuts, scrolling) are the same on
-    every linked computer; change them on any one.
- After that they start at login and reconnect by themselves.
+ADD YOUR COMPUTERS (new in 2.2.0)
+ 1. Open FAI DeskLink on both computers (same Wi-Fi or network, version 2.2.0 on both).
+ 2. On one of them press "Add computer". It lists the computers it finds. Click Add.
+ 3. Both screens show the same 6-digit code. Press Allow on the other computer.
+ 4. Done. They connect by themselves from now on, also after a restart.
+ Computers page: choose whose Keyboard, Mic, Speakers and Camera are used, or Remove a computer.
+ Choices and settings (clipboard, Mac <-> PC shortcuts, scrolling) are the same on every linked
+ computer; change them on any one. Ports used: TCP 24800 (link) and 24802 (Add computer).
+
+"UNKNOWN PUBLISHER" / "APPLE COULD NOT VERIFY" WARNING
+ The builds are not signed with a paid certificate yet, so it is safe to continue:
+ Windows: More info > Run anyway.
+ Mac:     right-click FAI DeskLink in Applications > Open > Open
+          (macOS 15+: System Settings > Privacy & Security > Open Anyway).
 
 SOUND & CAMERA tab
  - Share my microphone: your voice plays on the other computer.

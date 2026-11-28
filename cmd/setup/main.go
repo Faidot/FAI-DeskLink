@@ -24,7 +24,7 @@ var payload []byte
 
 const (
 	title   = "FAI DeskLink Setup"
-	version = "2.1.3"
+	version = "2.2.0"
 	mbOK    = 0x40      // information icon
 	mbErr   = 0x10      // error icon
 	mbAsk   = 0x04 | 0x20 // Yes/No + question icon
@@ -159,7 +159,7 @@ func main() {
 		msg("Step 3 of 3 — Microphone and camera\n\nWindows allows desktop apps to use the microphone and camera, so FAI DeskLink can share them. Nothing to do here.", mbOK)
 	}
 	if ask("FAI DeskLink is installed.\n\n• Network: " + fw + "\n• Microphone & camera: " + mc + "\n\n" +
-		"It lives in the system tray. The Setup tab inside the app shows every permission and lets you change them later.\n\nOpen FAI DeskLink now?") {
+		"It lives in the system tray. The Permissions page inside the app shows every permission and lets you change them later.\n\nOpen FAI DeskLink now?") {
 		exec.Command(exe).Start()
 	}
 }

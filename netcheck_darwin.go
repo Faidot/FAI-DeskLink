@@ -175,7 +175,7 @@ func netPerms() []perm {
 		}
 		out = append(out, p)
 	}
-	fw := perm{ID: "fw", Name: "Firewall", Why: "Lets your other computers connect to this Mac on port 24800."}
+	fw := perm{ID: "fw", Name: "Firewall", Why: "Lets your other computers find and connect to this Mac (ports 24800 and 24802)."}
 	switch firewallState() {
 	case "off", "ok":
 		fw.Status = "ok"

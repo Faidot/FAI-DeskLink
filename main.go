@@ -128,7 +128,7 @@ var trayPID atomic.Int64
 // keepPersistent copies settings the UI does not send on /api/start so they are not lost.
 func keepPersistent(c *Config, old Config) {
 	c.Layout = old.Layout
-	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf
+	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf, c.Blocked, c.Seen = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf, old.Blocked, old.Seen
 	c.Theme, c.TrayLatency, c.UpdateURL = old.Theme, old.TrayLatency, old.UpdateURL
 	c.Media, c.SetupDone, c.Shared = old.Media, old.SetupDone, old.Shared
 }
@@ -222,6 +222,12 @@ func main() {
 		c.Enabled = true
 		cfgMu.Lock()
 		keepPersistent(&c, appCfg)
+		if len(strings.TrimSpace(c.Pass)) < 4 { // no key typed: keep this computer's key, or make one
+			c.Pass = appCfg.Pass
+			if len(c.Pass) < 4 {
+				c.Pass = newGroupKey()
+			}
+		}
 		cfgMu.Unlock()
 		if err := startLink(c); err != nil {
 			// A long-running process can keep a stale "no permission" answer from macOS even after
@@ -257,6 +263,8 @@ func main() {
 	registerFeatureAPI(mux, guard)
 	registerMediaAPI(mux, guard)
 	registerLinkAPI(mux, guard)
+	registerPairAPI(mux, guard)
+	go startPairService(appCfg.Port)
 	go mediaLoop()
 	mux.HandleFunc("/icon.png", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")

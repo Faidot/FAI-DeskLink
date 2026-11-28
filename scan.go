@@ -12,37 +12,10 @@ import (
 // A host announces itself by sending a 16-byte salt right after connect.
 func scanNetwork(port int) []string {
 	own := map[string]bool{}
-	var targets []string
-	seen := map[string]bool{}
-	ifs, _ := net.InterfaceAddrs()
-	for _, a := range ifs {
-		n, ok := a.(*net.IPNet)
-		if !ok {
-			continue
-		}
-		ip := n.IP.To4()
-		if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() {
-			continue
-		}
-		own[ip.String()] = true
-		ones, _ := n.Mask.Size()
-		if ones < 22 { // very large networks: scan the 1,024 addresses around this computer
-			ones = 22
-		}
-		if ones > 30 {
-			continue
-		}
-		base := uint32(ip[0])<<24 | uint32(ip[1])<<16 | uint32(ip[2])<<8 | uint32(ip[3])
-		mask := ^uint32(0) << (32 - ones)
-		netw, bcast := base&mask, base&mask|^mask
-		for a := netw + 1; a < bcast; a++ {
-			t := net.IPv4(byte(a>>24), byte(a>>16), byte(a>>8), byte(a)).String()
-			if !seen[t] {
-				seen[t] = true
-				targets = append(targets, t)
-			}
-		}
+	for _, ip := range localIPs() {
+		own[ip] = true
 	}
+	targets := scanTargets()
 	var mu sync.Mutex
 	var found []string
 	var wg sync.WaitGroup
@@ -73,6 +46,41 @@ func scanNetwork(port int) []string {
 	wg.Wait()
 	sort.Strings(found)
 	return found
+}
+
+// scanTargets lists the addresses of each local IPv4 network (at most 1,024 around each address).
+func scanTargets() []string {
+	var targets []string
+	seen := map[string]bool{}
+	ifs, _ := net.InterfaceAddrs()
+	for _, a := range ifs {
+		n, ok := a.(*net.IPNet)
+		if !ok {
+			continue
+		}
+		ip := n.IP.To4()
+		if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() {
+			continue
+		}
+		ones, _ := n.Mask.Size()
+		if ones < 22 { // very large networks: scan the 1,024 addresses around this computer
+			ones = 22
+		}
+		if ones > 30 {
+			continue
+		}
+		base := uint32(ip[0])<<24 | uint32(ip[1])<<16 | uint32(ip[2])<<8 | uint32(ip[3])
+		mask := ^uint32(0) << (32 - ones)
+		netw, bcast := base&mask, base&mask|^mask
+		for a := netw + 1; a < bcast; a++ {
+			t := net.IPv4(byte(a>>24), byte(a>>16), byte(a>>8), byte(a)).String()
+			if !seen[t] {
+				seen[t] = true
+				targets = append(targets, t)
+			}
+		}
+	}
+	return targets
 }
 
 func itoa(n int) string {

@@ -27,6 +27,9 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// childEnv adds environment variables to the next newChild.
+var childEnv []string
+
 type child struct {
 	name, ui string
 	cmd      *exec.Cmd
@@ -70,7 +73,9 @@ func newChild(t *testing.T, name string, listen, peer, ui string, edit ...func(*
 		os.WriteFile(filepath.Join(dir, "config.json"), b, 0o600)
 	}
 	c := &child{name: name, ui: ui, home: home, env: []string{"FAI_CHILD=1", "HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"),
-		"KMSHARE_UI=" + ui, "KMSHARE_LISTEN=" + listen, "KMSHARE_PEERS=" + peer}}
+		"KMSHARE_UI=" + ui, "KMSHARE_LISTEN=" + listen, "KMSHARE_PEERS=" + peer, "KMSHARE_PAIR=127.0.0.1:0"}}
+	c.env = append(c.env, childEnv...)
+	childEnv = nil
 	startChild(t, c)
 	t.Cleanup(c.stop)
 	return c
@@ -309,4 +314,15 @@ func TestLinkThreeComputers(t *testing.T) {
 		n, who := hosts()
 		return ok && n == 1 && who == "Gamma"
 	})
+}
+
+func (c *child) getAny(p string) (any, error) {
+	req, _ := http.NewRequest("GET", "http://127.0.0.1:"+c.ui+"/api/"+p, nil)
+	r, err := (&http.Client{Timeout: 10 * time.Second}).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	var v any
+	return v, json.NewDecoder(r.Body).Decode(&v)
 }

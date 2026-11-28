@@ -4,7 +4,7 @@
 
 <p align="center"><b>One keyboard and mouse for your Mac, Windows and Linux computers</b><br>
 plus a shared clipboard, file transfer, microphone, speakers and camera.<br>
-Version 2.1.3 · formerly “FAI KM Share”</p>
+Version 2.2.0 · formerly “FAI KM Share”</p>
 
 ---
 
@@ -15,14 +15,31 @@ Click a file to download it directly.
 | System | Download | Size |
 |---|---|---|
 | **Mac** (Intel and Apple Silicon, macOS 11+) | [⬇ FAI-DeskLink-macOS.dmg](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg) | 7.6 MB |
-| **Windows** (Intel / AMD, Windows 10/11) | [⬇ FAI-DeskLink-Setup-x64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe) | 22 MB |
-| **Windows on ARM** | [⬇ FAI-DeskLink-Setup-arm64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe) | 20 MB |
-| **Linux** (Intel / AMD) | [⬇ FAI-DeskLink-Linux-x64.run](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run) | 3.4 MB |
-| **Linux on ARM** | [⬇ FAI-DeskLink-Linux-arm64.run](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run) | 3.0 MB |
+| **Windows** (Intel / AMD, Windows 10/11) | [⬇ FAI-DeskLink-Setup-x64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe) | 20 MB |
+| **Windows on ARM** | [⬇ FAI-DeskLink-Setup-arm64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe) | 19 MB |
+| **Linux** (Intel / AMD) | [⬇ FAI-DeskLink-Linux-x64.run](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run) | 3.2 MB |
+| **Linux on ARM** | [⬇ FAI-DeskLink-Linux-arm64.run](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run) | 2.9 MB |
 
 More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt) · [Visual guide (HTML)](docs/fai-desklink-guide.html)
 
-> Install the same version on **every** computer (2.1.0 or newer on all of them; 2.1.1 recommended on Macs).
+> Install **2.2.0 on every computer**. *Add computer* needs 2.2.0 on both sides.
+
+### “Unknown publisher” / “Apple could not verify” warning
+The downloads are not yet signed with a paid code-signing certificate, so Windows and macOS warn the first time. It is safe to continue:
+- **Windows (SmartScreen):** click **More info → Run anyway**.
+- **Mac:** right-click (or Control-click) *FAI DeskLink* in Applications → **Open** → **Open**. On macOS 15 and later: System Settings → Privacy & Security → scroll down → **Open Anyway**.
+
+The warnings go away for good once the builds are signed: see [docs/SIGNING.md](docs/SIGNING.md).
+
+### New in 2.2.0
+- **Add computer.** No passphrase to type any more. Press **Add computer**, FAI DeskLink searches your network and lists every computer running it. Pick one, check that both screens show **the same 6-digit code**, press **Allow** on the other computer: done. From then on they connect by themselves whenever both are on the same network, also after a restart.
+- **One Computers page.** Every computer you added is a card showing whether it is connected, with one-click **Keyboard**, **Mic**, **Speakers** and **Camera** buttons and a **Remove** button. Removing a computer unlinks it on both sides; add it again any time.
+- **New wide window.** A professional layout with a sidebar (Computers, Screens, Sound & Camera, Files, Monitor, Permissions, Settings, Activity), opening at 1180 × 760 instead of a tall narrow window.
+- **Safer pairing.** The code comes from an X25519 key exchange, and the shared group key only travels encrypted after you approve the code. Uses TCP port **24802** next to 24800 (the Windows and Mac firewall rules already cover it; Linux opens both).
+- **Upgrading from 2.1:** your computers stay linked with your old passphrase, now under Settings → Advanced. Computers still on 2.1 need that same passphrase typed in.
+- **Ready for code signing:** `build.sh` and the Mac GitHub Action sign and notarize automatically once certificates are added (see [docs/SIGNING.md](docs/SIGNING.md)).
+
+### New in 2.1.3
 
 ### New in 2.1.3
 - **Publisher is now “FAI”.** Windows *Apps / Programs and Features* and the file properties of the installer show FAI as the publisher; on the Mac, *Get Info* shows “Copyright © FAI”.

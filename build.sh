@@ -1,16 +1,29 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.1.3
+V=2.2.0
 MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
 rm -rf build dist/*.exe dist/*.run; [ $MAC = 1 ] && rm -f dist/*.dmg; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
+# ---- optional code signing (removes the "unknown publisher" / "unidentified developer" warnings)
+# Windows: WIN_PFX=path/to/cert.pfx and WIN_PFX_PASS=… (needs osslsigncode), or WIN_SIGN_CMD="command that signs \$1"
+# macOS:   MAC_SIGN_ID="Developer ID Application: … (TEAMID)" and, to notarize, NOTARY_PROFILE=<xcrun notarytool keychain profile>
+# Without them the builds are unsigned (Windows) / ad-hoc signed (macOS), as before. See docs/SIGNING.md.
+winsign() {
+  if [ -n "$WIN_SIGN_CMD" ]; then $WIN_SIGN_CMD "$1"
+  elif [ -n "$WIN_PFX" ]; then
+    osslsigncode sign -pkcs12 "$WIN_PFX" -pass "$WIN_PFX_PASS" -n "FAI DeskLink" -i "https://github.com/Faidot/FAI-DeskLink" \
+      -h sha256 -t http://timestamp.digicert.com -in "$1" -out "$1.signed" && mv "$1.signed" "$1"
+  fi
+}
 # ---- Windows
 GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-x64.exe .
 GOOS=windows GOARCH=arm64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-arm64.exe .
 for A in amd64 arm64; do
   N=x64; [ $A = arm64 ] && N=arm64
+  winsign dist/KMShare-Windows-$N.exe
   cp dist/KMShare-Windows-$N.exe cmd/setup/KMShare.exe
   GOOS=windows GOARCH=$A go build -ldflags "-H windowsgui" -o dist/FAI-DeskLink-Setup-$N.exe ./cmd/setup
+  winsign dist/FAI-DeskLink-Setup-$N.exe
   rm dist/KMShare-Windows-$N.exe cmd/setup/KMShare.exe
 done
 # ---- Linux (.run = installer script + tar.gz payload)
@@ -54,8 +67,19 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>NSBonjourServices</key><array><string>_faidesklink._tcp</string></array>
 </dict></plist>
 PL
-codesign --force --deep -s - -i com.terafort.kmshare -r='designated => identifier "com.terafort.kmshare"' "$APP"
+if [ -n "$MAC_SIGN_ID" ]; then   # Developer ID: hardened runtime, needed for notarization
+  codesign --force --options runtime --timestamp --entitlements assets/entitlements.plist -s "$MAC_SIGN_ID" -i com.terafort.kmshare "$APP"
+else
+  codesign --force --deep -s - -i com.terafort.kmshare -r='designated => identifier "com.terafort.kmshare"' "$APP"
+fi
 ln -s /Applications build/dmg/Applications; cp dist/README.txt build/dmg/
 hdiutil create -volname "FAI DeskLink" -srcfolder build/dmg -ov -format UDZO dist/FAI-DeskLink-macOS.dmg >/dev/null
+if [ -n "$MAC_SIGN_ID" ]; then
+  codesign --force --timestamp -s "$MAC_SIGN_ID" dist/FAI-DeskLink-macOS.dmg
+  if [ -n "$NOTARY_PROFILE" ]; then
+    xcrun notarytool submit dist/FAI-DeskLink-macOS.dmg --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple dist/FAI-DeskLink-macOS.dmg
+  fi
+fi
 else echo "Not on macOS: kept the existing dist/FAI-DeskLink-macOS.dmg (build it on a Mac or with GitHub Actions)"; fi
 rm -rf build; ls -lh dist
