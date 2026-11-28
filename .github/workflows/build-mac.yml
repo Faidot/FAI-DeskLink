@@ -12,11 +12,35 @@ concurrency:
 jobs:
   dmg:
     runs-on: macos-14
+    env:
+      # Optional: add these repository secrets to ship a Developer ID signed + notarized DMG (docs/SIGNING.md).
+      MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}          # base64 of the exported .p12
+      MAC_CERT_PASS: ${{ secrets.MAC_CERT_PASS }}
+      MAC_SIGN_ID: ${{ secrets.MAC_SIGN_ID }}            # "Developer ID Application: Name (TEAMID)"
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Import Developer ID certificate
+        if: env.MAC_CERT_P12 != ''
+        run: |
+          KC="$RUNNER_TEMP/sign.keychain-db"; KP="$(uuidgen)"
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          echo "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$MAC_CERT_PASS" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          if [ -n "$APPLE_ID" ]; then
+            xcrun notarytool store-credentials fdl --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --keychain "$KC"
+            echo "NOTARY_PROFILE=fdl" >> "$GITHUB_ENV"
+          fi
       - run: ./build.sh
       - name: Check DMG
         run: |
@@ -32,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/FAI-DeskLink-macOS.dmg
+          git add dist/FAI-DeskLink-macOS.dmg dist/latest.json
           git diff --cached --quiet && exit 0
           git commit -m "Build macOS DMG for ${GITHUB_SHA::7} [skip ci]"
           git push

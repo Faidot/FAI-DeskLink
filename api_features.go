@@ -12,7 +12,7 @@ import (
 
 // publicConfig hides secrets (identity, trust tables) from the UI.
 func publicConfig(c Config) Config {
-	c.ID, c.Trusted, c.Pins, c.Profiles = "", nil, nil, nil
+	c.ID, c.Trusted, c.Pins, c.Profiles, c.Blocked, c.Seen = "", nil, nil, nil, nil, nil
 	return c
 }
 
@@ -42,6 +42,9 @@ func addFeatureState(st map[string]any, c Config) {
 	st["version"] = appVersion
 	st["fp"] = selfFP()
 	st["pairing"] = pairList()
+	st["incoming"] = inPairList()
+	st["adding"] = outPairState()
+	st["computers"] = computersState()
 	st["transfers"] = xferList()
 	st["monitor"] = monSnapshot()
 	st["screens"] = scrSnapshot()

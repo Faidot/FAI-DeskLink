@@ -28,6 +28,8 @@ type Config struct {
 	ID           string             `json:"id"`                // random device identity (fingerprint is derived from it)
 	Trusted      map[string]string  `json:"trusted,omitempty"` // host: device name -> approved fingerprint
 	Pins         map[string]string  `json:"pins,omitempty"`    // client: host address -> approved fingerprint
+	Blocked      map[string]string  `json:"blocked,omitempty"` // removed computers: fingerprint -> name
+	Seen         map[string]Peer    `json:"seen,omitempty"`    // added computers: fingerprint -> where it was last found
 	Profiles     map[string]Profile `json:"profiles,omitempty"`
 	ActiveProf   string             `json:"activeProfile,omitempty"`
 	Theme        string             `json:"theme,omitempty"` // system | light | dark
@@ -39,7 +41,7 @@ type Config struct {
 	Media        MediaCfg           `json:"media"`      // sound, microphone and camera sharing
 	SetupDone    bool               `json:"setupDone,omitempty"`
 	Shared       Shared             `json:"shared"` // the same on every linked computer
-	OS           string             `json:"-"`          // tests only: pretend to be this OS
+	OS           string             `json:"-"`      // tests only: pretend to be this OS
 }
 
 // Cell places one screen on the layout grid ("@host" is the host computer itself).
@@ -737,6 +739,11 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 		sess.close()
 		return
 	}
+	if isBlocked(hello.F) {
+		blockedLog(name)
+		sess.close()
+		return
+	}
 	if t := trustedFP(name); t != hello.F {
 		if !pairAsk("host", name, hello.F, t != "") {
 			e.logf("Pairing refused or timed out: %s", name)
@@ -746,6 +753,9 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 		trustSet(name, hello.F)
 	}
 	sess.send(Msg{T: "hello", S: hs.cfg.Name, F: selfFP(), O: osOf(hs.cfg)})
+	if ip, _, err := net.SplitHostPort(c.RemoteAddr().String()); err == nil {
+		go rememberPeers([]Peer{{Addr: ip, Name: name, FP: hello.F, OS: hello.O}})
+	}
 	if hello.W > 0 && hello.H > 0 {
 		scrSet(name, hello.W, hello.H)
 	}
@@ -1177,11 +1187,25 @@ func sendFileTo(to, name string, size int64, r io.Reader) error {
 
 // pair confirms the host's fingerprint (first time: the user must approve it).
 func (c *clientState) pair(m Msg) {
+	defer func() {
+		if c.paired.Load() {
+			ip := c.addr
+			if h, _, err := net.SplitHostPort(ip); err == nil {
+				ip = h
+			}
+			go rememberPeers([]Peer{{Addr: ip, Name: m.S, FP: m.F, OS: m.O}})
+		}
+	}()
 	if m.F != "" && (pinGet(c.addr) == m.F || trustedFP(m.S) == m.F) { // approved before (also as a client of this computer)
 		if trustedFP(m.S) != m.F {
 			trustSet(m.S, m.F)
 		}
 		c.markPaired(m.S)
+		return
+	}
+	if isBlocked(m.F) {
+		blockedLog(m.S)
+		go eng.Stop()
 		return
 	}
 	if m.F == "" {

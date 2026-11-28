@@ -69,10 +69,10 @@ func permList() []perm {
 	out = append(out, snd)
 	out = append(out, perm{ID: "cam", Name: "Camera", Status: "info", Why: "Show this computer's camera on another computer.",
 		Note: "The browser window asks for the camera when you press Share my camera."})
-	fw := perm{ID: "net", Name: "Firewall", Why: "Lets your other computers connect to this one (port 24800)."}
+	fw := perm{ID: "net", Name: "Firewall", Why: "Lets your other computers connect to this one (ports 24800 and 24802)."}
 	if ufwActive() {
 		fw.Status, fw.Button = "needed", "Open port"
-		fw.Note = "Opens TCP port 24800 in ufw or firewalld (asks for your password)."
+		fw.Note = "Opens TCP ports 24800 and 24802 in ufw or firewalld (asks for your password)."
 	} else {
 		fw.Status = "ok"
 	}
@@ -116,7 +116,7 @@ func permAsk(id string) error {
 	case "mic":
 		return pkgInstall(map[string]string{"apt-get": "pulseaudio-utils", "dnf": "pulseaudio-utils", "pacman": "libpulse", "zypper": "pulseaudio-utils"})
 	case "net":
-		return asRoot("if command -v ufw >/dev/null; then ufw allow 24800/tcp; fi; if command -v firewall-cmd >/dev/null; then firewall-cmd --permanent --add-port=24800/tcp && firewall-cmd --reload; fi")
+		return asRoot("if command -v ufw >/dev/null; then ufw allow 24800/tcp && ufw allow 24802/tcp; fi; if command -v firewall-cmd >/dev/null; then firewall-cmd --permanent --add-port=24800/tcp --add-port=24802/tcp && firewall-cmd --reload; fi")
 	case "login":
 		cfgMu.Lock()
 		appCfg.Autostart = true

@@ -1,0 +1,4 @@
+Fonts bundled with FAI DeskLink (same as the FAI DeskLink website), latin subsets from Google Fonts:
+- Bricolage Grotesque (bricolage.woff2), Copyright 2022 The Bricolage Grotesque Project Authors
+- IBM Plex Mono (plexmono-400.woff2, plexmono-500.woff2), Copyright IBM Corp.
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

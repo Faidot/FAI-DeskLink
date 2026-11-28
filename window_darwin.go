@@ -106,11 +106,11 @@ func runWindow(url string) {
 	app.Send(sel("setMainMenu:"), menu)
 
 	win = sendWin(cls("NSWindow").Send(sel("alloc")), sel("initWithContentRect:styleMask:backing:defer:"),
-		cgRect{0, 0, 760, 900}, 15, 2, false)
+		cgRect{0, 0, 1180, 760}, 15, 2, false)
 	win.Send(sel("setReleasedWhenClosed:"), false)
 	win.Send(sel("setTitle:"), str("FAI DeskLink"))
 	cfg := cls("WKWebViewConfiguration").Send(sel("new"))
-	web := sendWeb(cls("WKWebView").Send(sel("alloc")), sel("initWithFrame:configuration:"), cgRect{0, 0, 760, 900}, cfg)
+	web := sendWeb(cls("WKWebView").Send(sel("alloc")), sel("initWithFrame:configuration:"), cgRect{0, 0, 1180, 760}, cfg)
 	web.Send(sel("setAutoresizingMask:"), 18)
 	// Camera / microphone for the Media tab: this page is the app's own, so allow it without
 	// a second WebKit prompt (macOS itself still asks once for FAI DeskLink).

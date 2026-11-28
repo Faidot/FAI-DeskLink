@@ -7,7 +7,7 @@ import "os/exec"
 func runWindow(url string) {
 	for _, b := range []string{"google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"} {
 		if p, err := exec.LookPath(b); err == nil {
-			if exec.Command(p, "--app="+url, "--window-size=1060,820").Start() == nil {
+			if exec.Command(p, "--app="+url, "--window-size=1180,760").Start() == nil {
 				return
 			}
 		}

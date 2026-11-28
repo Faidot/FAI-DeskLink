@@ -1,7 +1,7 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"io"
 	"net"
@@ -23,6 +23,9 @@ var uiHTML []byte
 
 //go:embed icon.png
 var iconPNG []byte
+
+//go:embed assets/fonts/*.woff2
+var fontFS embed.FS
 
 func cfgPath() string {
 	d, err := os.UserConfigDir()
@@ -106,29 +109,43 @@ func ensureService(addr string) {
 }
 
 // autoStartEngine resumes sharing after login / reboot if it was running before.
+// Computers that were added once always link again by themselves: Pause only lasts until the
+// app or the computer restarts.
 func autoStartEngine(cfg Config) {
-	if !cfg.Enabled {
+	if !cfg.Enabled && len(cfg.Trusted) == 0 {
 		return
 	}
-	for i := 0; i < 6; i++ {
+	if !cfg.Enabled {
+		eng.logf("Connecting to your computers automatically")
+	}
+	wait := 5 * time.Second
+	for i := 0; ; i++ {
+		if paused.Load() || lk.running() { // the user paused or started it meanwhile
+			return
+		}
 		err := startLink(cfg)
 		if err == nil {
 			return
 		}
-		eng.logf("Auto-start: %v", err)
-		if strings.Contains(err.Error(), "permission") {
-			return
+		if i < 3 || i%10 == 0 {
+			eng.logf("Auto-start: %v", err)
 		}
-		time.Sleep(5 * time.Second)
+		time.Sleep(wait) // e.g. a permission not granted yet: keep trying until it is
+		if wait < 30*time.Second {
+			wait *= 2
+		}
 	}
 }
+
+// paused: the user pressed Pause in this run of the app.
+var paused atomic.Bool
 
 var trayPID atomic.Int64
 
 // keepPersistent copies settings the UI does not send on /api/start so they are not lost.
 func keepPersistent(c *Config, old Config) {
 	c.Layout = old.Layout
-	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf
+	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf, c.Blocked, c.Seen = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf, old.Blocked, old.Seen
 	c.Theme, c.TrayLatency, c.UpdateURL = old.Theme, old.TrayLatency, old.UpdateURL
 	c.Media, c.SetupDone, c.Shared = old.Media, old.SetupDone, old.Shared
 }
@@ -220,8 +237,15 @@ func main() {
 		}
 		c.Peer = strings.TrimSpace(c.Peer)
 		c.Enabled = true
+		paused.Store(false)
 		cfgMu.Lock()
 		keepPersistent(&c, appCfg)
+		if len(strings.TrimSpace(c.Pass)) < 4 { // no key typed: keep this computer's key, or make one
+			c.Pass = appCfg.Pass
+			if len(c.Pass) < 4 {
+				c.Pass = newGroupKey()
+			}
+		}
 		cfgMu.Unlock()
 		if err := startLink(c); err != nil {
 			// A long-running process can keep a stale "no permission" answer from macOS even after
@@ -247,6 +271,7 @@ func main() {
 		w.Write([]byte("ok"))
 	}))
 	mux.HandleFunc("/api/stop", guard(func(w http.ResponseWriter, r *http.Request) {
+		paused.Store(true)
 		linkStop()
 		cfgMu.Lock()
 		appCfg.Enabled = false
@@ -257,7 +282,19 @@ func main() {
 	registerFeatureAPI(mux, guard)
 	registerMediaAPI(mux, guard)
 	registerLinkAPI(mux, guard)
+	registerPairAPI(mux, guard)
+	go startPairService(appCfg.Port)
 	go mediaLoop()
+	mux.HandleFunc("/fonts/", func(w http.ResponseWriter, r *http.Request) {
+		b, err := fontFS.ReadFile("assets/fonts/" + filepath.Base(r.URL.Path))
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "font/woff2")
+		w.Header().Set("Cache-Control", "max-age=31536000")
+		w.Write(b)
+	})
 	mux.HandleFunc("/icon.png", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(iconPNG)

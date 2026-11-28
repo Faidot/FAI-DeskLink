@@ -82,9 +82,9 @@ say ""
 
 say "${b}Step 3 of 4 — Firewall${n}"
 if command -v ufw >/dev/null && root "ufw status" 2>/dev/null | grep -q "Status: active"; then
-  if ask "Open TCP port 24800 in the firewall so your other computers can connect?" y; then root "ufw allow 24800/tcp" && say "✓ Port 24800 open."; fi
+  if ask "Open TCP ports 24800 and 24802 in the firewall so your other computers can connect?" y; then root "ufw allow 24800/tcp && ufw allow 24802/tcp" && say "✓ Ports 24800 and 24802 open."; fi
 elif command -v firewall-cmd >/dev/null && firewall-cmd --state >/dev/null 2>&1; then
-  if ask "Open TCP port 24800 in the firewall so your other computers can connect?" y; then root "firewall-cmd --permanent --add-port=24800/tcp && firewall-cmd --reload" && say "✓ Port 24800 open."; fi
+  if ask "Open TCP ports 24800 and 24802 in the firewall so your other computers can connect?" y; then root "firewall-cmd --permanent --add-port=24800/tcp --add-port=24802/tcp && firewall-cmd --reload" && say "✓ Ports 24800 and 24802 open."; fi
 else say "✓ No active firewall found, nothing to do."; fi
 say ""
 

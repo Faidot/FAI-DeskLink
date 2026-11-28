@@ -12,7 +12,7 @@ func runWindow(url string) {
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		AutoFocus:     true,
 		DataPath:      filepath.Join(os.Getenv("LOCALAPPDATA"), "KMShare", "webview"),
-		WindowOptions: webview2.WindowOptions{IconId: 1, Title: "FAI DeskLink", Width: 760, Height: 900, Center: true},
+		WindowOptions: webview2.WindowOptions{IconId: 1, Title: "FAI DeskLink", Width: 1180, Height: 760, Center: true},
 	})
 	if w == nil { // WebView2 runtime missing: fall back to the browser
 		openBrowser(url)

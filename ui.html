@@ -1,23 +1,27 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FAI DeskLink</title>
 <style>
-/* FAI DeskLink — calm glass panels on a deep gradient, violet → cyan accent */
+/* FAI DeskLink — same look as the website: warm paper, ink lines, FAI orange */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/bricolage.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/plexmono-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/plexmono-500.woff2) format("woff2")}
 :root{
- --bg:#eef0fb;--bg2:#e4e7f8;--card:rgba(255,255,255,.82);--card2:#ffffff;--field:#f5f6fd;--bd:rgba(30,32,80,.10);--bd2:rgba(30,32,80,.18);
- --tx:#141833;--tx2:#4a5072;--tx3:#7b81a3;--shadow:0 1px 2px rgba(20,24,60,.06),0 8px 28px rgba(20,24,60,.08);
- --a1:#6d4cff;--a2:#00b8f0;--grad:linear-gradient(135deg,#6d4cff 0%,#3b7bff 55%,#00b8f0 100%);
- --ok:#12b76a;--warn:#f59e0b;--err:#ef4444;--ac:#6d4cff;--ac2:#00b8f0;--on:#ffffff;--soft:rgba(109,76,255,.10);--rail:rgba(30,32,80,.08)}
+ --bg:#EFEBE3;--bg2:#EFEBE3;--card:#F7F4EE;--card2:#FBF9F5;--field:#E8E3DA;--bd:rgba(22,20,18,.16);--bd2:rgba(22,20,18,.32);--ink:#161412;--paper:#EFEBE3;
+ --tx:#161412;--tx2:#5A544D;--tx3:#7C756C;--shadow:none;--hard:4px 4px 0 #FF6B3D;
+ --a1:#E8431A;--a2:#FF6B3D;--grad:#FF6B3D;--ongrad:#141210;
+ --ok:#1E8A4C;--warn:#C7731A;--err:#D23A1C;--ac:#E8431A;--ac2:#161412;--on:#141210;--soft:rgba(255,107,61,.14);--rail:rgba(22,20,18,.10)}
 :root[data-theme=dark]{
- --bg:#0b0d1d;--bg2:#121530;--card:rgba(24,27,56,.78);--card2:#1a1e40;--field:#12152f;--bd:rgba(200,205,255,.10);--bd2:rgba(200,205,255,.20);
- --tx:#eef0ff;--tx2:#b4b9dc;--tx3:#8088b2;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--soft:rgba(140,120,255,.16);--rail:rgba(200,205,255,.08)}
+ --bg:#141210;--bg2:#141210;--card:#1D1A17;--card2:#24201C;--field:#2A2622;--bd:rgba(239,235,227,.14);--bd2:rgba(239,235,227,.30);--ink:#EFEBE3;--paper:#141210;
+ --tx:#EFEBE3;--tx2:#C9C2B8;--tx3:#8F877D;--shadow:none;--hard:4px 4px 0 #FF6B3D;
+ --a1:#FF6B3D;--a2:#FF6B3D;--soft:rgba(255,107,61,.16);--rail:rgba(239,235,227,.10);--ok:#4CC27E;--warn:#F0A54A;--err:#FF6B5A;--ac:#FF6B3D;--ac2:#EFEBE3}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
- --bg:#0b0d1d;--bg2:#121530;--card:rgba(24,27,56,.78);--card2:#1a1e40;--field:#12152f;--bd:rgba(200,205,255,.10);--bd2:rgba(200,205,255,.20);
- --tx:#eef0ff;--tx2:#b4b9dc;--tx3:#8088b2;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--soft:rgba(140,120,255,.16);--rail:rgba(200,205,255,.08)}}
+ --bg:#141210;--bg2:#141210;--card:#1D1A17;--card2:#24201C;--field:#2A2622;--bd:rgba(239,235,227,.14);--bd2:rgba(239,235,227,.30);--ink:#EFEBE3;--paper:#141210;
+ --tx:#EFEBE3;--tx2:#C9C2B8;--tx3:#8F877D;--shadow:none;--hard:4px 4px 0 #FF6B3D;
+ --a1:#FF6B3D;--a2:#FF6B3D;--soft:rgba(255,107,61,.16);--rail:rgba(239,235,227,.10);--ok:#4CC27E;--warn:#F0A54A;--err:#FF6B5A;--ac:#FF6B3D;--ac2:#EFEBE3}}
 *{box-sizing:border-box;margin:0}
 html,body{min-height:100%}
-body{background:radial-gradient(1200px 500px at 0% -10%,rgba(109,76,255,.22),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(0,184,240,.18),transparent 60%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--tx);font:500 14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,Ubuntu,Cantarell,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
-.mono,pre,.fp,#ips span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}
-main{max-width:760px;margin:0 auto;padding:18px 18px 28px}
+body{background:var(--bg);color:var(--tx);font:500 14px/1.5 "Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.mono,pre,.fp,#ips span,.code{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 /* header */
 .top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
@@ -43,7 +47,7 @@ select{font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:va
 .oled{flex:1;min-width:0;position:relative}
 .oled h2{font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
 .oled div{font-size:13px;color:var(--tx2);margin-top:4px;overflow-wrap:anywhere}
-.led{position:absolute;right:0;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tx3);opacity:.5}
+.led{display:none;position:absolute;right:0;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tx3);opacity:.5}
 .led.on{background:var(--ok);opacity:1;box-shadow:0 0 0 5px rgba(18,183,106,.18)}.led.busy{background:var(--warn);opacity:1;animation:pulse .9s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .ctl{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:stretch}.ctl.one{grid-template-columns:1fr}.ctl.one .go{padding:14px}
@@ -58,15 +62,6 @@ select{font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:va
 .go{border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:var(--grad);box-shadow:0 8px 22px rgba(80,90,255,.35);transition:transform .08s,box-shadow .15s,filter .15s}
 .go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}
 .go.stop{background:linear-gradient(135deg,#ff5d7a,#ff8a4c);box-shadow:0 8px 22px rgba(255,93,122,.35)}
-/* tabs */
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bd);border-radius:16px;padding:5px;margin-bottom:14px;box-shadow:var(--shadow);position:sticky;top:8px;z-index:5}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--tx2);white-space:nowrap;transition:background .15s,color .15s;position:relative}
-.tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tab:hover{background:var(--soft);color:var(--tx)}
-.tab.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(80,90,255,.3)}
-.tab .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--err);display:none}
-.tab.alert .dot{display:block}
 #err{color:#fff;font-size:13px;font-weight:600;margin:0 0 14px;background:linear-gradient(135deg,#ef4444,#f97316);border-radius:14px;padding:10px 13px;box-shadow:var(--shadow)}
 #err:empty{display:none}
 /* panels */
@@ -158,55 +153,228 @@ pre{max-height:300px;overflow:auto;font-size:11.5px;line-height:1.6;color:var(--
 .welcome h3{font-size:18px;font-weight:800;margin-bottom:4px}.welcome p{font-size:13px;opacity:.92}
 footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}footer p{flex:1;min-width:240px;font-size:12px;color:var(--tx3)}
 .hide{display:none!important}
-@media(max-width:560px){.brand small{display:none}.brand h1{white-space:nowrap;font-size:20px}.top select{max-width:120px}.grid2,.ctl{grid-template-columns:1fr}.tab span{display:none}.oled h2{font-size:20px}}
+/* app shell: sidebar + content, made for a wide window */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:20px 14px 16px;background:var(--card);border-right:1px solid var(--bd);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.brandrow{display:flex;align-items:center;gap:11px;padding:0 6px 6px}
+.brandrow img{width:40px;height:40px;border-radius:12px;box-shadow:0 6px 18px rgba(109,76,255,.35)}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.1;white-space:nowrap}
+.brand h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:11.5px;color:var(--tx3);font-weight:600}
+.tabs{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.tab{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:700;color:var(--tx2);white-space:nowrap;text-align:left;transition:background .15s,color .15s;position:relative}
+.tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab span{flex:1}
+.tab:hover{background:var(--soft);color:var(--tx)}
+.tab.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(80,90,255,.28)}
+.tab .dot{position:absolute;top:9px;left:26px;width:8px;height:8px;border-radius:50%;background:var(--err);display:none;border:2px solid var(--card2)}
+.tab.alert .dot{display:block}
+.tab .cnt{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--rail);color:var(--tx2)}.tab .cnt:empty{display:none}
+.tab.on .cnt{background:rgba(255,255,255,.25);color:#fff}
+.navsep{height:1px;background:var(--rail);margin:8px 6px}
+.sidefoot{display:flex;flex-direction:column;gap:10px;padding:0 4px}
+.sidefoot select{width:100%}
+.verrow{display:flex;align-items:center;font-size:12px;color:var(--tx3);font-weight:600}.verrow span{flex:1}
+.linkbtn{font-size:12px;font-weight:700;color:var(--tx2);padding:4px 8px;border-radius:8px}.linkbtn:hover{background:var(--soft);color:var(--err)}
+main{padding:24px 28px 32px;max-width:1240px;width:100%}
+/* status bar */
+.desk{display:flex;align-items:center;gap:18px;padding:16px 18px}
+.desk .orb{width:64px;height:64px}
+.deskbtns{display:flex;gap:10px;flex:none}
+.deskbtns button{padding:12px 20px;min-width:140px}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;font-size:14.5px;font-weight:800;color:var(--a1);background:var(--soft);border:1px solid rgba(109,76,255,.25);transition:background .15s,transform .08s}
+.ghost svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.ghost:hover{background:rgba(109,76,255,.18)}.ghost:active{transform:scale(.98)}
+.go{font-size:14.5px}
+/* computers */
+.sechead{display:flex;align-items:baseline;gap:12px;margin:4px 2px 12px}.sechead h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-bottom:14px}
+.pc{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;animation:pop .2s ease-out}
+.pc.me{border-color:rgba(109,76,255,.45)}
+.pc .top{display:flex;align-items:flex-start;gap:12px}.pc .top .badge{margin-top:2px}
+.pc .osic{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;background:var(--field);border:1px solid var(--bd);color:var(--tx2)}
+.pc.on .osic{background:linear-gradient(135deg,rgba(18,183,106,.16),rgba(0,184,240,.14));color:var(--ok);border-color:rgba(18,183,106,.35)}
+.pc .osic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pc .nm{flex:1;min-width:0}.pc .nm b{display:block;font-size:15px;font-weight:800;overflow-wrap:anywhere;line-height:1.25}
+.pc .nm small{font-size:12px;color:var(--tx3);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.3px;padding:4px 9px;border-radius:99px;background:var(--rail);color:var(--tx3);white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.on{background:rgba(18,183,106,.14);color:var(--ok)}.badge.me{background:var(--soft);color:var(--a1)}.badge.wait{background:rgba(245,158,11,.15);color:var(--warn)}
+.uses{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.use{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:8px 9px;border-radius:10px;background:var(--field);border:1px solid var(--bd);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s,border-color .15s}
+.use svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.use:hover:not(:disabled){border-color:rgba(109,76,255,.4);color:var(--a1)}
+.use.on{background:var(--grad);color:#fff;border-color:transparent}
+.use:disabled{opacity:.5;cursor:default}
+.pc .foot{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx3);font-weight:600}.pc .foot .sp{flex:1}
+.pc .rm{font-size:12px;font-weight:700;color:var(--tx3);padding:5px 9px;border-radius:8px}.pc .rm:hover{background:rgba(239,68,68,.12);color:var(--err)}
+.pc.add{align-items:center;justify-content:center;text-align:center;border:2px dashed var(--bd2);background:transparent;box-shadow:none;cursor:pointer;min-height:180px;color:var(--tx2);transition:border-color .15s,background .15s}
+.pc.add:hover{border-color:var(--a1);background:var(--soft);color:var(--a1)}
+.pc.add .plus{width:48px;height:48px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:28px;font-weight:600;box-shadow:0 8px 20px rgba(80,90,255,.35)}
+.pc.add b{font-size:15px;color:var(--tx)}.pc.add small{font-size:12.5px}
+ol.steps{padding-left:20px;font-size:13px;color:var(--tx2)}ol.steps li{margin:6px 0}
+/* add-computer sheet */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,12,30,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--card2);border:1px solid var(--bd);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:20px 22px 22px;animation:pop .2s ease-out}
+.shead{display:flex;align-items:center;margin-bottom:12px}.shead h3{flex:1;font-size:18px;font-weight:800}
+.shead .x{width:34px;height:34px;border-radius:10px;font-size:22px;color:var(--tx3)}.shead .x:hover{background:var(--rail)}
+.radar{position:relative;width:120px;height:120px;margin:8px auto 14px}
+.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--a1);opacity:0;animation:ring 2s ease-out infinite}
+.radar i:nth-child(2){animation-delay:.66s}.radar i:nth-child(3){animation-delay:1.33s}
+.radar b{position:absolute;inset:38px;border-radius:50%;background:var(--grad);box-shadow:0 8px 24px rgba(80,90,255,.4);display:grid;place-items:center;color:#fff}
+.radar b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ring{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1);opacity:0}}
+.center{text-align:center}
+.found{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.fitem{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--field)}
+.fitem .osic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--bd);color:var(--tx2)}
+.incoming .osic svg,.fitem .osic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fitem .t{flex:1;min-width:0}.fitem b{display:block;font-size:14px;font-weight:800}.fitem small{font-size:12px;color:var(--tx3);font-weight:600}
+.code{font:800 40px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:6px;text-align:center;margin:14px 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-user-select:text;user-select:text}
+.sheet .btns{display:flex;gap:10px;margin-top:16px}.sheet .btns button{flex:1;padding:12px;border-radius:12px;font-weight:800}
+.btn2{background:var(--field);border:1px solid var(--bd2)}.btn1{background:var(--grad);color:#fff}
+.okmark{width:64px;height:64px;margin:8px auto 10px;border-radius:50%;background:linear-gradient(135deg,#12b76a,#00b8f0);display:grid;place-items:center;color:#fff;animation:pop .25s}
+.okmark svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* incoming request */
+.incoming{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,rgba(109,76,255,.14),rgba(0,184,240,.12)),var(--card);border:1px solid rgba(109,76,255,.4);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);animation:pop .2s}
+.incoming .t{flex:1}.incoming b{font-size:16px;font-weight:800}.incoming .code{font-size:30px;margin:4px 0 0;text-align:left;letter-spacing:4px}
+.incoming .btns{display:flex;gap:9px}.incoming .btns button{padding:11px 18px;border-radius:12px;font-weight:800}
+/* ---- website look: overrides ---- */
+.side,.desk,.card,.pc,.tabs,.sheet,.incoming,.mcard,.pair{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.side{background:var(--bg);border-right:1.5px solid var(--ink)}
+.desk,.card,.pc{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;box-shadow:none}
+.desk::before{display:none}
+.pc.me{border-color:var(--ink);box-shadow:var(--hard)}
+.pc.on .osic{background:var(--a2);color:#141210;border-color:var(--ink)}
+.pc .osic,.fitem .osic{border-radius:6px;border:1.5px solid var(--ink);background:var(--card2);color:var(--tx)}
+.pc.add{border:1.5px dashed var(--ink);border-radius:6px;background:transparent}
+.pc.add:hover{background:var(--soft);color:var(--tx);border-style:solid}
+.pc.add .plus{border-radius:6px;background:var(--a2);color:#141210;border:1.5px solid var(--ink);box-shadow:none}
+.brandrow{gap:12px}
+.logo{position:relative;flex:none;width:36px;height:28px;display:block}
+.logo i{position:absolute;width:23px;height:17px;border:2.5px solid var(--ink)}
+.logo i:first-child{left:0;top:0}.logo i:last-child{right:0;bottom:0;background:var(--a2)}
+.brand h1{font-weight:800;font-size:20px;letter-spacing:-.03em}.brand h1 b{background:none;color:var(--tx);-webkit-background-clip:border-box;background-clip:border-box}
+.brand small{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:400;color:var(--tx2)}
+.tab{border-radius:4px;font-weight:600;font-size:14px;color:var(--tx)}
+.tab:hover{background:var(--soft);color:var(--tx)}
+.tab.on{background:var(--ink);color:var(--paper);box-shadow:none}
+.tab.on svg{color:var(--a2)}
+.tab .cnt{font-family:"IBM Plex Mono",monospace;font-weight:500;border-radius:3px;background:var(--a2);color:#141210}
+.tab.on .cnt{background:var(--a2);color:#141210}
+.tab .dot{border-color:var(--bg)}
+.navsep{background:var(--ink);opacity:.2}
+.verrow,label.f,.badge,.state,.sechead .hint,.dev th,.tag,.pc .nm small,.fitem small,.cnt{font-family:"IBM Plex Mono",monospace}
+label.f{font-weight:500;font-size:11.5px;letter-spacing:.06em;color:var(--tx2)}
+.sechead h2,.card h3,.oled h2,.shead h3,.welcome h3{font-weight:800;letter-spacing:-.03em}
+.oled h2{font-size:26px}
+.card h3 .ic{border-radius:4px;background:var(--a2);color:#141210}
+.orb{border-radius:6px;border:1.5px solid var(--ink);background:var(--card2)}
+.orb::after{display:none}
+.live .orb{background:var(--a2);color:#141210}.live .orb span{color:#141210}
+.busy .orb{animation:pulse 1.2s infinite}
+.go{border-radius:4px;background:var(--ink);color:var(--paper);box-shadow:var(--hard);font-weight:700;transition:transform .15s,box-shadow .15s}
+.go:hover{filter:none;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--a2)}
+.go.stop{background:transparent;color:var(--tx);border:1.5px solid var(--ink);box-shadow:none}
+.go.stop:hover{background:var(--ink);color:var(--paper);transform:none}
+.ghost{border-radius:4px;background:transparent;color:var(--tx);border:1.5px solid var(--ink);font-weight:700}
+.ghost:hover{background:var(--ink);color:var(--paper)}
+.ghost svg{color:var(--a2)}
+.mini{border-radius:4px;color:var(--tx);background:transparent;border:1.5px solid var(--ink);font-weight:600}
+.mini:hover{background:var(--ink);color:var(--paper)}
+.mini.pri,.btn1,.sheet .btn1,.incoming .btn1{background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--a2)}
+.btn2{background:transparent;border:1.5px solid var(--ink);color:var(--tx)}
+.sheet .btns button,.incoming .btns button{border-radius:4px}
+.use{border-radius:4px;border:1.5px solid var(--bd2);background:transparent;color:var(--tx);font-weight:600}
+.use:hover:not(:disabled){border-color:var(--ink);color:var(--tx);background:var(--soft)}
+.use.on{background:var(--a2);color:#141210;border-color:var(--ink)}
+.badge{border-radius:3px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;font-size:10.5px;border:1.5px solid var(--bd2);background:transparent;color:var(--tx2)}
+.badge.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.badge.on::before{background:#4CC27E}
+.badge.me{background:var(--a2);color:#141210;border-color:var(--ink)}
+.badge.wait{color:var(--a1);border-color:var(--a1)}
+.pc .rm{border-radius:4px;color:var(--tx2)}
+.sw input[type=checkbox]{border-radius:3px;background:var(--field);border:1.5px solid var(--ink)}
+.sw input[type=checkbox]::after{border-radius:2px;background:var(--ink);box-shadow:none;top:2px;width:19px;height:19px}
+.sw input[type=checkbox]:checked{background:var(--a2);border-color:var(--ink)}.sw input[type=checkbox]:checked::after{background:#141210}
+input[type=text],input[type=password],input[type=number],input[type=url],select{border-radius:4px;border:1.5px solid var(--bd2);background:var(--card2)}
+input:focus,select:focus{border-color:var(--ink);box-shadow:3px 3px 0 var(--a2)}
+input[type=range]{accent-color:var(--a2)}
+.modal{background:rgba(20,18,16,.55)}
+.sheet{border-radius:6px;border:1.5px solid var(--ink);box-shadow:8px 8px 0 var(--a2);background:var(--card2)}
+.radar i{border-color:var(--a2)}.radar b{border-radius:6px;background:var(--ink);color:var(--a2);box-shadow:none}
+.code{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--tx);font-weight:500;letter-spacing:.12em}
+.code{text-decoration:underline;text-decoration-color:var(--a2);text-decoration-thickness:6px;text-underline-offset:6px}
+.incoming{border-radius:6px;border:1.5px solid var(--ink);background:var(--card);box-shadow:var(--hard)}
+.okmark{border-radius:6px;background:var(--a2);color:#141210;border:1.5px solid var(--ink)}
+.fitem{border-radius:6px;border:1.5px solid var(--bd2);background:var(--card2)}
+#err{border-radius:4px;background:var(--err);box-shadow:none}
+.note{border-radius:4px;border-left:4px solid var(--a2)}
+.welcome{background:var(--ink);color:var(--paper);border-radius:6px;box-shadow:var(--hard)}
+pre,#ips span,.mono{border-radius:4px}
+.tile{border-radius:4px;background:var(--ink);color:var(--paper);box-shadow:none}.tile.me{background:var(--a2);color:#141210}
+.mcard{border-radius:6px}
+.perm .pi{border-radius:4px}
+.bar i,.meter i{background:var(--a2)}
+details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-color:var(--a2);text-underline-offset:3px}
+@media(max-width:860px){.app{grid-template-columns:68px minmax(0,1fr)}.brand,.tab span,.tab .cnt,.sidefoot{display:none}.tab{justify-content:center;padding:11px}.brandrow{justify-content:center;padding:0}main{padding:16px}}
+@media(max-width:640px){.desk{flex-wrap:wrap}.deskbtns{width:100%}.deskbtns button{flex:1;min-width:0}.incoming{flex-direction:column;align-items:stretch}}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<main>
-<header class="top"><img src="/icon.png" alt=""><div class="brand"><h1><b>FAI</b> DeskLink</h1><small>Keyboard · mouse · clipboard · files · sound · camera</small></div><div class="sp"></div><select id="profSel" title="Switch profile" onchange="loadProfile(this.value)"></select></header>
-<section class="desk" id="desk">
- <div class="statusrow">
-  <div class="orb"><div><b id="mLat">–</b><span id="mTxt">Offline</span></div></div>
-  <div class="oled"><span class="led" id="led"></span><h2 id="st">Not linked</h2><div id="sub">Set up below, then press Start sharing.</div></div>
+<div class="app">
+<aside class="side">
+ <div class="brandrow"><span class="logo" aria-hidden="true"><i></i><i></i></span><div class="brand"><h1>FAI DeskLink</h1><small>Powered by FAI</small></div></div>
+ <nav class="tabs" id="tabs">
+  <button class="tab on" data-t="connect" onclick="tab('connect')"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M6 18h5"/></svg><span>Computers</span><em class="cnt" id="navCnt"></em></button>
+  <button class="tab" data-t="screens" onclick="tab('screens')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg><span>Screens</span></button>
+  <button class="tab" data-t="media" onclick="tab('media')"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Sound &amp; Camera</span></button>
+  <button class="tab" data-t="files" onclick="tab('files')"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Files</span></button>
+  <button class="tab" data-t="monitor" onclick="tab('monitor')"><svg viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 15 3-7h4"/></svg><span>Monitor</span></button>
+  <div class="navsep"></div>
+  <button class="tab" data-t="setup" onclick="tab('setup')" id="setupTab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Permissions</span><i class="dot"></i></button>
+  <button class="tab" data-t="settings" onclick="tab('settings')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+  <button class="tab" data-t="activity" onclick="tab('activity')"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Activity</span></button>
+ </nav>
+ <div class="sidefoot">
+  <div class="verrow"><span>Version <b id="verSide"></b></span><button class="linkbtn" onclick="quit()" title="Stops sharing until you open the app again">Quit</button></div>
  </div>
- <div class="ctl one"><button class="go" id="go" onclick="toggle()">Connect</button></div>
+</aside>
+<main>
+<section class="desk" id="desk">
+ <div class="orb"><div><b id="mLat">–</b><span id="mTxt">Offline</span></div></div>
+ <div class="oled"><span class="led" id="led"></span><h2 id="st">Not linked</h2><div id="sub">Press Add computer to link your first computer.</div></div>
+ <div class="deskbtns"><button class="ghost" onclick="openAdd()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add computer</button><button class="go" id="go" onclick="toggle()">Connect</button></div>
 </section>
-<nav class="tabs" id="tabs">
- <button class="tab on" data-t="connect" onclick="tab('connect')"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connect</span></button>
- <button class="tab" data-t="screens" onclick="tab('screens')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg><span>Screens</span></button>
- <button class="tab" data-t="media" onclick="tab('media')"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Sound &amp; Camera</span></button>
- <button class="tab" data-t="files" onclick="tab('files')"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Files</span></button>
- <button class="tab" data-t="monitor" onclick="tab('monitor')"><svg viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 15 3-7h4"/></svg><span>Monitor</span></button>
- <button class="tab" data-t="setup" onclick="tab('setup')" id="setupTab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Setup</span><i class="dot"></i></button>
- <button class="tab" data-t="settings" onclick="tab('settings')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
- <button class="tab" data-t="activity" onclick="tab('activity')"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Activity</span></button>
-</nav>
 
 <div id="err"></div>
+<div id="inBox"></div>
 <div id="pairBox"></div>
 
-<div class="pane on" id="p-connect"><div class="card hide" id="devCard">
- <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M6 18h5"/></svg></span>Your computers<span class="sp"></span><span class="hint" style="margin:0">Choices apply to every linked computer</span></h3>
- <div class="scrollx"><table class="dev"><thead><tr><th>Computer</th><th>Keyboard &amp; mouse</th><th>Microphone</th><th>Speakers</th><th>Camera</th></tr></thead><tbody id="devBody"></tbody></table></div>
- <p class="hint"><b>Keyboard &amp; mouse:</b> whose keyboard and mouse control all computers. <b>Microphone:</b> that computer's mic plays on the others (or on the chosen speakers). <b>Speakers:</b> every other computer's sound plays there. <b>Camera:</b> shown on the others' Sound &amp; Camera tab. Press a highlighted button again to turn it off.</p>
- <div class="sw"><div class="t"><b>Mac ↔ PC shortcuts</b><span>Ctrl and Cmd trade places between a Mac and a PC, so Ctrl+C on the PC is Cmd+C on the Mac</span></div><input type="checkbox" id="devSwap" onchange="shareSet({noAutoSwap:!this.checked})"></div>
- <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another</span></div><input type="checkbox" id="devClip" onchange="shareSet({noClip:!this.checked})"></div>
-</div><div class="card rt hide" id="routeCard">
- <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Where the pointer and typing go</h3>
- <div class="list" id="routeList"></div>
- <div class="sw"><div class="t"><b>Keyboard follows the mouse</b><span>Off: choose one computer that gets all typing, wherever the pointer is</span></div><input type="checkbox" id="kbdFollow" onchange="route(this.checked?'follow':'kbd',this.checked?'':(S.route||{}).mouse)"></div>
-</div><div class="card">
- <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg></span>Link your computers</h3>
- <p class="hint" style="margin:0 0 4px">Open FAI DeskLink on each computer with the <b>same passphrase</b> and press <b>Connect</b>. They find each other on your network. Choose whose keyboard, mouse, microphone, speakers and camera to use once they are linked.</p>
- <label class="f">Device name</label><input type="text" id="name" placeholder="e.g. Office-PC">
- <label class="f">Shared passphrase</label>
- <div class="in"><input type="password" id="pass" placeholder="Same on every computer"><button type="button" class="mini" onclick="const p=$('pass');p.type=p.type=='password'?'text':'password'">Show</button></div>
- <label class="f">This computer's address</label><div id="ips"></div>
- <details class="adv"><summary>Connect to a specific computer (optional)</summary>
-  <div class="in" style="margin-top:8px"><input type="text" id="peer" placeholder="IP address of the other computer"><button type="button" class="mini" id="scanbtn" onclick="scan()">Scan</button></div>
-  <div id="found"></div><p class="hint">Normally not needed: computers with the same passphrase find each other. Use it when your network blocks the search.</p></details>
- <label class="f">This computer's fingerprint</label><div><span class="mono" id="myfp">…</span></div>
- <p class="hint">The first time two computers connect, each asks you to confirm the other's fingerprint. After that they reconnect automatically.</p>
-</div></div>
+<div class="pane on" id="p-connect">
+ <div class="sechead"><h2>Your computers</h2><span class="hint" id="compHint">Choices apply to every linked computer</span></div>
+ <div class="cgrid" id="compGrid"></div>
+ <div class="grid2">
+  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Quick options</h3>
+   <div class="sw first"><div class="t"><b>Mac ↔ PC shortcuts</b><span>Ctrl on the PC works as Cmd on the Mac</span></div><input type="checkbox" id="devSwap" onchange="shareSet({noAutoSwap:!this.checked})"></div>
+   <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another</span></div><input type="checkbox" id="devClip" onchange="shareSet({noClip:!this.checked})"></div>
+  </div>
+  <div class="card rt hide" id="routeCard">
+   <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Where the pointer and typing go</h3>
+   <div class="list" id="routeList"></div>
+   <div class="sw"><div class="t"><b>Keyboard follows the mouse</b><span>Off: one computer gets all typing, wherever the pointer is</span></div><input type="checkbox" id="kbdFollow" onchange="route(this.checked?'follow':'kbd',this.checked?'':(S.route||{}).mouse)"></div>
+  </div>
+  <div class="card" id="howCard"><h3><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>How it works</h3>
+   <ol class="steps"><li><b>Open FAI DeskLink</b> on both computers, on the same Wi-Fi or network.</li><li>Press <b>Add computer</b> here and pick the other computer.</li><li>Check that both screens show <b>the same code</b>, then press <b>Allow</b> on the other computer.</li><li>Done. From now on they connect by themselves.</li></ol></div>
+ </div>
+</div>
+
+<div class="modal hide" id="addModal" onclick="if(event.target===this)closeAdd()">
+ <div class="sheet">
+  <div class="shead"><h3>Add a computer</h3><button class="x" onclick="closeAdd()" aria-label="Close">×</button></div>
+  <div id="addBody"></div>
+ </div>
+</div>
 
 <div class="pane" id="p-screens"><div class="card">
  <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg></span>Screen layout <span class="sp"></span><span id="zoomv" class="mono">100%</span></h3>
@@ -224,7 +392,7 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
    <label class="f">Microphone</label><select id="micDev" class="wide" onchange="saveMedia()"></select>
    <div class="meter"><i id="micLvl"></i></div><div class="errline" id="micErr"></div></div>
   <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>My computer's sound<span class="sp"></span><span class="state" id="sysState">off</span></h3>
-   <div class="sw first"><div class="t"><b>Play this computer's sound elsewhere</b><span>Music, videos and calls play on the speakers chosen on the Connect tab</span></div><input type="checkbox" id="sendSys" onchange="shareSet({soundTo:this.checked?firstOther():''})"></div>
+   <div class="sw first"><div class="t"><b>Play this computer's sound elsewhere</b><span>Music, videos and calls play on the speakers chosen on the Computers page</span></div><input type="checkbox" id="sendSys" onchange="shareSet({soundTo:this.checked?firstOther():''})"></div>
    <label class="f">Sound source</label><select id="sysDev" class="wide" onchange="saveMedia()"></select>
    <div class="meter"><i id="sysLvl"></i></div><div class="errline" id="sysErr"></div><div class="note hide" id="loopNote"></div></div>
  </div>
@@ -259,10 +427,24 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
  <div class="welcome"><h3>Welcome to FAI DeskLink</h3><p>Allow each item below once. Green means it's ready. You can come back here any time.</p></div>
  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span>Permissions on this computer<span class="sp"></span><button class="mini" onclick="loadPerms()">Check again</button></h3>
   <div id="permList"><p class="empty">Checking…</p></div>
-  <div class="tools"><span class="hint" id="permMsg" style="margin:0"></span><span class="sp"></span><button class="mini pri" onclick="finishSetup()">Done — go to Connect</button></div></div>
+  <div class="tools"><span class="hint" id="permMsg" style="margin:0"></span><span class="sp"></span><button class="mini pri" onclick="finishSetup()">Done — go to Computers</button></div></div>
 </div>
 
 <div class="pane" id="p-settings">
+ <div class="card">
+  <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg></span>This computer</h3>
+  <div class="grid2"><div><label class="f">Device name</label><input type="text" id="name" placeholder="e.g. Office-PC"></div><div><label class="f">Address on your network</label><div id="ips"></div></div></div>
+  <label class="f">Fingerprint</label><div><span class="mono" id="myfp">…</span></div>
+  <p class="hint">A new name is used after Disconnect and Connect.</p>
+  <details class="adv"><summary>Advanced: group key and manual connection</summary>
+   <label class="f">Group key</label>
+   <div class="in"><input type="password" id="pass" placeholder="Made for you when you add a computer"><button type="button" class="mini" onclick="const p=$('pass');p.type=p.type=='password'?'text':'password'">Show</button></div>
+   <p class="hint">FAI DeskLink makes and shares this key for you when you add a computer. Only a computer with version 2.1 or older needs it typed in as its passphrase.</p>
+   <label class="f">Connect to a specific address</label>
+   <div class="in"><input type="text" id="peer" placeholder="IP address of the other computer"><button type="button" class="mini" id="scanbtn" onclick="scan()">Scan</button></div>
+   <div id="found"></div><p class="hint">Normally not needed. Use it when your network blocks the search.</p>
+  </details>
+ </div>
  <div class="card">
   <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Options</h3>
   <div class="sw first"><div class="t"><b>Start with my computer</b><span>Runs in the menu bar or tray and reconnects by itself</span></div><input type="checkbox" id="auto" checked></div>
@@ -275,27 +457,24 @@ footer{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}fo
   <div><label class="f">Network port</label><input type="number" id="port" value="24800"></div></div>
   <p class="hint">Clipboard, shortcuts and scrolling are shared: changing them here changes them on every linked computer right away. A new port applies after Disconnect and Connect.</p>
  </div>
- <div class="card"><h3>Profiles</h3>
-  <div class="in"><input type="text" id="profName" placeholder="Profile name, e.g. Office desk"><button class="mini" onclick="saveProfile()">Save current</button></div>
-  <div class="list" id="profList" style="margin-top:8px"></div><p class="hint">A profile remembers the role, host, passphrase, layout and options you last started with. Switch from the menu at the top.</p></div>
- <div class="card"><h3>Trusted computers</h3><div class="list" id="trustList"></div><p class="hint">Removing a computer makes it ask for approval again next time.</p></div>
+ <div class="card"><h3>Approved computers</h3><div class="list" id="trustList"></div><p class="hint">Every computer you added. Removing one here is the same as Remove on the Computers page.</p></div>
  <div class="card"><h3>Updates</h3>
   <p class="hint" style="margin:0 0 8px">Version <b id="ver"></b></p>
-  <div class="in"><input type="url" id="updUrl" placeholder="Update feed address (https://…)" onchange="saveSettings()"><button class="mini" onclick="checkUpd()">Check</button></div>
+  <div class="in"><input type="url" id="updUrl" placeholder="Leave empty for FAI DeskLink on GitHub" onchange="saveSettings()"><button class="mini" onclick="checkUpd()">Check</button></div>
   <div id="updMsg" class="hint"></div></div>
 </div>
 
-<div class="pane" id="p-activity"><div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Activity <span class="sp"></span><button class="mini" onclick="api('openlog',{})">Open log file</button><button class="mini" onclick="diag()">Save diagnostics</button></h3><pre id="log"></pre><div class="hint" id="diagMsg"></div></div></div>
+<div class="pane" id="p-activity"><div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Activity <span class="sp"></span><button class="mini" onclick="api('openlog',{})">Open log file</button><button class="mini" onclick="diag()">Save diagnostics</button></h3><pre id="log"></pre><div class="hint" id="diagMsg"></div></div>
+ <div class="card"><h3>Hotkeys</h3><p class="hint" style="margin:0">On the computer whose keyboard is used: <b>Scroll Lock</b> keeps the cursor on one screen · <b>Ctrl+Alt+Shift+0‑9</b> jumps to a computer · <b>Ctrl+Alt+Shift+Esc</b> takes control back.</p></div></div>
 
-<footer><p>Hotkeys on the host: Scroll Lock locks the cursor to a screen · Ctrl+Alt+Shift+0‑9 jumps to a computer · Ctrl+Alt+Shift+Esc takes control back.</p><button class="mini" onclick="quit()" title="Stops sharing until you log in again">Quit completely</button></footer>
-</main><script>
+</main></div>
+<script>
 let role='',running=false,init=false,layout=[],peers=[],dragging=false,curTab='connect',screens={},zoom=1,S=null,lastPair='';
 const $=i=>document.getElementById(i),W=5,H=3,HOST='@host';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function tab(t){curTab=t;document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+t));if(t=='screens')setTimeout(render,30);if(S){if(t=='monitor')renderMon();if(t=='files')renderFiles()}if(t=='media')pollMedia();if(t=='setup')loadPerms()}
 async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'X-KM':'1'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());return r}
 async function toggle(){$('err').textContent='';try{if(running){await api('stop',{})}else{
-if(!$('pass').value){tab('connect');throw new Error('Enter a shared passphrase (the same on every computer).')}
 await api('start',{role:'auto',name:$('name').value.trim(),peer:$('peer').value,port:+$('port').value,pass:$('pass').value,autostart:$('auto').checked})}}
 catch(e){$('err').textContent=e.message;if(/restarting/.test(e.message)){setTimeout(()=>{$('err').textContent='';toggle()},4000)}}poll()}
 async function scan(){const b=$('scanbtn'),f=$('found');b.disabled=true;b.textContent='Scanning…';f.innerHTML='';try{const l=await (await api('scan?port='+(+$('port').value||24800))).json();
@@ -382,7 +561,7 @@ function renderFiles(){const sel=$('fileTo'),prev=sel.value,list=S.peers||[];
 ['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}));
 (()=>{const z=$('dropz');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');sendFiles(e.dataTransfer.files)}})();
 
-/* ---------- pairing, profiles, settings, updates, diagnostics ---------- */
+/* ---------- pairing, settings, updates, diagnostics ---------- */
 async function decide(name,ok){try{await api('pair',{name,ok})}catch(e){}poll()}
 let lastRoute='';
 async function route(what,to){try{await api('route',{what,to})}catch(e){$('err').textContent=e.message}setTimeout(poll,150)}
@@ -394,13 +573,10 @@ function renderRoute(){const r=S.route,c=$('routeCard');c.classList.toggle('hide
 function renderPair(){const p=S.pairing||[],key=JSON.stringify(p);if(key===lastPair)return;lastPair=key;
  $('pairBox').innerHTML=p.map((r,i)=>'<div class="pair"><b>'+(r.side=='host'?'“'+esc(r.name)+'” wants to join':'Confirm “'+esc(r.name)+'”')+'</b>'+
  (r.changed?'<div style="color:var(--err);font-size:12.5px;margin-top:4px">⚠ Its fingerprint changed since you last approved it. Only continue if you reinstalled that computer.</div>':'')+
- '<div class="hint">Check that this matches the fingerprint on the Connect tab of '+'that computer'+':</div><div class="fp">'+esc(r.fp)+'</div>'+
+ '<div class="hint">Check that this matches the fingerprint on the Settings page of that computer:</div><div class="fp">'+esc(r.fp)+'</div>'+
  '<div class="btns"><button class="yes" data-i="'+i+'" data-y="1">Approve</button><button class="no" data-i="'+i+'" data-y="0">Decline</button></div></div>').join('');
  $('pairBox').querySelectorAll('button').forEach(b=>b.onclick=()=>decide(p[+b.dataset.i].name,b.dataset.y=='1'))}
-async function loadProfile(n){if(!n)return;$('err').textContent='';try{await api('profile',{action:'load',name:n});init=false}catch(e){$('err').textContent=e.message}poll()}
-async function saveProfile(){const n=$('profName').value.trim();try{await api('profile',{action:'save',name:n});$('profName').value=''}catch(e){$('err').textContent=e.message}poll()}
-async function delProfile(n){try{await api('profile',{action:'delete',name:n})}catch(e){}poll()}
-async function untrust(n){try{await api('untrust',{name:n})}catch(e){}poll()}
+async function untrust(n){try{await api('remove',{name:n})}catch(e){$('err').textContent=e.message}poll()}
 async function saveSettings(){const t=$('theme').value;applyTheme(t);try{await api('settings',{theme:t,trayLatency:$('trayLat').checked,updateUrl:$('updUrl').value})}catch(e){}}
 function applyTheme(t){if(t=='light'||t=='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 async function checkUpd(){const m=$('updMsg');m.textContent='Checking…';try{await saveSettings();const u=await (await api('update/check',{})).json();
@@ -411,29 +587,73 @@ async function diag(){try{const p=await (await api('diag',{})).text();$('diagMsg
 function others(){return ((S&&S.devices)||[]).filter(n=>n!=me())}
 function hero(s){const st=s.status||'Stopped',on=st.startsWith('Connected'),busy=!on&&s.running;
  $('desk').className='desk'+(on?' live':busy?' busy':'');$('led').className='led'+(on?' on':busy?' busy':'');
- $('st').textContent=on?'Linked up':busy?'Looking for your computers…':'Not linked';
- let sub='Enter the same passphrase on each computer and press Connect.';
+ $('st').textContent=on?'Linked up':busy?'Looking for your computers…':(s.computers||[]).length>1?'Paused':'Not linked';
+ const nc=(s.computers||[]).length-1;let sub=nc>0?'Your computers connect again by themselves when the app restarts, or press Resume now.':'Press Add computer to link your first computer.';
  const o=others(),k=kbdOwner();
  if(on)sub='Linked to '+(o.length?o.join(', '):'your other computer')+'. Using the keyboard and mouse of '+(k==me()?'this computer':k)+'.';
- else if(busy)sub=/Approve|Waiting|Connecting|Reached/.test(st)?st.replace(/ \(port \d+\)/,''):'Searching the network…';
- $('sub').textContent=sub;$('go').textContent=s.running?'Disconnect':'Connect';$('go').className='go'+(s.running?' stop':'');
+ else if(busy)sub='Connects by itself as soon as your other computer is on with FAI DeskLink running.';
+ $('sub').textContent=sub;$('go').textContent=s.running?(nc>0?'Pause':'Disconnect'):(nc>0?'Resume':'Connect');$('go').className='go'+(s.running?' stop':'');
  let w=0;Object.values(s.monitor||{}).forEach(m=>{const l=last(m.lat);if(l!=null&&l>w)w=l});
  $('mLat').textContent=on&&w>0?Math.round(w)+' ms':on?'OK':busy?'…':'–';$('mTxt').textContent=on?'Linked':busy?'Searching':'Offline'}
 function me(){return (S&&S.config&&S.config.name)||''}
 function firstOther(){return others()[0]||''}
 function kbdOwner(){const sh=(S&&S.shared)||{};if(S&&S.mode=='host')return me();const r=S&&S.route;return (r&&r.devices&&r.devices[0])||sh.kbdFrom||''}
 async function shareSet(b){try{const r=await api('shared',b);S.shared=await r.json();renderDevices()}catch(e){$('err').textContent=e.message}setTimeout(poll,300)}
-function renderDevices(){const s=S,c=$('devCard'),on=(s.status||'').startsWith('Connected')&&(s.devices||[]).length>1;c.classList.toggle('hide',!on);
- const sh=s.shared||{};$('devSwap').checked=!sh.noAutoSwap;$('devClip').checked=!sh.noClip;
+const OSI={darwin:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',windows:'<svg viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM12.5 4.2L21 3v8.5h-8.5zM3 12.5h7.5v7L3 18.5zM12.5 12.5H21V21l-8.5-1.2z"/></svg>',linux:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>'};
+const osIcon=o=>OSI[o]||OSI.linux,osName=o=>({darwin:'Mac',windows:'Windows PC',linux:'Linux'})[o]||'Computer';
+const UI={kbdFrom:['<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>','Keyboard'],
+ micFrom:['<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>','Mic'],
+ soundTo:['<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>','Speakers'],
+ camFrom:['<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>','Camera']};
+function compList(){const s=S,list=(s.computers||[]).map(c=>Object.assign({},c)),dv=s.devices||[],linked=(s.status||'').startsWith('Connected');
+ dv.forEach(n=>{if(!list.find(c=>c.name==n))list.push({name:n,connected:true})}); // computers linked the older way
+ list.forEach(c=>{c.live=linked&&(c.me||dv.includes(c.name)||(s.peers||[]).includes(c.name))});return list}
+function renderDevices(){const s=S,sh=s.shared||{};
+ $('devSwap').checked=!sh.noAutoSwap;$('devClip').checked=!sh.noClip;
  $('clip').checked=!sh.noClip;$('autoSwap').checked=!sh.noAutoSwap;$('swap').checked=!!sh.swap;$('inv').checked=!!sh.invertScroll;
  $('sendMic').checked=sh.micFrom==me();$('sendSys').checked=!!sh.soundTo&&sh.soundTo!=me();$('camShare').checked=sh.camFrom==me();
- if(!on)return;const k=kbdOwner(),key=JSON.stringify([s.devices,sh,k]);if(c.dataset.k===key)return;c.dataset.k=key;
- const btn=(f,n,act,label)=>'<button class="use'+(act?' on':'')+'" data-f="'+f+'" data-n="'+esc(n)+'" data-on="'+(act?1:0)+'">'+(act?'✓ '+label:label)+'</button>';
- $('devBody').innerHTML=(s.devices||[]).map(n=>'<tr><td class="nm">'+esc(n)+(n==me()?'<small>this computer</small>':'')+'</td>'+
-  '<td>'+btn('kbdFrom',n,n==k,n==k?'In use':'Use')+'</td><td>'+btn('micFrom',n,sh.micFrom==n,sh.micFrom==n?'In use':'Use')+'</td>'+
-  '<td>'+btn('soundTo',n,sh.soundTo==n,sh.soundTo==n?'Playing here':'Play here')+'</td><td>'+btn('camFrom',n,sh.camFrom==n,sh.camFrom==n?'Showing':'Show')+'</td></tr>').join('');
- $('devBody').querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=b.dataset.f,n=b.dataset.n,o={};
-  if(f=='kbdFrom'){if(b.dataset.on=='1')return;o.kbdFrom=n}else o[f]=b.dataset.on=='1'?'':n;shareSet(o)})}
+ const list=compList(),linked=(s.status||'').startsWith('Connected')&&list.filter(c=>c.live).length>1,k=kbdOwner();
+ $('navCnt').textContent=list.length>1?list.length:'';$('howCard').classList.toggle('hide',list.length>1);
+ const key=JSON.stringify([list,sh,k,linked,s.running]);const g=$('compGrid');if(g.dataset.k===key)return;g.dataset.k=key;
+ const val={kbdFrom:k,micFrom:sh.micFrom,soundTo:sh.soundTo,camFrom:sh.camFrom};
+ g.innerHTML=list.map(c=>{const st=c.me?'<span class="badge me">This one</span>':c.live?'<span class="badge on">Connected</span>':s.running?'<span class="badge wait">Looking…</span>':'<span class="badge">Offline</span>';
+  const can=linked&&c.live,uses=Object.keys(UI).map(f=>{const on=val[f]==c.name&&can;return '<button class="use'+(on?' on':'')+'" data-f="'+f+'" data-n="'+esc(c.name)+'" data-on="'+(on?1:0)+'"'+(can?'':' disabled')+' title="'+(f=='kbdFrom'?'Use this keyboard and mouse on all computers':f=='micFrom'?'Use this microphone on the others':f=='soundTo'?'Play everybody\'s sound here':'Show this camera on the others')+'">'+UI[f][0]+UI[f][1]+'</button>'}).join('');
+  return '<div class="pc'+(c.me?' me':'')+(c.live?' on':'')+'"><div class="top"><div class="osic">'+osIcon(c.os)+'</div><div class="nm"><b>'+esc(c.name)+'</b><small>'+esc(osName(c.os))+(c.addr?' · '+esc(c.addr):'')+'</small></div>'+st+'</div>'+
+  '<div class="uses">'+uses+'</div><div class="foot"><span class="mono" style="font-size:10.5px;padding:2px 6px">'+esc(c.fp||'')+'</span><span class="sp"></span>'+(c.me?'':'<button class="rm" data-rm="'+esc(c.name)+'">Remove</button>')+'</div></div>'}).join('')+
+  '<div class="pc add" onclick="openAdd()"><div class="plus">+</div><b>Add computer</b><small>Find another computer on your network</small></div>';
+ g.querySelectorAll('button.use').forEach(b=>b.onclick=()=>{const f=b.dataset.f,n=b.dataset.n,o={};
+  if(f=='kbdFrom'){if(b.dataset.on=='1')return;o.kbdFrom=n}else o[f]=b.dataset.on=='1'?'':n;shareSet(o)});
+ g.querySelectorAll('button.rm').forEach(b=>b.onclick=()=>{if(b.dataset.sure){untrust(b.dataset.rm);return}b.dataset.sure=1;b.textContent='Click again to remove';b.style.color='var(--err)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove';b.style.color=''}},4000)})}
+
+/* ---------- add computer ---------- */
+let addOpen=false,addView='',found=[],addErr='';
+function openAdd(){addOpen=true;$('addModal').classList.remove('hide');discoverNow()}
+function closeAdd(){const a=S&&S.adding;if(a&&(a.state=='waiting'||a.state=='connecting'))api('add/cancel',{}).catch(()=>{});addOpen=false;addView='';$('addModal').classList.add('hide')}
+async function discoverNow(){addView='scan';addErr='';drawAdd();try{found=await (await api('discover')).json()}catch(e){found=[];addErr=e.message}addView='list';drawAdd()}
+async function addPick(addr){addErr='';try{await api('add',{addr});addView='pairing';drawAdd();setTimeout(poll,200)}catch(e){addErr=e.message;drawAdd()}}
+function addManual(){const v=$('manAddr').value.trim();if(v)addPick(v)}
+function renderAddState(){if(!addOpen)return;const a=S.adding;if(addView=='pairing'||addView=='done')drawAdd(a)}
+function drawAdd(a){const b=$('addBody');a=a||(S&&S.adding);let h='';
+ if(addView=='scan'){h='<div class="radar"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/></svg></b></div><p class="center hint">Looking for FAI DeskLink on your network…</p>'}
+ else if(addView=='list'){const fresh=found.filter(p=>!p.paired),old=found.filter(p=>p.paired);
+  h='<p class="hint" style="margin:0 0 6px">Open FAI DeskLink on the other computer first. It must be on the same network.</p>';
+  h+=fresh.length?'<div class="found">'+fresh.map(p=>'<div class="fitem"><div class="osic">'+osIcon(p.os)+'</div><div class="t"><b>'+esc(p.name)+'</b><small>'+esc(osName(p.os))+' · '+esc(p.addr)+' · v'+esc(p.v||'?')+'</small></div><button class="mini pri" data-a="'+esc(p.addr)+'">Add</button></div>').join('')+'</div>'
+   :'<p class="empty">No new computer found.<br><span class="hint">Check that FAI DeskLink 2.2 or newer is open on it, it is on the same Wi-Fi, and its firewall allows FAI DeskLink.</span></p>';
+  if(old.length)h+='<p class="hint">Already added: '+old.map(p=>esc(p.name)).join(', ')+'</p>';
+  h+='<details class="adv"><summary>Add by IP address</summary><div class="in" style="margin-top:8px"><input type="text" id="manAddr" placeholder="e.g. 192.168.1.20"><button class="mini pri" onclick="addManual()">Add</button></div></details>';
+  h+=(addErr?'<div class="errline">'+esc(addErr)+'</div>':'')+'<div class="btns"><button class="btn2" onclick="closeAdd()">Close</button><button class="btn1" onclick="discoverNow()">Search again</button></div>'}
+ else if(addView=='pairing'){const st=a&&a.state;
+  if(st=='done'){addView='done'}
+  else if(st=='failed'||st=='cancelled'){h='<p class="errline" style="font-size:14px">'+esc((a&&a.err)||'Cancelled')+'</p><div class="btns"><button class="btn2" onclick="closeAdd()">Close</button><button class="btn1" onclick="discoverNow()">Try again</button></div>'}
+  else if(st=='waiting'){h='<p class="center hint" style="margin:0">On <b>'+esc(a.name)+'</b>, check that this same code is shown, then press <b>Allow</b> there.</p><div class="code">'+esc(a.code)+'</div><p class="center hint">Waiting for '+esc(a.name)+'…</p><div class="btns"><button class="btn2" onclick="closeAdd()">Cancel</button></div>'}
+  else h='<div class="radar"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></div><p class="center hint">Contacting the computer…</p><div class="btns"><button class="btn2" onclick="closeAdd()">Cancel</button></div>'}
+ if(addView=='done'){h='<div class="okmark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h3 class="center">'+esc((a&&a.name)||'Computer')+' added</h3><p class="center hint">They are linking now, and will connect by themselves from now on whenever both are on the same network.</p><div class="btns"><button class="btn1" onclick="closeAdd()">Done</button></div>'}
+ if(b.dataset.h===h)return;b.dataset.h=h;b.innerHTML=h;b.querySelectorAll('button[data-a]').forEach(x=>x.onclick=()=>addPick(x.dataset.a))}
+let lastIn='';
+function renderIncoming(){const l=S.incoming||[],k=JSON.stringify(l);if(k===lastIn)return;lastIn=k;
+ $('inBox').innerHTML=l.map(r=>'<div class="incoming"><div class="osic" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--bd)">'+osIcon(r.os)+'</div><div class="t"><b>'+esc(r.name)+' wants to connect to this computer</b><div class="hint" style="margin:2px 0 0">Allow it only if '+esc(r.name)+' shows this same code:</div><div class="code">'+esc(r.code)+'</div></div><div class="btns"><button class="btn2" data-id="'+esc(r.id)+'" data-y="0">Decline</button><button class="btn1" data-id="'+esc(r.id)+'" data-y="1">Allow</button></div></div>').join('');
+ $('inBox').querySelectorAll('button').forEach(b=>b.onclick=async()=>{try{await api('add/answer',{id:b.dataset.id,ok:b.dataset.y=='1'})}catch(e){$('err').textContent=e.message}poll()});
+ if(l.length){tab('connect');try{window.focus()}catch(e){}}}
 let camFailFor='';
 function camFollow(){const sh=(S&&S.shared)||{},want=sh.camFrom&&sh.camFrom==me()&&(S.status||'').startsWith('Connected');
  if(want&&!camStream&&camFailFor!==sh.camFrom+'|'+sh.v){camFailFor=sh.camFrom+'|'+sh.v;camToggle(true)}
@@ -445,14 +665,11 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
   }
  if(!dragging){if(role=='client'&&s.remote){layout=s.remote.layout||[];peers=s.remote.peers||[];screens=s.remote.screens||{};hostLabel=s.remote.host||''}else{layout=s.config.layout||layout;peers=s.peers||[];screens=s.screens||{};hostLabel=''}render()}
  const ips=$('ips');ips.innerHTML='';(s.ips||[]).forEach(ip=>{const e=document.createElement('span');e.textContent=ip;ips.appendChild(e)});if(!(s.ips||[]).length)ips.textContent='(not connected to a network)';
- $('myfp').textContent=s.fp||'';$('ver').textContent=s.version||'';
- const ps=$('profSel'),pk=(s.profiles||[]).join('|')+'|'+(s.config.activeProfile||'');if(ps.dataset.k!==pk){ps.dataset.k=pk;ps.innerHTML='<option value="">Profile…</option>'+(s.profiles||[]).map(n=>'<option'+(n==s.config.activeProfile?' selected':'')+'>'+esc(n)+'</option>').join('')}
+ $('myfp').textContent=s.fp||'';$('ver').textContent=s.version||'';$('verSide').textContent=s.version||'';
  if(curTab=='settings'){
- $('profList').innerHTML=(s.profiles||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'" data-a="l">Load</button><button class="mini" data-n="'+esc(n)+'" data-a="d">Delete</button></div>').join('')||'<p class="hint" style="margin:0">No saved profiles yet.</p>';
- $('profList').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a=='l'?loadProfile(b.dataset.n):delProfile(b.dataset.n));
  $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
- $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>untrust(b.dataset.n))}
- hero(s);renderPair();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
+ $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.sure){untrust(b.dataset.n);return}b.dataset.sure=1;b.textContent='Click again to remove'})}
+ hero(s);renderPair();renderIncoming();renderAddState();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
  $('log').textContent=(s.logs||[]).slice().reverse().join('\n')||'Nothing yet.'}catch(e){}}
 $('name').addEventListener('input',()=>render());
 window.addEventListener('resize',()=>render());
@@ -484,7 +701,7 @@ async function camToggle(on){$('camErr').textContent='';
  if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camErr').textContent='This window cannot use the camera. Open http://127.0.0.1:24801 in Chrome, Edge or Safari instead.';return}
  try{const id=$('camDev').value;camStream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:640,height:360}:{width:640,height:360},audio:false})}
- catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Check the Setup tab.':e.message);return}
+ catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Check the Permissions page.':e.message);return}
  try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');fillSel($('camDev'),ds.map(d=>({id:d.deviceId,name:d.label||'Camera'})),'Default camera')}catch(e){}
  const v=$('camPrev');v.srcObject=camStream;$('camLocal').classList.remove('hide');setState($('camState'),true);
  const cv=document.createElement('canvas');cv.width=640;cv.height=360;const cx=cv.getContext('2d');

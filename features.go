@@ -20,7 +20,9 @@ import (
 	"time"
 )
 
-const appVersion = "2.1.3"
+const appVersion = "2.2.0"
+
+const defaultUpdateFeed = "https://raw.githubusercontent.com/Faidot/FAI-DeskLink/main/dist/latest.json"
 
 // ---------------------------------------------------------------- profiles
 
@@ -562,6 +564,9 @@ func newerVer(a, b string) bool { // is a newer than b
 
 func checkUpdate(feed string) (updateInfo, error) {
 	u := updateInfo{Current: appVersion}
+	if feed == "" { // default: the latest release on GitHub (dist/latest.json, written by build.sh)
+		feed = defaultUpdateFeed
+	}
 	if !strings.HasPrefix(feed, "https://") {
 		return u, errors.New("set an https:// update feed address in Settings first")
 	}
