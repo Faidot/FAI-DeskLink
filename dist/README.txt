@@ -1,4 +1,4 @@
-FAI DeskLink 2.1 - one keyboard and mouse for your Mac, Windows and Linux computers
+FAI DeskLink 2.1.1 - one keyboard and mouse for your Mac, Windows and Linux computers
 (formerly "FAI KM Share")
 
 Also shares: clipboard, files, microphone, speakers / computer sound, and camera.
@@ -14,10 +14,19 @@ INSTALL
 
 FIRST START
  The app opens on the Setup tab. It lists every permission with a green tick or an Allow button:
-  Mac:     Accessibility, Input Monitoring, Microphone, Camera, Local Network, Open at login
+  Mac:     Accessibility, Input Monitoring, Microphone, Camera, Local Network (macOS 15+),
+           Firewall, Open at login
   Windows: Firewall, Microphone, Camera, Start with Windows
   Linux:   Keyboard & mouse, Clipboard tool, Sound tools, Firewall, Start at login
  Press Allow on each, then "Done - go to Connect".
+
+IF THE COMPUTERS DON'T FIND EACH OTHER
+ Windows:     set the network to Private (Settings > Network & internet > your network) and tick
+              FAI DeskLink for Private in Windows Security > Firewall & network protection >
+              Allow an app through firewall.
+ macOS 13:    there is no Local Network setting (it starts with macOS 15). Check System Settings >
+              Network > Firewall > Options: FAI DeskLink = Allow incoming connections.
+ macOS 15+:   System Settings > Privacy & Security > Local Network: switch FAI DeskLink on.
 
 LINK (no Host/Client to choose any more)
  1. Same passphrase on every computer, press Connect on each. They find each other.

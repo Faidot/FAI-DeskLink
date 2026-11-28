@@ -84,9 +84,7 @@ func permList() []perm {
 	out = append(out, p)
 	out = append(out, avPerm("mic", "Microphone", "Lets you use this Mac's microphone on another computer.", "soun"))
 	out = append(out, avPerm("cam", "Camera", "Lets you show this Mac's camera on another computer.", "vide"))
-	out = append(out, perm{ID: "net", Name: "Local Network", Status: "info",
-		Why:  "Lets your computers find and reach each other.",
-		Note: "macOS asks the first time computers connect: choose Allow. If you chose Don't Allow: System Settings → Privacy & Security → Local Network."})
+	out = append(out, netPerms()...)
 	cfgMu.Lock()
 	auto := appCfg.Autostart
 	cfgMu.Unlock()
@@ -121,8 +119,8 @@ func permAsk(id string) error {
 		} else {
 			openPrivacy(pane)
 		}
-	case "net":
-		openPrivacy("Privacy_LocalNetwork")
+	case "net", "fw":
+		return netAsk(id)
 	case "login":
 		cfgMu.Lock()
 		appCfg.Autostart = true

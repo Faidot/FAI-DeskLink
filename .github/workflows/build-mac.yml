@@ -1,0 +1,38 @@
+name: Build Mac DMG
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**.go', 'ui.html', 'build.sh', 'assets/**', 'icon.png', 'go.mod', 'go.sum']
+permissions:
+  contents: write
+concurrency:
+  group: build-mac
+  cancel-in-progress: true
+jobs:
+  dmg:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: ./build.sh
+      - name: Check DMG
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint /tmp/dl dist/FAI-DeskLink-macOS.dmg
+          plutil -p "/tmp/dl/FAI DeskLink.app/Contents/Info.plist" | grep -E 'NSLocalNetworkUsageDescription|CFBundleShortVersionString'
+          codesign --verify --deep --strict --verbose=2 "/tmp/dl/FAI DeskLink.app"
+          hdiutil detach /tmp/dl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FAI-DeskLink-macOS
+          path: dist/FAI-DeskLink-macOS.dmg
+      - name: Commit DMG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/FAI-DeskLink-macOS.dmg
+          git diff --cached --quiet && exit 0
+          git commit -m "Build macOS DMG for ${GITHUB_SHA::7} [skip ci]"
+          git push

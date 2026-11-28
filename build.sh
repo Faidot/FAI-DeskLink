@@ -1,8 +1,9 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.1.0
-rm -rf build dist/*.dmg dist/*.exe dist/*.run; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
+V=2.1.1
+MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
+rm -rf build dist/*.exe dist/*.run; [ $MAC = 1 ] && rm -f dist/*.dmg; APP="build/dmg/FAI DeskLink.app"; mkdir -p dist "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # ---- Windows
 GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-x64.exe .
 GOOS=windows GOARCH=arm64 go build -ldflags "-H windowsgui" -o dist/KMShare-Windows-arm64.exe .
@@ -23,6 +24,7 @@ for A in amd64 arm64; do
   cat build/payload-$N.tgz >> dist/FAI-DeskLink-Linux-$N.run
   chmod +x dist/FAI-DeskLink-Linux-$N.run
 done
+if [ $MAC = 1 ]; then
 # ---- macOS
 GOOS=darwin GOARCH=amd64 go build -ldflags "-s -w" -o build/km-amd64 .
 GOOS=darwin GOARCH=arm64 go build -ldflags "-s -w" -o build/km-arm64 .
@@ -55,4 +57,5 @@ PL
 codesign --force --deep -s - -i com.terafort.kmshare -r='designated => identifier "com.terafort.kmshare"' "$APP"
 ln -s /Applications build/dmg/Applications; cp dist/README.txt build/dmg/
 hdiutil create -volname "FAI DeskLink" -srcfolder build/dmg -ov -format UDZO dist/FAI-DeskLink-macOS.dmg >/dev/null
+else echo "Not on macOS: kept the existing dist/FAI-DeskLink-macOS.dmg (build it on a Mac or with GitHub Actions)"; fi
 rm -rf build; ls -lh dist
