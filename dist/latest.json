@@ -1,13 +1,13 @@
 {
   "app": "FAI DeskLink",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "built": "2026-11-28",
-  "notes": "",
+  "notes": "No more echo in calls: the shared microphone goes to a virtual microphone. Ctrl+Alt+Shift+M turns meeting devices on and off.",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "a33484df5900a9ad50301073e8dc7c289410b8b9cc7ee68f7cc2ed3522aef496",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-  "sha256_windows": "9fa221f0594c05a243bc926b498312d922466a87e2257a646d427708f81a95cf",
+  "sha256_windows": "807c1d754b512ac5f7286712fc7f292ff0a74acafef779c67611020b1fb8e457",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
@@ -18,26 +18,26 @@
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-      "size": 21173760,
-      "sha256": "9fa221f0594c05a243bc926b498312d922466a87e2257a646d427708f81a95cf"
+      "size": 21185536,
+      "sha256": "807c1d754b512ac5f7286712fc7f292ff0a74acafef779c67611020b1fb8e457"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
-      "size": 19474432,
-      "sha256": "b293ea783a811c19ba43c89c4295e575456fa30e212b3ed63c67eb962a6812a7"
+      "size": 19486208,
+      "sha256": "78aef3b6b53b147b9e0ccf68bde08da0304a5113c2ad48ce7ac3f57533f7f245"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 3420950,
-      "sha256": "d14d15a3d41785b4a3330eab70bf0e4249c58812323a7aaa19aca9b5bd1c2d1e"
+      "size": 3424626,
+      "sha256": "6c233b584b2f7777bd6428249f80c4c94a4c979c110ab84ba1fe380da36c9c1c"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3107778,
-      "sha256": "accb0d8c70e2a9ab648b1133c5a8c24f924c9f178bca08305cc85c60e4c1a888"
+      "size": 3110618,
+      "sha256": "dbfe23b8606cf110d057499259da7953fa284bd896072b0a306ab38b162815ad"
     }
   }
 }

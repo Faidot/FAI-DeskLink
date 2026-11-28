@@ -4,7 +4,7 @@
 
 <p align="center"><b>One keyboard and mouse for your Mac, Windows and Linux computers</b><br>
 plus a shared clipboard, file transfer, microphone, speakers and camera.<br>
-Version 2.3.0 · formerly “FAI KM Share”</p>
+Version 2.4.0 · formerly “FAI KM Share”</p>
 
 ---
 
@@ -22,7 +22,7 @@ Click a file to download it directly.
 
 More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt) · [Visual guide (HTML)](docs/fai-desklink-guide.html)
 
-> Install **2.3.0 on every computer**. *Add computer* needs 2.2.0 or newer on both sides. From 2.3.0 on, the app updates itself.
+> Install **2.4.0 on every computer**. *Add computer* needs 2.2.0 or newer on both sides. From 2.3.0 on, the app updates itself.
 
 ### “Unknown publisher” / “Apple could not verify” warning
 The downloads are not yet signed with a paid code-signing certificate, so Windows and macOS warn the first time. It is safe to continue:
@@ -30,6 +30,11 @@ The downloads are not yet signed with a paid code-signing certificate, so Window
 - **Mac:** right-click (or Control-click) *FAI DeskLink* in Applications → **Open** → **Open**. On macOS 15 and later: System Settings → Privacy & Security → scroll down → **Open Anyway**.
 
 The warnings go away for good once the builds are signed: see [docs/SIGNING.md](docs/SIGNING.md).
+
+### New in 2.4.0
+- **No more echo in calls.** A microphone from another computer is never played on the speakers any more (it was heard again by the other computer and came back as echo). It goes to a **virtual microphone** instead, which you pick as the mic in Google Meet, Zoom or Teams. Windows: install the free **VB-CABLE** and pick *CABLE Output*. Mac: install the free **BlackHole 2ch**. Linux: built in. Sound & Camera → *Microphone from my other computer* shows where it goes and lets you change it.
+- **Meeting shortcut: Ctrl+Alt+Shift+M** (or the button in Sound & Camera) turns the shared microphone, speakers and camera off, and the next press turns the same choice back on.
+- **Mouse on one computer, keyboard on another** is easier to find on the Computers page.
 
 ### New in 2.3.0
 - **Updates itself.** FAI DeskLink checks for a new version when it starts and every 6 hours (it reads `dist/latest.json` on GitHub, the same file the website shows). When one is out, a popup offers **Update now** or **Later**; Settings → Updates has the same button and a **Check now**.

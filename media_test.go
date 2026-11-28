@@ -19,7 +19,9 @@ type fakeAudio struct {
 }
 
 func (f *fakeAudio) inputs() []audioDev  { return []audioDev{{"mic1", "Test mic"}} }
-func (f *fakeAudio) outputs() []audioDev { return []audioDev{{"spk1", "Test speakers"}} }
+func (f *fakeAudio) outputs() []audioDev {
+	return []audioDev{{"spk1", "Test speakers"}, {"vcab", "CABLE Input (VB-Audio Virtual Cable)"}}
+}
 func (f *fakeAudio) loopbackNote() string { return "" }
 
 func (f *fakeAudio) capture(id string, loop bool, fn func([]byte)) (func(), error) {
@@ -70,6 +72,9 @@ func useFakeAudio(t *testing.T) *fakeAudio {
 	f := &fakeAudio{played: map[string]int{}}
 	old := audio
 	audio = f
+	devCache.Lock()
+	devCache.at = time.Time{} // forget devices listed by an earlier audio system
+	devCache.Unlock()
 	t.Cleanup(func() {
 		cfgMu.Lock()
 		appCfg.Media = MediaCfg{}
@@ -105,7 +110,11 @@ func TestMediaAllPairings(t *testing.T) {
 			if fa.captures.Load() != 1 {
 				t.Fatalf("microphone capture not started: %d", fa.captures.Load())
 			}
-			waitFor(t, "client plays host microphone", func() bool { return fa.bytes("spk1") >= 5*aBytes })
+			// the microphone goes to the virtual microphone, never to the speakers (that echoes in calls)
+			waitFor(t, "client sends host microphone to the virtual mic", func() bool { return fa.bytes("vcab") >= 5*aBytes })
+			if fa.bytes("spk1") != 0 {
+				t.Fatal("a received microphone played on the speakers")
+			}
 			med.Lock()
 			_, ok := med.in["H-"+tc[0]+"/mic"]
 			med.Unlock()
@@ -126,11 +135,11 @@ func TestMediaAllPairings(t *testing.T) {
 			}
 
 			// client → host: the host plays what the client sends, labelled with the client's name
-			before := fa.bytes("spk1")
+			before := fa.bytes("vcab")
 			for j := 0; j < 5; j++ {
 				cs.sess.send(Msg{T: "au", S: "mic", R: "C", A: make([]byte, aBytes)})
 			}
-			waitFor(t, "host plays client microphone", func() bool { return fa.bytes("spk1") >= before+5*aBytes })
+			waitFor(t, "host gets client microphone", func() bool { return fa.bytes("vcab") >= before+5*aBytes })
 			med.Lock()
 			_, ok = med.in["C/mic"]
 			med.Unlock()
@@ -138,13 +147,30 @@ func TestMediaAllPairings(t *testing.T) {
 				t.Fatal("host did not label the client's sound")
 			}
 
-			// muted: nothing more plays
+			// computer sound plays on the speakers
+			before = fa.bytes("spk1")
+			for j := 0; j < 5; j++ {
+				cs.sess.send(Msg{T: "au", S: "sys", R: "C", A: make([]byte, aBytes)})
+			}
+			waitFor(t, "host plays client sound", func() bool { return fa.bytes("spk1") >= before+5*aBytes })
+
+			// muted: no more sound plays
 			setMedia(MediaCfg{OutDev: "spk1", Mute: true})
 			before = fa.bytes("spk1")
-			cs.sess.send(Msg{T: "au", S: "mic", R: "C", A: make([]byte, aBytes)})
+			cs.sess.send(Msg{T: "au", S: "sys", R: "C", A: make([]byte, aBytes)})
 			time.Sleep(150 * time.Millisecond)
 			if fa.bytes("spk1") != before {
 				t.Fatal("muted but sound still played")
+			}
+
+			// received microphone switched off: it goes nowhere
+			setMedia(MediaCfg{OutDev: "spk1", MicOut: "off"})
+			restartPlayers()
+			v, sp := fa.bytes("vcab"), fa.bytes("spk1")
+			cs.sess.send(Msg{T: "au", S: "mic", R: "C", A: make([]byte, aBytes)})
+			time.Sleep(150 * time.Millisecond)
+			if fa.bytes("vcab") != v || fa.bytes("spk1") != sp {
+				t.Fatal("microphone set to nowhere still played")
 			}
 		})
 	}

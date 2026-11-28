@@ -281,6 +281,7 @@ func main() {
 	}))
 	registerFeatureAPI(mux, guard)
 	registerMediaAPI(mux, guard)
+	registerMeetingAPI(mux, guard)
 	registerLinkAPI(mux, guard)
 	registerPairAPI(mux, guard)
 	go startPairService(appCfg.Port)

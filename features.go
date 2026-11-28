@@ -20,8 +20,7 @@ import (
 )
 
 // appVersion is a var so a test build can be stamped with -ldflags "-X main.appVersion=…".
-var appVersion = "2.3.0"
-
+var appVersion = "2.4.0"
 
 // ---------------------------------------------------------------- profiles
 
