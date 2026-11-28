@@ -1,10 +1,51 @@
-<p align="center"><img src="icon.png" width="96" alt="FAI DeskLink icon"></p>
+<p align="center"><img src="icon.png" width="96" alt="FAI DeskLink app icon: two overlapping screens"></p>
 
 <h1 align="center">FAI DeskLink</h1>
 
-<p align="center"><b>One keyboard and mouse for your Mac, Windows and Linux computers</b><br>
-plus a shared clipboard, file transfer, microphone, speakers and camera.<br>
+<p align="center"><b>Share one keyboard, mouse, microphone, speakers and camera between Mac, Windows and Linux computers.</b><br>
+Free, open-source software KVM with a shared clipboard and file transfer. Works over your local network, no cloud, no account.<br>
 Version 2.2.0 · formerly “FAI KM Share”</p>
+
+<p align="center">
+<a href="https://desklink.sudofaizan.me"><b>Website</b></a> ·
+<a href="#download"><b>Download</b></a> ·
+<a href="https://desklink.sudofaizan.me/compare"><b>Compare with Synergy, Mouse without Borders, Input Leap</b></a> ·
+<a href="#faq"><b>FAQ</b></a>
+</p>
+
+<p align="center">
+<img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-E8431A">
+<img alt="Platforms: macOS, Windows, Linux" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-161412">
+<img alt="Price: free" src="https://img.shields.io/badge/price-free-13834F">
+</p>
+
+## What is FAI DeskLink?
+
+FAI DeskLink lets you use **one keyboard and mouse on several computers**, the way a hardware KVM switch would, but over your network and for free. Move the pointer past the edge of your Mac's screen and it appears on your Windows PC or Linux machine; keep typing there, copy and paste between them, and drag files across.
+
+Unlike other keyboard and mouse sharing apps, it also shares **audio and video devices**:
+
+- 🎤 **Microphone:** use your Mac's mic on your Windows PC, or the other way round.
+- 🔊 **Speakers:** hear every computer's sound on one set of speakers or one headset.
+- 📷 **Camera:** show one webcam on another computer.
+- 📋 **Clipboard and files:** copy on one computer, paste on another; send files and folders.
+- 🔒 **Private:** encrypted, local network only, no account, no telemetry.
+
+Good for: a work laptop plus a home PC on one desk, a Mac and a Windows gaming PC, developers with a Linux box next to a Mac, or anyone who wants one headset and one webcam for every computer.
+
+### FAI DeskLink vs Synergy, Mouse without Borders, Input Leap, ShareMouse and AudioRelay
+
+| | FAI DeskLink | Synergy 3 | Mouse without Borders | Input Leap / Barrier | ShareMouse | AudioRelay |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Price | **Free** | Paid | Free | Free | Free for 2 PCs, paid for more | Free + paid |
+| Mac · Windows · Linux | ✅ ✅ ✅ | ✅ ✅ ✅ | ❌ ✅ ❌ | ✅ ✅ ✅ | ✅ ✅ ❌ | ✅ ✅ ✅ |
+| Keyboard & mouse | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Clipboard & files | ✅ | Clipboard | ✅ (1 file, ≤100 MB) | Partly | Paid versions | ❌ |
+| Microphone · speakers | ✅ | – | – | – | – | ✅ |
+| Camera | ✅ | ❌ | – | – | – | ❌ |
+| Open source | ✅ MIT | Core only (Deskflow) | ✅ (PowerToys) | ✅ GPL-2.0 | ❌ | ❌ |
+
+Checked on each vendor's website in November 2026; “–” means the vendor does not list it. Barrier is no longer developed and the Input Leap repository was archived in July 2026. Full notes, and where the others are stronger: **[desklink.sudofaizan.me/compare](https://desklink.sudofaizan.me/compare)**.
 
 ---
 
@@ -14,7 +55,7 @@ Click a file to download it directly.
 
 | System | Download | Size |
 |---|---|---|
-| **Mac** (Intel and Apple Silicon, macOS 11+) | [⬇ FAI-DeskLink-macOS.dmg](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg) | 7.6 MB |
+| **Mac** (Intel and Apple Silicon, macOS 12 Monterey or later) | [⬇ FAI-DeskLink-macOS.dmg](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg) | 7.6 MB |
 | **Windows** (Intel / AMD, Windows 10/11) | [⬇ FAI-DeskLink-Setup-x64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe) | 20 MB |
 | **Windows on ARM** | [⬇ FAI-DeskLink-Setup-arm64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe) | 19 MB |
 | **Linux** (Intel / AMD) | [⬇ FAI-DeskLink-Linux-x64.run](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run) | 3.2 MB |
@@ -40,8 +81,6 @@ The warnings go away for good once the builds are signed: see [docs/SIGNING.md](
 - **Ready for code signing:** `build.sh` and the Mac GitHub Action sign and notarize automatically once certificates are added (see [docs/SIGNING.md](docs/SIGNING.md)).
 
 ### New in 2.1.3
-
-### New in 2.1.3
 - **Publisher is now “FAI”.** Windows *Apps / Programs and Features* and the file properties of the installer show FAI as the publisher; on the Mac, *Get Info* shows “Copyright © FAI”.
 
 ### New in 2.1.2
@@ -49,7 +88,7 @@ The warnings go away for good once the builds are signed: see [docs/SIGNING.md](
 
 ### New in 2.1.1
 - **Mac: Local Network fixed.** DeskLink now asks macOS for Local Network access as soon as it opens (macOS 15 Sequoia and later), shows whether it is really allowed on the **Setup** tab, and opens the right page in System Settings if it was turned off.
-- **Mac: firewall check (macOS 11 and later, including 13 Ventura).** If the macOS firewall would block your other computers, the Setup tab shows a **Firewall → Allow** button that adds DeskLink to the firewall (asks for your Mac password once).
+- **Mac: firewall check (macOS 12 and later, including 13 Ventura).** If the macOS firewall would block your other computers, the Setup tab shows a **Firewall → Allow** button that adds DeskLink to the firewall (asks for your Mac password once).
 - **Windows: if the Mac can't find the PC:** set the network to *Private* (Settings → Network & internet → your network) and tick FAI DeskLink for *Private* in Windows Security → Firewall & network protection → Allow an app through firewall.
 - **macOS 13 Ventura:** there is no Local Network setting on macOS 13 (it starts with macOS 15); if linking fails, check System Settings → Network → Firewall → Options and set FAI DeskLink to *Allow incoming connections*.
 
@@ -71,6 +110,8 @@ The warnings go away for good once the builds are signed: see [docs/SIGNING.md](
 8. [Hotkeys](#hotkeys-on-the-host)
 9. [If something fails](#if-something-fails)
 10. [Build from source](#build-from-source)
+11. [FAQ](#faq)
+12. [License](#license)
 
 ---
 
@@ -210,7 +251,6 @@ Legend: ✅ works · ⚠️ works with a note · 🧪 test status
 | Remote mic in Zoom / Teams | Sound & Camera → Play it on | ⚠️ BlackHole | ⚠️ VB-CABLE | ✅ built in | Not yet |
 | Share my camera | Sound & Camera | ✅ | ✅ | ✅ in browser | Automated |
 | Live latency, CPU, memory | Monitor | ✅ | ✅ | ✅ | Real Mac |
-| Profiles (home / office) | Settings → Profiles | ✅ | ✅ | ✅ | Automated |
 | Fingerprint pairing & trusted list | Connect · Settings | ✅ | ✅ | ✅ | Real Mac + automated |
 | Setup & permissions | Setup | ✅ | ✅ | ✅ | Real Mac |
 | Start at login, tray / menu bar | Settings · Setup | ✅ | ✅ | ⚠️ no tray icon | Real Mac |
@@ -331,3 +371,31 @@ go test -race .     # automated tests
 | `cmd/setup/` | Windows installer |
 | `linux/install.sh` | Linux installer |
 | `dist/` | Ready-built installers |
+
+---
+
+## FAQ
+
+**How do I share one keyboard and mouse between a Mac and a Windows PC?**
+Install FAI DeskLink on both, press **Add computer**, check that both screens show the same 6-digit code and press **Allow**. Arrange the screens in **Screens** and move the pointer across the edge. [Step-by-step guide](https://desklink.sudofaizan.me/share-keyboard-mouse-mac-windows).
+
+**Is there a free Synergy alternative?**
+Yes: FAI DeskLink is free and open source, runs on Mac, Windows and Linux, and also shares the mic, speakers and camera. [Synergy comparison](https://desklink.sudofaizan.me/synergy-alternative).
+
+**Is there a Mouse without Borders for Mac?**
+Mouse without Borders is Windows only. FAI DeskLink works between Mac, Windows and Linux. [Details](https://desklink.sudofaizan.me/mouse-without-borders-mac).
+
+**Can I use my Mac's microphone on my Windows PC, or play PC sound on my Mac's speakers?**
+Yes, from the Computers page. [How it works](https://desklink.sudofaizan.me/share-microphone-speakers-between-computers).
+
+**Does it work over the internet?**
+No. All computers must be on the same local network. That keeps it fast and private.
+
+**Which systems are supported?**
+macOS 12 Monterey or later (Intel and Apple Silicon), Windows 10 and 11 (x64 and ARM), Linux (x64 and ARM).
+
+---
+
+## License
+
+[MIT](LICENSE) © Muhammad Faizan (FAI). Developed by [Muhammad Faizan](https://www.sudofaizan.me).
