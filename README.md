@@ -14,7 +14,7 @@ Click a file to download it directly.
 
 | System | Download | Size |
 |---|---|---|
-| **Mac** (Intel and Apple Silicon, macOS 11+) | [⬇ FAI-DeskLink-macOS.dmg](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg) | 7.5 MB |
+| **Mac** (Intel and Apple Silicon, macOS 11+) | [⬇ FAI-DeskLink-macOS.dmg](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg) | 7.6 MB |
 | **Windows** (Intel / AMD, Windows 10/11) | [⬇ FAI-DeskLink-Setup-x64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe) | 22 MB |
 | **Windows on ARM** | [⬇ FAI-DeskLink-Setup-arm64.exe](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe) | 20 MB |
 | **Linux** (Intel / AMD) | [⬇ FAI-DeskLink-Linux-x64.run](https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run) | 3.4 MB |
@@ -27,6 +27,8 @@ More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt)
 ### New in 2.1.1
 - **Mac: Local Network fixed.** DeskLink now asks macOS for Local Network access as soon as it opens (macOS 15 Sequoia and later), shows whether it is really allowed on the **Setup** tab, and opens the right page in System Settings if it was turned off.
 - **Mac: firewall check (macOS 11 and later, including 13 Ventura).** If the macOS firewall would block your other computers, the Setup tab shows a **Firewall → Allow** button that adds DeskLink to the firewall (asks for your Mac password once).
+- **Windows: if the Mac can't find the PC:** set the network to *Private* (Settings → Network & internet → your network) and tick FAI DeskLink for *Private* in Windows Security → Firewall & network protection → Allow an app through firewall.
+- **macOS 13 Ventura:** there is no Local Network setting on macOS 13 (it starts with macOS 15); if linking fails, check System Settings → Network → Firewall → Options and set FAI DeskLink to *Allow incoming connections*.
 
 ### New in 2.1.0
 - **No Host / Client choice any more.** Enter the same passphrase on each computer and press **Connect**: they find each other.
