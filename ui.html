@@ -310,6 +310,7 @@ input[type=range]{accent-color:var(--a2)}
 .fitem{border-radius:6px;border:1.5px solid var(--bd2);background:var(--card2)}
 #err{border-radius:4px;background:var(--err);box-shadow:none}
 .note{border-radius:4px;border-left:4px solid var(--a2)}
+.note.warn{border-left-color:var(--a1);color:var(--tx)}
 .welcome{background:var(--ink);color:var(--paper);border-radius:6px;box-shadow:var(--hard)}
 pre,#ips span,.mono{border-radius:4px}
 .tile{border-radius:4px;background:var(--ink);color:var(--paper);box-shadow:none}.tile.me{background:var(--a2);color:#141210}
@@ -360,7 +361,7 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
    <div class="sw"><div class="t"><b>Share clipboard</b><span>Copy on one computer, paste on another</span></div><input type="checkbox" id="devClip" onchange="shareSet({noClip:!this.checked})"></div>
   </div>
   <div class="card rt hide" id="routeCard">
-   <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Where the pointer and typing go</h3>
+   <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></span>Mouse on one computer, keyboard on another</h3><p class="hint" style="margin:-4px 0 10px">Send the mouse to one computer and the typing to another. “Keyboard follows the mouse” puts them back together.</p>
    <div class="list" id="routeList"></div>
    <div class="sw"><div class="t"><b>Keyboard follows the mouse</b><span>Off: one computer gets all typing, wherever the pointer is</span></div><input type="checkbox" id="kbdFollow" onchange="route(this.checked?'follow':'kbd',this.checked?'':(S.route||{}).mouse)"></div>
   </div>
@@ -373,6 +374,13 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
  <div class="sheet">
   <div class="shead"><h3>Add a computer</h3><button class="x" onclick="closeAdd()" aria-label="Close">×</button></div>
   <div id="addBody"></div>
+ </div>
+</div>
+
+<div class="modal hide" id="updModal" onclick="if(event.target===this)laterUpd()">
+ <div class="sheet">
+  <div class="shead"><h3>Update available</h3><button class="x" onclick="laterUpd()" aria-label="Close">×</button></div>
+  <div id="updBody"></div>
  </div>
 </div>
 
@@ -401,7 +409,12 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
   <div><label class="f">Volume <span id="volv"></span></label><input type="range" id="vol" min="0" max="150" value="100" oninput="$('volv').textContent=this.value+'%'" onchange="saveMedia()"></div></div>
   <div class="sw"><div class="t"><b>Mute</b><span>Stop playing sound from other computers</span></div><input type="checkbox" id="mute" onchange="saveMedia()"></div>
   <div class="list" id="recvList"></div>
-  <p class="hint" id="vmicHint">To use the other computer's microphone <b>inside Zoom, Teams or Meet</b> here, play it into a virtual audio cable and pick that cable as the microphone in your call app: <b>Linux</b> — choose “FAI DeskLink virtual microphone” above (built in). <b>Mac</b> — install the free BlackHole. <b>Windows</b> — install the free VB-CABLE.</p></div>
+  </div>
+  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>Microphone from my other computer<span class="sp"></span><button class="mini" id="meetBtn" onclick="meetToggle()">Meeting devices off</button></h3>
+   <label class="f">Send it to</label><select id="micOut" class="wide" onchange="saveMedia()"></select>
+   <div class="note" id="micSinkNote" style="margin-top:10px"></div>
+   <p class="hint">Use the other computer's microphone <b>inside Google Meet, Zoom or Teams</b> here: send it to a virtual microphone, then pick that same virtual microphone as the mic in your call app. <b>Windows:</b> install the free <b>VB-CABLE</b> and pick <b>“CABLE Output”</b> in the call app. <b>Mac:</b> install the free <b>BlackHole 2ch</b> and pick <b>BlackHole</b>. <b>Linux:</b> built in, pick “FAI DeskLink virtual microphone”. It is never played on the speakers unless you choose that, because that is what makes your voice echo in calls.</p>
+   <p class="hint"><b>Ctrl+Alt+Shift+M</b> on the keyboard you use turns the shared microphone, speakers and camera off and on again, for example at the start and end of a meeting.</p></div>
  <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>Camera<span class="sp"></span><span class="state" id="camState">off</span></h3>
   <div class="sw first"><div class="t"><b>Show this camera on my other computers</b><span>Shows this computer's camera on the other computers. Keep this window open while sharing.</span></div><input type="checkbox" id="camShare" onchange="shareSet({camFrom:this.checked?me():\'\'})"></div>
   <label class="f">Camera</label><select id="camDev" class="wide" onchange="if($('camShare').checked){camToggle(false);camToggle(true)}"><option value="">Default camera</option></select>
@@ -459,9 +472,11 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
  </div>
  <div class="card"><h3>Approved computers</h3><div class="list" id="trustList"></div><p class="hint">Every computer you added. Removing one here is the same as Remove on the Computers page.</p></div>
  <div class="card"><h3>Updates</h3>
-  <p class="hint" style="margin:0 0 8px">Version <b id="ver"></b></p>
-  <div class="in"><input type="url" id="updUrl" placeholder="Leave empty for FAI DeskLink on GitHub" onchange="saveSettings()"><button class="mini" onclick="checkUpd()">Check</button></div>
-  <div id="updMsg" class="hint"></div></div>
+  <p class="hint" style="margin:0 0 8px">Version <b id="ver"></b> <span id="updChecked"></span></p>
+  <div id="updCard"></div>
+  <div class="in" style="margin-top:8px"><input type="url" id="updUrl" placeholder="Update feed: leave empty for FAI DeskLink on GitHub" onchange="saveSettings()"><button class="mini" onclick="checkUpd()">Check now</button></div>
+  <div id="updMsg" class="hint"></div>
+  <p class="hint">FAI DeskLink checks for a new version when it starts and every 6 hours. Updates are installed only after their SHA-256 checksum matches.</p></div>
 </div>
 
 <div class="pane" id="p-activity"><div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Activity <span class="sp"></span><button class="mini" onclick="api('openlog',{})">Open log file</button><button class="mini" onclick="diag()">Save diagnostics</button></h3><pre id="log"></pre><div class="hint" id="diagMsg"></div></div>
@@ -579,9 +594,24 @@ function renderPair(){const p=S.pairing||[],key=JSON.stringify(p);if(key===lastP
 async function untrust(n){try{await api('remove',{name:n})}catch(e){$('err').textContent=e.message}poll()}
 async function saveSettings(){const t=$('theme').value;applyTheme(t);try{await api('settings',{theme:t,trayLatency:$('trayLat').checked,updateUrl:$('updUrl').value})}catch(e){}}
 function applyTheme(t){if(t=='light'||t=='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+let updLater=null,updShow=false,updCardH='',updBodyH='';try{updLater=localStorage.getItem('fdlUpdLater')}catch(e){}
+function mb(n){return n>0?Math.max(1,Math.round(n/1048576))+' MB':'a few MB'}
+function updHTML(u,popup){const a=u.available,st=u.stage;
+ if(st&&st!='failed'){const l={download:'Downloading'+(u.pct!=null?' '+u.pct+'%':'')+'…',verify:'Checking the SHA-256 checksum…',install:'Installing the new version…',restart:'Restarting with the new version…'}[st]||'Working…';
+  return '<p style="margin:0 0 4px"><b>'+l+'</b></p><div class="bar"><i style="width:'+(st=='download'?Math.max(3,u.pct||0):100)+'%"></i></div><p class="hint">Keep this window open. The app closes and opens again by itself.</p>'}
+ if(st=='failed')return '<p class="errline" style="font-size:14px">The update did not install: '+esc(u.error||'unknown error')+'</p><p class="hint">Nothing was changed. You can try again, or download the installer and run it yourself.</p><div class="btns">'+(popup?'<button class="btn2" onclick="laterUpd()">Later</button>':'')+'<button class="btn2" onclick="manualUpd()">Download it myself</button><button class="btn1" onclick="doUpd()">Try again</button></div>';
+ if(a)return '<p style="margin:0 0 4px">Version <b>'+esc(a.latest)+'</b> is ready. You have '+esc(a.current)+'.</p>'+(a.notes?'<p class="hint">'+esc(a.notes)+'</p>':'')+'<p class="hint">Update now downloads it ('+mb(a.size)+'), checks it, installs it and restarts the app. Your settings and added computers stay as they are.</p><div class="btns">'+(popup?'<button class="btn2" onclick="laterUpd()">Later</button>':'')+'<button class="btn1" onclick="doUpd()">Update now</button></div>';
+ return '<p class="hint" style="margin:0">You have the newest version.</p>'}
+function renderUpd(s){const u=s.update||{},a=u.available,busy=u.stage&&u.stage!='failed';
+ let h=updHTML(u,false);if(h!==updCardH){updCardH=h;$('updCard').innerHTML=h}
+ $('updChecked').textContent=u.checked?'· last checked '+u.checked:'';
+ const want=busy||(u.stage=='failed'&&updShow)||(!u.stage&&a&&a.latest!==updLater);
+ if(want){updShow=true;h=updHTML(u,true);if(h!==updBodyH){updBodyH=h;$('updBody').innerHTML=h}$('updModal').classList.remove('hide')}else $('updModal').classList.add('hide')}
+function laterUpd(){const a=S&&S.update&&S.update.available;updLater=a?a.latest:'';try{localStorage.setItem('fdlUpdLater',updLater)}catch(e){}updShow=false;$('updModal').classList.add('hide')}
+async function doUpd(){updShow=true;$('updMsg').textContent='';try{await api('update/install',{})}catch(e){$('updMsg').textContent=e.message}poll()}
+async function manualUpd(){try{await api('update/manual',{})}catch(e){$('updMsg').textContent=e.message}}
 async function checkUpd(){const m=$('updMsg');m.textContent='Checking…';try{await saveSettings();const u=await (await api('update/check',{})).json();
- if(u.newer){m.innerHTML='Version <b>'+esc(u.latest)+'</b> is available. <button class="mini" onclick="getUpd()">Download and open</button>'}else m.textContent='You are up to date (version '+esc(u.current)+').'}catch(e){m.textContent=e.message}}
-async function getUpd(){const m=$('updMsg');m.textContent='Downloading…';try{const p=await (await api('update/get',{})).text();m.textContent='Downloaded and verified: '+p+'. Run the installer to finish.'}catch(e){m.textContent=e.message}}
+ if(u.newer){updLater=null;try{localStorage.removeItem('fdlUpdLater')}catch(e){}m.textContent=''}else m.textContent='You are up to date (version '+esc(u.current)+').';poll()}catch(e){m.textContent=e.message}}
 async function diag(){try{const p=await (await api('diag',{})).text();$('diagMsg').textContent='Saved: '+p}catch(e){$('diagMsg').textContent=e.message}}
 
 function others(){return ((S&&S.devices)||[]).filter(n=>n!=me())}
@@ -669,7 +699,7 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
  if(curTab=='settings'){
  $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
  $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.sure){untrust(b.dataset.n);return}b.dataset.sure=1;b.textContent='Click again to remove'})}
- hero(s);renderPair();renderIncoming();renderAddState();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
+ hero(s);renderUpd(s);renderPair();renderIncoming();renderAddState();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
  $('log').textContent=(s.logs||[]).slice().reverse().join('\n')||'Nothing yet.'}catch(e){}}
 $('name').addEventListener('input',()=>render());
 window.addEventListener('resize',()=>render());
@@ -683,6 +713,7 @@ function fillSel(sel,list,first){const k=JSON.stringify([list,first]);if(sel.dat
 function setState(el,on,err){el.textContent=err?'problem':on?'live':'off';el.className='state'+(err?' bad':on?' on':'')}
 async function pollMedia(){try{M=await (await api('media')).json()}catch(e){return}
  const c=M.cfg||{},mac=S&&S.os=='darwin';
+ renderMicOut(c);
  if(!mediaInit){$('micDev').dataset.want=c.micDev||'';$('sysDev').dataset.want=c.sysDev||'';$('outDev').dataset.want=c.outDev||''}
  fillSel($('micDev'),M.inputs,'Default microphone');
  fillSel($('sysDev'),M.inputs,mac?'Choose a loopback device (e.g. BlackHole)…':'This computer\'s sound (what the speakers play)');
@@ -695,7 +726,16 @@ async function pollMedia(){try{M=await (await api('media')).json()}catch(e){retu
  $('loopNote').textContent=M.loopNote||'';$('loopNote').classList.toggle('hide',!M.loopNote);
  $('recvList').innerHTML=(M.recv||[]).map(r=>'<div class="li"><span class="tag '+(r.kind=='mic'?'k':'m')+'">'+(r.kind=='mic'?'MIC':'SOUND')+'</span><span>'+esc(r.from)+'</span><span class="sp"></span><div class="meter" style="width:120px;margin:0"><i style="width:'+Math.min(100,Math.round(r.level*140))+'%"></i></div></div>').join('')||'<p class="hint" style="margin:0">Nothing is playing from other computers right now.</p>';
  renderCams()}
-async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value};
+function renderMicOut(c){const sel=$('micOut'),outs=M.outputs||[],k=JSON.stringify(outs);
+ if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML='<option value="">Virtual microphone (automatic)</option>'+outs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name||d.id)+'</option>').join('')+'<option value="speakers">Speakers (only to listen, echoes in calls)</option><option value="off">Nowhere</option>'}
+ if(document.activeElement!==sel)sel.value=c.micOut||'';
+ const n=$('micSinkNote'),win=S&&S.os=='windows',mac=S&&S.os=='darwin';
+ if(M.micSink){n.className='note';n.innerHTML='Microphone from the other computer goes to <b>'+esc(M.micSink)+'</b>.'+(M.micSink=='speakers'?' Turn this off for calls: it echoes.':' In your call app pick the matching microphone'+(win?' (<b>CABLE Output</b>)':'')+'.')}
+ else if((c.micOut||'')=='off'){n.className='note';n.textContent='A microphone from another computer is not used here.'}
+ else{n.className='note warn';n.innerHTML='No virtual microphone found. Install the free '+(win?'<b>VB-CABLE</b> (vb-audio.com/Cable)':mac?'<b>BlackHole 2ch</b> (existential.audio/blackhole)':'virtual microphone')+', then open this page again. Until then the other computer\'s microphone is not played here, so it cannot echo.'}
+ const sh=(S&&S.shared)||{},on=!!(sh.micFrom||sh.soundTo||sh.camFrom);$('meetBtn').textContent=on?'Meeting devices: on (turn off)':'Meeting devices: off (turn on)'}
+async function meetToggle(){try{await api('meeting',{})}catch(e){$('err').textContent=e.message}setTimeout(()=>{poll();pollMedia()},400)}
+async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value,micOut:$('micOut').value};
  try{M=await (await api('media',b)).json()}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,600)}
 async function camToggle(on){$('camErr').textContent='';
  if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}

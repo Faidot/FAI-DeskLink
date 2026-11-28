@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -34,6 +35,48 @@ type MediaCfg struct {
 	OutDev  string `json:"outDev"`  // where received sound plays ("" = default speakers)
 	Mute    bool   `json:"mute"`    // do not play received sound
 	Vol     int    `json:"vol"`     // 0..150 %, 0 means 100
+	// MicOut is where a microphone received from another computer goes: "" = the virtual
+	// microphone cable if one is installed (VB-CABLE, BlackHole…), "speakers" = the speakers
+	// (only for listening; it echoes in calls), "off", or an output device ID.
+	MicOut string  `json:"micOut"`
+	Meet   Meeting `json:"meet"` // what Ctrl+Alt+Shift+M turns back on
+}
+
+// Meeting remembers whose microphone, speakers and camera the meeting shortcut switches to.
+type Meeting struct {
+	MicFrom string `json:"micFrom"`
+	SoundTo string `json:"soundTo"`
+	CamFrom string `json:"camFrom"`
+}
+
+// virtualMicNames are output devices that apps such as Google Meet see as a microphone.
+var virtualMicNames = []string{"FAI DeskLink virtual microphone", "CABLE Input", "VB-Audio", "BlackHole", "Loopback Audio", "Soundflower", "VoiceMeeter Input"}
+
+// micSink picks where a received microphone plays. ok=false: nowhere (no virtual mic, or off).
+// Never the speakers unless chosen: a remote microphone played on speakers is heard again by
+// that computer's microphone or sound capture, which is the echo users hear in calls.
+func micSink(cfg MediaCfg, outs []audioDev) (id, name string, ok bool) {
+	switch cfg.MicOut {
+	case "off":
+		return "", "", false
+	case "speakers":
+		return cfg.OutDev, "speakers", true
+	case "":
+		for _, d := range outs {
+			for _, v := range virtualMicNames {
+				if strings.Contains(strings.ToLower(d.Name), strings.ToLower(v)) {
+					return d.ID, d.Name, true
+				}
+			}
+		}
+		return "", "", false
+	}
+	for _, d := range outs {
+		if d.ID == cfg.MicOut {
+			return d.ID, d.Name, true
+		}
+	}
+	return "", "", false
 }
 
 type audioDev struct {
@@ -201,11 +244,22 @@ func mediaRecv(from string, m Msg) {
 	out := in.out
 	failed := time.Since(in.fail) < 10*time.Second
 	med.Unlock()
-	if cfg.Mute || (out == nil && failed) || !playsHere(from, m.S) {
+	dev := cfg.OutDev
+	if m.S == "mic" {
+		_, outs := devices()
+		id, _, ok := micSink(cfg, outs)
+		if !ok {
+			return // shown in the window: install a virtual microphone to use it in apps
+		}
+		dev = id
+	} else if cfg.Mute || !playsHere(from, m.S) {
+		return
+	}
+	if out == nil && failed {
 		return
 	}
 	if out == nil {
-		o, err := audio.play(cfg.OutDev)
+		o, err := audio.play(dev)
 		if err != nil {
 			eng.logf("Cannot play sound from %s: %v", from, err)
 			med.Lock()
@@ -302,7 +356,7 @@ func mediaTick() {
 	med.Lock()
 	var idle []audioOut
 	for k, in := range med.in {
-		if time.Since(in.last) > staleAt || (cfg.Mute && in.out != nil) {
+		if time.Since(in.last) > staleAt || (cfg.Mute && in.kind != "mic" && in.out != nil) {
 			if in.out != nil {
 				idle = append(idle, in.out)
 				in.out = nil
@@ -349,6 +403,7 @@ type mediaState struct {
 	Recv    []map[string]any `json:"recv"`
 	Cams    []map[string]any `json:"cams"`
 	LoopNote string        `json:"loopNote"`
+	MicSink  string        `json:"micSink"` // where a received microphone goes now ("" = nowhere)
 }
 
 var devCache struct {
@@ -369,6 +424,9 @@ func devices() (in, out []audioDev) {
 func mediaSnapshot() mediaState {
 	in, out := devices()
 	st := mediaState{Cfg: mediaCfg(), Inputs: in, Outputs: out, Linked: mediaLinked(), LoopNote: audio.loopbackNote()}
+	if _, n, ok := micSink(st.Cfg, out); ok {
+		st.MicSink = n
+	}
 	if st.Inputs == nil {
 		st.Inputs = []audioDev{}
 	}
@@ -407,10 +465,11 @@ func registerMediaAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Hand
 			}
 			cfgMu.Lock()
 			old := appCfg.Media
+			c.Meet = old.Meet // only the meeting shortcut changes this
 			appCfg.Media = c
 			saveConfig(appCfg)
 			cfgMu.Unlock()
-			if old.OutDev != c.OutDev {
+			if old.OutDev != c.OutDev || old.MicOut != c.MicOut {
 				restartPlayers()
 			}
 			go mediaTick()

@@ -541,6 +541,7 @@ var keysSent, keysGot atomic.Int64
 //	Scroll Lock            lock / unlock the cursor to the current screen
 //	Ctrl+Alt+Shift+0       jump to this computer
 //	Ctrl+Alt+Shift+1..9    jump to the 1st..9th other computer (alphabetical)
+//	Ctrl+Alt+Shift+M       meeting microphone, speakers and camera on / off
 func (h *hostState) hotkey(code int, down bool) bool {
 	if h.eaten == nil {
 		h.eaten = map[int]bool{}
@@ -564,6 +565,11 @@ func (h *hostState) hotkey(code int, down bool) bool {
 	}
 	if !(h.pressed[byName["LCtrl"]] && h.pressed[byName["LAlt"]] && h.pressed[byName["LShift"]]) {
 		return false
+	}
+	if code == byName["M"] { // meeting microphone, speakers and camera on/off
+		h.eaten[code] = true
+		go meetingToggle()
+		return true
 	}
 	for n := 0; n <= 9; n++ {
 		if code != byName[string(rune('0'+n))] {

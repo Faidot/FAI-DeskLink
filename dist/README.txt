@@ -1,4 +1,4 @@
-FAI DeskLink 2.2.0 - one keyboard and mouse for your Mac, Windows and Linux computers
+FAI DeskLink 2.4.0 - one keyboard and mouse for your Mac, Windows and Linux computers
 (formerly "FAI KM Share")
 
 Also shares: clipboard, files, microphone, speakers / computer sound, and camera.
@@ -27,6 +27,18 @@ IF THE COMPUTERS DON'T FIND EACH OTHER
  macOS 13:    there is no Local Network setting (it starts with macOS 15). Check System Settings >
               Network > Firewall > Options: FAI DeskLink = Allow incoming connections.
  macOS 15+:   System Settings > Privacy & Security > Local Network: switch FAI DeskLink on.
+
+MEETINGS (new in 2.4.0)
+ Use the other computer's microphone in Google Meet, Zoom or Teams: install a free virtual
+ microphone (Windows: VB-CABLE, pick "CABLE Output" in the call app; Mac: BlackHole 2ch; Linux:
+ built in). The shared microphone is never played on the speakers, so it does not echo.
+ Ctrl+Alt+Shift+M turns the shared microphone, speakers and camera off and on.
+
+UPDATES (new in 2.3.0)
+ FAI DeskLink checks for a new version when it starts and every 6 hours. When one is out, a popup
+ offers "Update now". It downloads the installer, checks its SHA-256 checksum, installs it and opens
+ the app again. Your settings and added computers stay. Settings > Updates has "Check now".
+ Coming from 2.2.0? Install 2.3.0 by hand once; after that it updates itself.
 
 ADD YOUR COMPUTERS (new in 2.2.0)
  1. Open FAI DeskLink on both computers (same Wi-Fi or network, version 2.2.0 on both).

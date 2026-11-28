@@ -4,7 +4,7 @@
 
 <p align="center"><b>Share one keyboard, mouse, microphone, speakers and camera between Mac, Windows and Linux computers.</b><br>
 Free, open-source software KVM with a shared clipboard and file transfer. Works over your local network, no cloud, no account.<br>
-Version 2.2.0 · formerly “FAI KM Share”</p>
+Version 2.4.0 · formerly “FAI KM Share”</p>
 
 <p align="center">
 <a href="https://desklink.sudofaizan.me"><b>Website</b></a> ·
@@ -63,7 +63,7 @@ Click a file to download it directly.
 
 More: [Install notes](dist/README.txt) · [Text test guide](dist/TEST-GUIDE.txt) · [Visual guide (HTML)](docs/fai-desklink-guide.html)
 
-> Install **2.2.0 on every computer**. *Add computer* needs 2.2.0 on both sides.
+> Install **2.4.0 on every computer**. *Add computer* needs 2.2.0 or newer on both sides. From 2.3.0 on, the app updates itself.
 
 ### “Unknown publisher” / “Apple could not verify” warning
 The downloads are not yet signed with a paid code-signing certificate, so Windows and macOS warn the first time. It is safe to continue:
@@ -71,6 +71,17 @@ The downloads are not yet signed with a paid code-signing certificate, so Window
 - **Mac:** right-click (or Control-click) *FAI DeskLink* in Applications → **Open** → **Open**. On macOS 15 and later: System Settings → Privacy & Security → scroll down → **Open Anyway**.
 
 The warnings go away for good once the builds are signed: see [docs/SIGNING.md](docs/SIGNING.md).
+
+### New in 2.4.0
+- **No more echo in calls.** A microphone from another computer is never played on the speakers any more (it was heard again by the other computer and came back as echo). It goes to a **virtual microphone** instead, which you pick as the mic in Google Meet, Zoom or Teams. Windows: install the free **VB-CABLE** and pick *CABLE Output*. Mac: install the free **BlackHole 2ch**. Linux: built in. Sound & Camera → *Microphone from my other computer* shows where it goes and lets you change it.
+- **Meeting shortcut: Ctrl+Alt+Shift+M** (or the button in Sound & Camera) turns the shared microphone, speakers and camera off, and the next press turns the same choice back on.
+- **Mouse on one computer, keyboard on another** is easier to find on the Computers page.
+
+### New in 2.3.0
+- **Updates itself.** FAI DeskLink checks for a new version when it starts and every 6 hours (it reads `dist/latest.json` on GitHub, the same file the website shows). When one is out, a popup offers **Update now** or **Later**; Settings → Updates has the same button and a **Check now**.
+- **Safe, one click.** Update now downloads the installer for your system (Mac, Windows x64/ARM, Linux x64/ARM), refuses it unless its **SHA-256** matches `latest.json`, installs it, and reopens the app. Settings and added computers stay. If anything fails nothing changes, and **Download it myself** opens the file in your browser.
+- How it installs: Windows runs `FAI-DeskLink-Setup.exe --update` (no questions, keeps your start-with-Windows and firewall choices); Mac copies the new app from the DMG over the one in Applications and keeps a copy until the swap worked; Linux runs the `.run` with `--update`.
+- **Moving from 2.2.0:** install 2.3.0 by hand once (2.2.0 can only download it). After that updates are automatic.
 
 ### New in 2.2.0
 - **Add computer.** No passphrase to type any more. Press **Add computer**, FAI DeskLink searches your network and lists every computer running it. Pick one, check that both screens show **the same 6-digit code**, press **Allow** on the other computer: done. From then on they connect by themselves whenever both are on the same network, also after a restart.

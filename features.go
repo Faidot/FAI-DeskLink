@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,9 +19,8 @@ import (
 	"time"
 )
 
-const appVersion = "2.2.0"
-
-const defaultUpdateFeed = "https://raw.githubusercontent.com/Faidot/FAI-DeskLink/main/dist/latest.json"
+// appVersion is a var so a test build can be stamped with -ldflags "-X main.appVersion=…".
+var appVersion = "2.4.0"
 
 // ---------------------------------------------------------------- profiles
 
@@ -522,110 +520,6 @@ func revealFolder(path string) {
 	default:
 		exec.Command("xdg-open", path).Start()
 	}
-}
-
-// ---------------------------------------------------------------- updates
-
-type updateInfo struct {
-	Current string `json:"current"`
-	Latest  string `json:"latest"`
-	URL     string `json:"url"`
-	SHA256  string `json:"sha256"`
-	Notes   string `json:"notes"`
-	Newer   bool   `json:"newer"`
-}
-
-func verNum(v string) []int {
-	var out []int
-	for _, p := range strings.Split(strings.TrimPrefix(v, "v"), ".") {
-		n := 0
-		fmt.Sscanf(p, "%d", &n)
-		out = append(out, n)
-	}
-	return out
-}
-
-func newerVer(a, b string) bool { // is a newer than b
-	x, y := verNum(a), verNum(b)
-	for i := 0; i < 3; i++ {
-		var xi, yi int
-		if i < len(x) {
-			xi = x[i]
-		}
-		if i < len(y) {
-			yi = y[i]
-		}
-		if xi != yi {
-			return xi > yi
-		}
-	}
-	return false
-}
-
-func checkUpdate(feed string) (updateInfo, error) {
-	u := updateInfo{Current: appVersion}
-	if feed == "" { // default: the latest release on GitHub (dist/latest.json, written by build.sh)
-		feed = defaultUpdateFeed
-	}
-	if !strings.HasPrefix(feed, "https://") {
-		return u, errors.New("set an https:// update feed address in Settings first")
-	}
-	resp, err := (&http.Client{Timeout: 10 * time.Second}).Get(feed)
-	if err != nil {
-		return u, err
-	}
-	defer resp.Body.Close()
-	var f struct {
-		Version string `json:"version"`
-		Mac     string `json:"mac"`
-		Win     string `json:"windows"`
-		SHAMac  string `json:"sha256_mac"`
-		SHAWin  string `json:"sha256_windows"`
-		Notes   string `json:"notes"`
-	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&f); err != nil {
-		return u, errors.New("update feed is not valid JSON")
-	}
-	u.Latest, u.Notes = f.Version, f.Notes
-	if runtime.GOOS == "darwin" {
-		u.URL, u.SHA256 = f.Mac, f.SHAMac
-	} else {
-		u.URL, u.SHA256 = f.Win, f.SHAWin
-	}
-	u.Newer = newerVer(f.Version, appVersion)
-	return u, nil
-}
-
-// downloadUpdate saves the installer to Downloads, verifies the checksum, and opens it.
-func downloadUpdate(u updateInfo) (string, error) {
-	if !strings.HasPrefix(u.URL, "https://") {
-		return "", errors.New("update has no https download address")
-	}
-	if len(u.SHA256) != 64 {
-		return "", errors.New("update feed has no SHA-256 checksum, refusing to install")
-	}
-	resp, err := (&http.Client{Timeout: 10 * time.Minute}).Get(u.URL)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	path := uniquePath(downloadDir(), filepath.Base(strings.Split(u.URL, "?")[0]))
-	f, err := os.Create(path)
-	if err != nil {
-		return "", err
-	}
-	h := sha256.New()
-	_, err = io.Copy(io.MultiWriter(f, h), io.LimitReader(resp.Body, 500<<20))
-	f.Close()
-	if err != nil {
-		return "", err
-	}
-	if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), u.SHA256) {
-		os.Remove(path)
-		return "", errors.New("download failed the SHA-256 check and was deleted")
-	}
-	revealFolder(path)
-	return path, nil
 }
 
 // ---------------------------------------------------------------- diagnostics bundle

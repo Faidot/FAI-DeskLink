@@ -24,7 +24,7 @@ var payload []byte
 
 const (
 	title   = "FAI DeskLink Setup"
-	version = "2.2.0"
+	version = "2.4.0"
 	mbOK    = 0x40      // information icon
 	mbErr   = 0x10      // error icon
 	mbAsk   = 0x04 | 0x20 // Yes/No + question icon
@@ -64,7 +64,10 @@ func consentDenied(cap string) bool {
 }
 
 func main() {
-	if !ask("Welcome to FAI DeskLink " + version + ".\n\n" +
+	// --update: started by the app's own updater. No questions: replace the app, keep every earlier
+	// choice (start with Windows, firewall rule, permissions), and open the new version.
+	update := len(os.Args) > 1 && os.Args[1] == "--update"
+	if !update && !ask("Welcome to FAI DeskLink " + version + ".\n\n" +
 		"Use one keyboard and mouse across your Mac, Windows and Linux computers, copy and paste between them, " +
 		"send files, and share microphones, speakers and cameras.\n\n" +
 		"Setup installs the app for your account (no administrator needed) and then asks you for each permission it needs.\n\nInstall now?") {
@@ -78,11 +81,21 @@ func main() {
 		(&http.Client{Timeout: 3 * time.Second}).Do(req)
 	}
 	time.Sleep(time.Second)
+	if update { // the window and tray are separate processes that keep KMShare.exe locked
+		run("taskkill", "/F", "/IM", "KMShare.exe")
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		msg("Cannot create "+dir+": "+err.Error(), mbErr)
 		return
 	}
-	if err := os.WriteFile(exe, payload, 0o755); err != nil {
+	var werr error
+	for i := 0; i < 20; i++ { // a closing copy can hold the file for a moment
+		if werr = os.WriteFile(exe, payload, 0o755); werr == nil {
+			break
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	if err := werr; err != nil {
 		msg("Cannot write "+exe+": "+err.Error()+"\n\nClose FAI DeskLink (tray icon → Quit completely) and run Setup again.", mbErr)
 		return
 	}
@@ -101,6 +114,10 @@ func main() {
 	setReg(`Software\Microsoft\Windows\CurrentVersion\Uninstall\KMShare`, map[string]string{
 		"DisplayName": "FAI DeskLink", "DisplayVersion": version, "Publisher": "FAI",
 		"InstallLocation": dir, "UninstallString": `"` + exe + `" --uninstall`, "DisplayIcon": exe})
+	if update {
+		exec.Command(exe).Start()
+		return
+	}
 
 	// 1. start with Windows
 	if ask("Step 1 of 3 — Start with Windows\n\nStart FAI DeskLink in the system tray when you sign in, so your computers reconnect by themselves?\n\n(Recommended.)") {

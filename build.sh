@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.2.0
+V=2.4.0
 MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
 MAC_ONLY=${MAC_ONLY:-0}   # MAC_ONLY=1 (used by CI): build only the DMG, keep the committed Windows/Linux files so latest.json matches them
 [ $MAC_ONLY = 1 ] && [ $MAC = 0 ] && { echo "MAC_ONLY=1 needs macOS"; exit 1; }
@@ -89,7 +89,9 @@ else echo "Not on macOS: kept the existing dist/FAI-DeskLink-macOS.dmg (build it
 # ---- dist/latest.json: what the website reads to show the newest version and download links
 V=$V python3 - <<'PY'
 import hashlib, json, os, time
-base = "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/"
+# FEED_BASE: download address of these files. CI sets it for test builds of a branch; the build
+# that runs after a merge to main writes main again.
+base = os.environ.get("FEED_BASE") or "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/"
 plat = {"FAI-DeskLink-macOS.dmg": "mac", "FAI-DeskLink-Setup-x64.exe": "windows_x64", "FAI-DeskLink-Setup-arm64.exe": "windows_arm64",
         "FAI-DeskLink-Linux-x64.run": "linux_x64", "FAI-DeskLink-Linux-arm64.run": "linux_arm64"}
 files = {}

@@ -2,11 +2,12 @@
 # FAI DeskLink @VERSION@ installer for Linux (x64 / arm64). Run:  bash FAI-DeskLink-Linux-x64.run
 # Installs for the current user, then asks for each permission the app needs.
 #   --uninstall   remove FAI DeskLink        --yes   answer Yes to every question
+#   --update      used by the app's own updater: replace the app, ask nothing, start it again
 set -e
 NAME="FAI DeskLink"; VER="@VERSION@"
 DIR="$HOME/.local/share/fai-desklink"; BIN="$HOME/.local/bin"; APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/256x256/apps"; AUTO="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
-YES=0; for a in "$@"; do [ "$a" = "--yes" ] && YES=1; done
+YES=0; UPDATE=0; for a in "$@"; do [ "$a" = "--yes" ] && YES=1; [ "$a" = "--update" ] && YES=1 && UPDATE=1; done
 b=$(tput bold 2>/dev/null || true); n=$(tput sgr0 2>/dev/null || true)
 say(){ printf '%s\n' "$*"; }
 ask(){ # ask "question" default(y/n)
@@ -17,6 +18,7 @@ ask(){ # ask "question" default(y/n)
 }
 root(){ if [ "$(id -u)" = 0 ]; then sh -c "$1"; elif command -v sudo >/dev/null; then sudo sh -c "$1"; elif command -v pkexec >/dev/null; then pkexec sh -c "$1"; else say "Cannot get administrator rights (no sudo/pkexec)."; return 1; fi; }
 stop_app(){ curl -s -m 3 -X POST -H 'X-KM: 1' http://127.0.0.1:24801/api/quit >/dev/null 2>&1 || wget -q -T 3 --header='X-KM: 1' --post-data= -O /dev/null http://127.0.0.1:24801/api/quit 2>/dev/null || true; sleep 1; }
+stop_all(){ stop_app; pkill -f "$DIR/fai-desklink" 2>/dev/null || true; sleep 1; } # also the window and tray
 
 if [ "$1" = "--uninstall" ]; then
   stop_app
@@ -31,7 +33,7 @@ say ""
 ask "Install $NAME for user $USER?" y || exit 0
 case "$(uname -m)" in x86_64|amd64) A=x64;; aarch64|arm64) A=arm64;; *) A=?;; esac
 say "Installing into $DIR …"
-stop_app
+if [ $UPDATE = 1 ]; then stop_all; else stop_app; fi
 mkdir -p "$DIR" "$BIN" "$APPS" "$ICONS"
 LINE=$(awk '/^__PAYLOAD__$/{print NR; exit}' "$0")
 tail -n +$((LINE+1)) "$0" | tar -xz -C "$DIR"
@@ -51,6 +53,11 @@ DESK
 command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" >/dev/null 2>&1 || true
 say "✓ Installed. Find “$NAME” in your app menu, or run: fai-desklink"
 say ""
+if [ $UPDATE = 1 ]; then # keep every earlier choice (permissions, firewall, start at login)
+  (setsid "$DIR/fai-desklink" --background >/dev/null 2>&1 &)
+  [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && (sleep 2; setsid "$DIR/fai-desklink" >/dev/null 2>&1 &)
+  exit 0
+fi
 
 say "${b}Step 1 of 4 — Keyboard & mouse permission${n}"
 say "To share this computer's keyboard and mouse, and to be controlled from another computer,"
