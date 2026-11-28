@@ -1,7 +1,7 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"io"
 	"net"
@@ -23,6 +23,9 @@ var uiHTML []byte
 
 //go:embed icon.png
 var iconPNG []byte
+
+//go:embed assets/fonts/*.woff2
+var fontFS embed.FS
 
 func cfgPath() string {
 	d, err := os.UserConfigDir()
@@ -282,6 +285,16 @@ func main() {
 	registerPairAPI(mux, guard)
 	go startPairService(appCfg.Port)
 	go mediaLoop()
+	mux.HandleFunc("/fonts/", func(w http.ResponseWriter, r *http.Request) {
+		b, err := fontFS.ReadFile("assets/fonts/" + filepath.Base(r.URL.Path))
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "font/woff2")
+		w.Header().Set("Cache-Control", "max-age=31536000")
+		w.Write(b)
+	})
 	mux.HandleFunc("/icon.png", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(iconPNG)
