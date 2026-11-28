@@ -255,7 +255,6 @@ ol.steps{padding-left:20px;font-size:13px;color:var(--tx2)}ol.steps li{margin:6p
   <button class="tab" data-t="activity" onclick="tab('activity')"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Activity</span></button>
  </nav>
  <div class="sidefoot">
-  <select id="profSel" title="Switch profile" onchange="loadProfile(this.value)"></select>
   <div class="verrow"><span>Version <b id="verSide"></b></span><button class="linkbtn" onclick="quit()" title="Stops sharing until you open the app again">Quit</button></div>
  </div>
 </aside>
@@ -376,9 +375,6 @@ ol.steps{padding-left:20px;font-size:13px;color:var(--tx2)}ol.steps li{margin:6p
   <div><label class="f">Network port</label><input type="number" id="port" value="24800"></div></div>
   <p class="hint">Clipboard, shortcuts and scrolling are shared: changing them here changes them on every linked computer right away. A new port applies after Disconnect and Connect.</p>
  </div>
- <div class="card"><h3>Profiles</h3>
-  <div class="in"><input type="text" id="profName" placeholder="Profile name, e.g. Office desk"><button class="mini" onclick="saveProfile()">Save current</button></div>
-  <div class="list" id="profList" style="margin-top:8px"></div><p class="hint">A profile remembers the role, host, passphrase, layout and options you last started with. Switch from the menu at the top.</p></div>
  <div class="card"><h3>Approved computers</h3><div class="list" id="trustList"></div><p class="hint">Every computer you added. Removing one here is the same as Remove on the Computers page.</p></div>
  <div class="card"><h3>Updates</h3>
   <p class="hint" style="margin:0 0 8px">Version <b id="ver"></b></p>
@@ -483,7 +479,7 @@ function renderFiles(){const sel=$('fileTo'),prev=sel.value,list=S.peers||[];
 ['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}));
 (()=>{const z=$('dropz');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');sendFiles(e.dataTransfer.files)}})();
 
-/* ---------- pairing, profiles, settings, updates, diagnostics ---------- */
+/* ---------- pairing, settings, updates, diagnostics ---------- */
 async function decide(name,ok){try{await api('pair',{name,ok})}catch(e){}poll()}
 let lastRoute='';
 async function route(what,to){try{await api('route',{what,to})}catch(e){$('err').textContent=e.message}setTimeout(poll,150)}
@@ -498,9 +494,6 @@ function renderPair(){const p=S.pairing||[],key=JSON.stringify(p);if(key===lastP
  '<div class="hint">Check that this matches the fingerprint on the Settings page of that computer:</div><div class="fp">'+esc(r.fp)+'</div>'+
  '<div class="btns"><button class="yes" data-i="'+i+'" data-y="1">Approve</button><button class="no" data-i="'+i+'" data-y="0">Decline</button></div></div>').join('');
  $('pairBox').querySelectorAll('button').forEach(b=>b.onclick=()=>decide(p[+b.dataset.i].name,b.dataset.y=='1'))}
-async function loadProfile(n){if(!n)return;$('err').textContent='';try{await api('profile',{action:'load',name:n});init=false}catch(e){$('err').textContent=e.message}poll()}
-async function saveProfile(){const n=$('profName').value.trim();try{await api('profile',{action:'save',name:n});$('profName').value=''}catch(e){$('err').textContent=e.message}poll()}
-async function delProfile(n){try{await api('profile',{action:'delete',name:n})}catch(e){}poll()}
 async function untrust(n){try{await api('remove',{name:n})}catch(e){$('err').textContent=e.message}poll()}
 async function saveSettings(){const t=$('theme').value;applyTheme(t);try{await api('settings',{theme:t,trayLatency:$('trayLat').checked,updateUrl:$('updUrl').value})}catch(e){}}
 function applyTheme(t){if(t=='light'||t=='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
@@ -591,10 +584,7 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
  if(!dragging){if(role=='client'&&s.remote){layout=s.remote.layout||[];peers=s.remote.peers||[];screens=s.remote.screens||{};hostLabel=s.remote.host||''}else{layout=s.config.layout||layout;peers=s.peers||[];screens=s.screens||{};hostLabel=''}render()}
  const ips=$('ips');ips.innerHTML='';(s.ips||[]).forEach(ip=>{const e=document.createElement('span');e.textContent=ip;ips.appendChild(e)});if(!(s.ips||[]).length)ips.textContent='(not connected to a network)';
  $('myfp').textContent=s.fp||'';$('ver').textContent=s.version||'';$('verSide').textContent=s.version||'';
- const ps=$('profSel'),pk=(s.profiles||[]).join('|')+'|'+(s.config.activeProfile||'');if(ps.dataset.k!==pk){ps.dataset.k=pk;ps.innerHTML='<option value="">Profile…</option>'+(s.profiles||[]).map(n=>'<option'+(n==s.config.activeProfile?' selected':'')+'>'+esc(n)+'</option>').join('')}
  if(curTab=='settings'){
- $('profList').innerHTML=(s.profiles||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'" data-a="l">Load</button><button class="mini" data-n="'+esc(n)+'" data-a="d">Delete</button></div>').join('')||'<p class="hint" style="margin:0">No saved profiles yet.</p>';
- $('profList').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a=='l'?loadProfile(b.dataset.n):delProfile(b.dataset.n));
  $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
  $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.sure){untrust(b.dataset.n);return}b.dataset.sure=1;b.textContent='Click again to remove'})}
  hero(s);renderPair();renderIncoming();renderAddState();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
