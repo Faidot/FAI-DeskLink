@@ -47,6 +47,8 @@ jobs:
       - run: ./build.sh
         env:
           MAC_ONLY: '1'   # only the DMG; the Windows/Linux installers in dist/ stay as committed
+          # a test build of a branch links its own files, so the in-app update can be tried before merging
+          FEED_BASE: ${{ github.ref_name != 'main' && format('https://github.com/{0}/raw/{1}/dist/', github.repository, github.ref_name) || '' }}
       - name: Check DMG
         run: |
           hdiutil attach -nobrowse -readonly -mountpoint /tmp/dl dist/FAI-DeskLink-macOS.dmg
