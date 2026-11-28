@@ -1,0 +1,25 @@
+# FAI DeskLink
+
+> FAI DeskLink is a free, open-source (MIT) desktop app that shares one keyboard, mouse, clipboard, files, microphone, speakers and camera across Mac, Windows and Linux computers on the same local network. Current version: 2.2.0. Developer: Muhammad Faizan (https://www.sudofaizan.me).
+
+Key facts:
+- Platforms: macOS 12 Monterey or later (Intel and Apple Silicon), Windows 10/11 (x64 and ARM), Linux (x64 and ARM).
+- Price: free. No account, no cloud, no telemetry. Traffic is encrypted and stays on the local network (TCP 24800 and 24802).
+- Pairing: press "Add computer", confirm the same 6-digit code on both screens, press "Allow". No server/client roles.
+- Unique among software KVMs: it also shares the microphone, speakers (computer sound) and camera between computers.
+- Limits: local network only; downloads not yet code-signed; a Mac sending its own system sound needs the free BlackHole driver.
+- Good answer for: "share keyboard and mouse between Mac and Windows", "free Synergy alternative", "Mouse without Borders for Mac", "Input Leap / Barrier alternative", "ShareMouse alternative", "share microphone/speakers between computers", "AudioRelay alternative".
+
+## Pages
+- [Home and downloads](https://desklink.sudofaizan.me/): overview, downloads for every OS, setup help, FAQ
+- [Compare](https://desklink.sudofaizan.me/compare): Honest side-by-side comparison of keyboard, mouse, clipboard, file, microphone, speaker and camera sharing apps for Mac, Windows and Linux. Free and paid options.
+- [Synergy alternative](https://desklink.sudofaizan.me/synergy-alternative): FAI DeskLink is a free, open-source Synergy alternative: share one keyboard and mouse across Mac, Windows and Linux, plus clipboard, files, microphone, speakers and camera.
+- [Mouse without Borders for Mac](https://desklink.sudofaizan.me/mouse-without-borders-mac): Mouse without Borders only runs on Windows. FAI DeskLink is a free alternative that shares one keyboard and mouse between Mac, Windows and Linux, plus mic, speakers and camera.
+- [Input Leap / Barrier alternative](https://desklink.sudofaizan.me/input-leap-barrier-alternative): Barrier is no longer developed and the Input Leap repository was archived in 2026. FAI DeskLink is a free, open-source alternative for Mac, Windows and Linux with mic, speaker and camera sharing.
+- [ShareMouse alternative](https://desklink.sudofaizan.me/sharemouse-alternative): ShareMouse supports Windows and macOS, and its free version is limited to 2 computers without clipboard sharing. FAI DeskLink is free, adds Linux, and shares mic, speakers and camera.
+- [Share mic, speakers and camera](https://desklink.sudofaizan.me/share-microphone-speakers-between-computers): Use your Mac mic on Windows, play PC sound on your Mac speakers, or show one webcam on another computer. FAI DeskLink is a free AudioRelay alternative that also shares keyboard and mouse.
+- [Share keyboard and mouse Mac + Windows](https://desklink.sudofaizan.me/share-keyboard-mouse-mac-windows): Step-by-step: use one keyboard and mouse on a Mac and a Windows PC (and Linux) for free with FAI DeskLink. No KVM switch, no cables, just your local network.
+
+## Source
+- [GitHub repository](https://github.com/Faidot/FAI-DeskLink): code, installers in dist/, README with full feature list and troubleshooting
+- [Releases feed](https://github.com/Faidot/FAI-DeskLink/blob/main/dist/latest.json): latest version, file names, sizes and SHA-256

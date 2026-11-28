@@ -1,25 +1,154 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share Keyboard, Mouse &amp; Mic Across Mac, Windows, Linux | FAI DeskLink</title>
+<meta name="description" content="Free, open-source app that shares one keyboard, mouse, microphone, speakers and camera across your Mac, Windows and Linux computers over the local network. A free Synergy alternative.">
+<meta name="keywords" content="share keyboard and mouse between Mac and Windows, software KVM, one keyboard and mouse multiple computers, share microphone between computers, share speakers between computers, use Mac mic on Windows, Synergy alternative, Mouse without Borders for Mac, Input Leap alternative, Barrier alternative, ShareMouse alternative, AudioRelay alternative, Deskflow alternative, free KVM software, open source KVM">
+<meta name="author" content="Muhammad Faizan">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://desklink.sudofaizan.me/">
+<link rel="author" href="https://www.sudofaizan.me">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
+<meta name="theme-color" content="#EFEBE3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FAI DeskLink">
+<meta property="og:url" content="https://desklink.sudofaizan.me/">
+<meta property="og:title" content="FAI DeskLink: one keyboard, mouse, mic and speakers for every computer">
+<meta property="og:description" content="Free and open source. Share one keyboard, mouse, microphone, speakers and camera across Mac, Windows and Linux on your local network.">
+<meta property="og:image" content="https://desklink.sudofaizan.me/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FAI DeskLink: One keyboard. Every computer.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FAI DeskLink: one keyboard, mouse, mic and speakers for every computer">
+<meta name="twitter:description" content="Free, open-source keyboard, mouse, mic, speaker and camera sharing for Mac, Windows and Linux.">
+<meta name="twitter:image" content="https://desklink.sudofaizan.me/og-image.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://desklink.sudofaizan.me/#website",
+   "url": "https://desklink.sudofaizan.me/",
+   "name": "FAI DeskLink",
+   "inLanguage": "en"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://www.sudofaizan.me/#person",
+   "name": "Muhammad Faizan",
+   "url": "https://www.sudofaizan.me"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://desklink.sudofaizan.me/#app",
+   "name": "FAI DeskLink",
+   "alternateName": [
+    "DeskLink",
+    "FAI KM Share"
+   ],
+   "description": "Free, open-source app that shares one keyboard, mouse, microphone, speakers and camera across Mac, Windows and Linux computers over the local network.",
+   "applicationCategory": "UtilitiesApplication",
+   "applicationSubCategory": "Software KVM",
+   "operatingSystem": "macOS 12+, Windows 10, Windows 11, Linux",
+   "softwareVersion": "2.2.0",
+   "url": "https://desklink.sudofaizan.me/",
+   "downloadUrl": "https://github.com/Faidot/FAI-DeskLink/tree/main/dist",
+   "installUrl": "https://desklink.sudofaizan.me/#download",
+   "codeRepository": "https://github.com/Faidot/FAI-DeskLink",
+   "image": "https://desklink.sudofaizan.me/og-image.png",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "author": {
+    "@id": "https://www.sudofaizan.me/#person"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "FAI",
+    "url": "https://desklink.sudofaizan.me/"
+   },
+   "featureList": [
+    "Share one keyboard and mouse across computers",
+    "Shared clipboard and file transfer",
+    "Share a microphone between computers",
+    "Play every computer's sound on one set of speakers",
+    "Share a webcam between computers",
+    "Add computer pairing with a 6-digit code",
+    "Encrypted, local network only"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://desklink.sudofaizan.me/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is it safe?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The code is open source, so anyone can read it. Computers only link after you check that both screens show the same 6-digit code and press Allow. Traffic is encrypted and stays on your local network."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it need internet?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It works over your local network. You only need internet to download the installer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which OS versions?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "macOS 12 or later, Windows on x64 and ARM, and Linux on x64 and ARM."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Free forever, with the source on GitHub under the MIT licence."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I share a microphone or speakers between a Mac and a PC?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Pick whose microphone, speakers and camera to use on the Computers page. A Mac sending its own system sound needs a free loopback driver such as BlackHole."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How is it different from Synergy, Mouse without Borders or Input Leap?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Those share the keyboard, mouse and clipboard. FAI DeskLink also shares the microphone, speakers and camera, works on Mac, Windows and Linux, and is free. See the comparison page for details."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <script src="./release.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<title>FAI DeskLink — One keyboard. Every computer.</title>
-<meta name="description" content="FAI DeskLink is a free, open-source app that shares one keyboard, mouse, microphone, speakers and camera across Windows, macOS and Linux computers over your local network.">
-<meta name="author" content="Muhammad Faizan">
-<link rel="author" href="https://www.sudofaizan.me">
-<meta name="theme-color" content="#EFEBE3">
-<meta property="og:type" content="website">
-<meta property="og:title" content="FAI DeskLink — One keyboard. Every computer.">
-<meta property="og:description" content="Share one keyboard, mouse, mic, speakers and camera across Windows, macOS and Linux. Free and open source.">
-<meta property="og:image" content="og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -54,6 +183,7 @@ summary::-webkit-details-marker{display:none}
       <a href="#features" style="text-decoration:none" style-hover="text-decoration:underline">Features</a>
       <a href="#setup" style="text-decoration:none" style-hover="text-decoration:underline">Setup</a>
       <a href="#faq" style="text-decoration:none" style-hover="text-decoration:underline">FAQ</a>
+      <a href="/compare" style="text-decoration:none" style-hover="text-decoration:underline">Compare</a>
     </nav>
   </div>
 </header>
@@ -222,7 +352,7 @@ summary::-webkit-details-marker{display:none}
     </article>
     <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
       <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/key-round.svg) center/contain no-repeat"></span>
-      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">No Host/Client setup</h3><p style="margin:0;color:var(--muted)">Type the same passphrase on each PC. There are no roles to assign.</p></div>
+      <div><h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.03em;line-height:1.15">No Host/Client setup</h3><p style="margin:0;color:var(--muted)">Press Add computer and confirm a 6-digit code. There are no roles to assign.</p></div>
     </article>
     <article data-reveal style="display:flex;gap:18px;padding:26px 0;border-top:1.5px solid var(--ink)">
       <span aria-hidden="true" style="flex:none;margin-top:4px;display:block;width:28px;height:28px;background:var(--ink);mask:url(icons/refresh-cw.svg) center/contain no-repeat"></span>
@@ -262,8 +392,8 @@ summary::-webkit-details-marker{display:none}
           <div style="height:32px;border:1.5px solid var(--ink);display:flex;align-items:center;padding:0 8px;font-family:'IBM Plex Mono',monospace;font-size:15px"><span data-anim="type" style="display:inline-block;overflow:hidden;white-space:nowrap;width:9ch">•••••••••</span><span data-anim="caret" style="width:2px;height:16px;background:var(--accent)"></span></div>
         </div>
       </div>
-      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Type the same passphrase</h3>
-      <p style="margin:0;color:var(--muted)">Use one passphrase everywhere. That is the whole pairing step.</p>
+      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Press Add computer</h3>
+      <p style="margin:0;color:var(--muted)">Pick the other computer and check both screens show the same 6-digit code.</p>
     </li>
     <li data-reveal style="padding:0 clamp(16px,2.5vw,32px);border-left:1.5px solid var(--ink)">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
@@ -273,8 +403,8 @@ summary::-webkit-details-marker{display:none}
           <div style="position:relative;display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px"><span style="display:block;width:17px;height:17px;background:currentColor;mask:url(icons/link.svg) center/contain no-repeat"></span>Connect</div>
         </div>
       </div>
-      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Press Connect</h3>
-      <p style="margin:0;color:var(--muted)">The computers find each other on your network and link up.</p>
+      <h3 style="margin:24px 0 6px;font-size:26px;letter-spacing:-0.03em;line-height:1.1">Press Allow</h3>
+      <p style="margin:0;color:var(--muted)">They link up, and reconnect by themselves after every restart.</p>
     </li>
   </ol>
 </section>
@@ -312,7 +442,7 @@ summary::-webkit-details-marker{display:none}
   <div style="max-width:1240px;margin:0 auto;padding:clamp(48px,8vw,104px) clamp(18px,4vw,40px);display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-end">
     <div style="flex:1.5 1 420px;min-width:0">
       <p style="margin:0 0 20px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.04em">05 — Open source</p>
-      <h2 id="os-h" style="margin:0;font-size:clamp(44px,8.5vw,116px);letter-spacing:-0.05em;line-height:.9;font-weight:800">Free forever.<br>MIT-style open source.</h2>
+      <h2 id="os-h" style="margin:0;font-size:clamp(44px,8.5vw,116px);letter-spacing:-0.05em;line-height:.9;font-weight:800">Free forever.<br>MIT open source.</h2>
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:36px">
         <a href="{{ repoUrl }}" style="display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:3px;background:#141210;color:#EFEBE3;font-weight:700;text-decoration:none;transition:transform .15s" style-hover="transform:translate(-2px,-2px)"><span aria-hidden="true" style="display:block;width:18px;height:18px;background:currentColor;mask:url(icons/git-pull-request.svg) center/contain no-repeat"></span>Contribute</a>
         <a href="{{ issuesUrl }}" style="display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:3px;border:1.5px solid #141210;color:#141210;font-weight:700;text-decoration:none" style-hover="background:#141210;color:#EFEBE3"><span aria-hidden="true" style="display:block;width:18px;height:18px;background:currentColor;mask:url(icons/bug.svg) center/contain no-repeat"></span>Report an issue</a>
@@ -323,7 +453,7 @@ summary::-webkit-details-marker{display:none}
       <p style="margin:14px 0 18px;font-size:16px;color:#C9C2B8">One keyboard, mouse, microphone, speakers and camera for several computers on your local network.</p>
       <div style="display:flex;flex-wrap:wrap;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#C9C2B8">
         <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/star.svg) center/contain no-repeat"></span><span>{{ starLabel }}</span></span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/scale.svg) center/contain no-repeat"></span>MIT-style</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/scale.svg) center/contain no-repeat"></span>MIT licence</span>
         <span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:block;width:14px;height:14px;background:currentColor;mask:url(icons/tag.svg) center/contain no-repeat"></span>v{{ version }}</span>
       </div>
     </a>
@@ -339,7 +469,7 @@ summary::-webkit-details-marker{display:none}
     <div style="flex:2 1 420px;min-width:0;border-top:1.5px solid var(--ink)">
       <details style="border-bottom:1.5px solid var(--ink)">
         <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Is it safe?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
-        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">The code is open source, so anyone can read it. Computers only link when they share the same passphrase, and everything stays on your local network.</p>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">The code is open source, so anyone can read it. Computers only link after you check that both screens show the same 6-digit code and press Allow. Traffic is encrypted and stays on your local network.</p>
       </details>
       <details style="border-bottom:1.5px solid var(--ink)">
         <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Does it need internet?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
@@ -351,7 +481,15 @@ summary::-webkit-details-marker{display:none}
       </details>
       <details style="border-bottom:1.5px solid var(--ink)">
         <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Is it free?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
-        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">Yes. Free forever, with the source on GitHub under an MIT-style licence.</p>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">Yes. Free forever, with the source on GitHub under the MIT licence.</p>
+      </details>
+      <details style="border-bottom:1.5px solid var(--ink)">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">Can I share a microphone or speakers between a Mac and a PC?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">Yes. Pick whose microphone, speakers and camera to use on the Computers page. A Mac sending its own system sound needs a free loopback driver such as BlackHole.</p>
+      </details>
+      <details style="border-bottom:1.5px solid var(--ink)">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-0.03em">How is it different from Synergy, Mouse without Borders or Input Leap?<span aria-hidden="true" style="flex:none;display:block;width:22px;height:22px;transition:transform .2s;background:var(--ink);mask:url(icons/plus.svg) center/contain no-repeat"></span></summary>
+        <p style="margin:0;padding:0 40px 24px 0;color:var(--muted);max-width:640px">Those share the keyboard, mouse and clipboard. FAI DeskLink also shares the microphone, speakers and camera, works on Mac, Windows and Linux, and is free. See the <a href="/compare">full comparison</a>.</p>
       </details>
     </div>
   </div>
@@ -380,6 +518,7 @@ summary::-webkit-details-marker{display:none}
         <a href="#how" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">How it works</a>
         <a href="#setup" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Setup help</a>
         <a href="#faq" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">FAQ</a>
+        <a href="/compare" style="color:var(--bg);text-decoration:none;min-height:32px;display:inline-flex;align-items:center" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Compare alternatives</a>
       </nav>
       <nav aria-label="Project" style="flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:17px">
         <h3 style="margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:var(--bg);display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:8px;height:8px;background:var(--accent)"></span>Project</h3>
@@ -396,7 +535,7 @@ summary::-webkit-details-marker{display:none}
     </div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;margin-top:clamp(40px,6vw,72px);padding-top:16px;border-top:1.5px solid var(--bg);font-family:'IBM Plex Mono',monospace;font-size:13px">
       <p style="margin:0">Developed by <a href="https://www.sudofaizan.me" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-decoration-color:var(--accent)">Muhammad Faizan</a> · Powered by FAI</p>
-      <p style="margin:0">v{{ version }} · MIT-style licence</p>
+      <p style="margin:0">v{{ version }} · MIT licence</p>
       <a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--bg);text-decoration:none" style-hover="text-decoration:underline;text-decoration-color:var(--accent)">Back to top<span aria-hidden="true" style="display:block;width:15px;height:15px;background:currentColor;mask:url(icons/arrow-up.svg) center/contain no-repeat"></span></a>
     </div>
     <div aria-hidden="true" style="margin-top:clamp(24px,4vw,48px);font-size:clamp(52px,15.5vw,236px);font-weight:800;letter-spacing:-0.06em;line-height:.78;white-space:nowrap;transform:translateY(8%)">FAI <span style="color:var(--accent)">DeskLink</span></div>
@@ -528,7 +667,7 @@ class Component extends DCLogic {
       repoUrl: base, distUrl: base + '/tree/main/dist', downloadUrl: os === 'Windows' ? raw + fname('windows_x64', 'FAI-DeskLink-Setup-x64.exe') : os === 'Linux' ? raw + fname('linux_x64', 'FAI-DeskLink-Linux-x64.run') : raw + fname('mac', 'FAI-DeskLink-macOS.dmg'),
       dmgUrl: raw + fname('mac', 'FAI-DeskLink-macOS.dmg'), winX64Url: raw + fname('windows_x64', 'FAI-DeskLink-Setup-x64.exe'), winArmUrl: raw + fname('windows_arm64', 'FAI-DeskLink-Setup-arm64.exe'),
       linX64Url: raw + fname('linux_x64', 'FAI-DeskLink-Linux-x64.run'), linArmUrl: raw + fname('linux_arm64', 'FAI-DeskLink-Linux-arm64.run'),
-      issuesUrl: base + '/issues/new', licenseUrl: base + '#readme',
+      issuesUrl: base + '/issues/new', licenseUrl: base + '/blob/main/LICENSE',
       macSelected: mac, winSelected: !mac, macTabIndex: mac ? 0 : -1, winTabIndex: mac ? -1 : 0,
       activeTabId: mac ? 'tab-mac' : 'tab-win',
       macBg: mac ? on : off, macFg: mac ? onFg : offFg, winBg: mac ? off : on, winFg: mac ? offFg : onFg,

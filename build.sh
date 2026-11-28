@@ -63,7 +63,7 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleName</key><string>FAI DeskLink</string><key>CFBundleDisplayName</key><string>FAI DeskLink</string>
 <key>CFBundleIdentifier</key><string>com.terafort.kmshare</string><key>CFBundleExecutable</key><string>KMShare</string>
 <key>CFBundlePackageType</key><string>APPL</string><key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleVersion</key><string>$V</string>
-<key>CFBundleShortVersionString</key><string>$V</string><key>LSMinimumSystemVersion</key><string>11.0</string>
+<key>CFBundleShortVersionString</key><string>$V</string><key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict><key>NSHighResolutionCapable</key><true/><key>NSHumanReadableCopyright</key><string>Copyright © FAI</string>
 <key>NSMicrophoneUsageDescription</key><string>FAI DeskLink sends your microphone to your other computer when you turn on "Share my microphone".</string>
 <key>NSCameraUsageDescription</key><string>FAI DeskLink shows your camera on your other computer when you turn on "Share my camera".</string>
