@@ -42,6 +42,7 @@ func loadConfig() Config {
 		json.Unmarshal(b, &c)
 	}
 	migrateShared(&c)
+	migrateKey(&c)
 	return c
 }
 
@@ -149,6 +150,7 @@ func keepPersistent(c *Config, old Config) {
 	c.ID, c.Trusted, c.Pins, c.Profiles, c.ActiveProf, c.Blocked, c.Seen = old.ID, old.Trusted, old.Pins, old.Profiles, old.ActiveProf, old.Blocked, old.Seen
 	c.Theme, c.TrayLatency, c.UpdateURL = old.Theme, old.TrayLatency, old.UpdateURL
 	c.Media, c.SetupDone, c.Shared = old.Media, old.SetupDone, old.Shared
+	c.KeySet, c.GuideDone = old.KeySet, old.GuideDone
 }
 
 func freshProcessHasPermission() bool {
@@ -284,6 +286,8 @@ func main() {
 			if len(c.Pass) < 4 {
 				c.Pass = newGroupKey()
 			}
+		} else if c.Pass = strings.TrimSpace(c.Pass); c.Pass != appCfg.Pass {
+			c.KeySet = true // typed in Settings
 		}
 		cfgMu.Unlock()
 		if err := startLink(c); err != nil {
@@ -325,6 +329,7 @@ func main() {
 	registerVcamAPI(mux, guard)
 	registerLinkAPI(mux, guard)
 	registerPairAPI(mux, guard)
+	registerGroupKeyAPI(mux, guard)
 	go startPairService(appCfg.Port)
 	go mediaLoop()
 	mux.HandleFunc("/fonts/", func(w http.ResponseWriter, r *http.Request) {

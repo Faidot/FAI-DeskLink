@@ -40,8 +40,10 @@ type Config struct {
 	NoAutoSwap   bool               `json:"noAutoSwap"` // keep Ctrl as Ctrl between Mac and Windows
 	Media        MediaCfg           `json:"media"`      // sound, microphone and camera sharing
 	SetupDone    bool               `json:"setupDone,omitempty"`
-	Shared       Shared             `json:"shared"` // the same on every linked computer
-	OS           string             `json:"-"`      // tests only: pretend to be this OS
+	KeySet       bool               `json:"keySet,omitempty"`    // the person set (or confirmed) the group key (2.6.6+)
+	GuideDone    bool               `json:"guideDone,omitempty"` // the welcome guide was shown
+	Shared       Shared             `json:"shared"`              // the same on every linked computer
+	OS           string             `json:"-"`                   // tests only: pretend to be this OS
 }
 
 // Cell places one screen on the layout grid ("@host" is the host computer itself).
