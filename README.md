@@ -72,6 +72,12 @@ The downloads are not yet signed with a paid code-signing certificate, so Window
 
 The warnings go away for good once the builds are signed: see [docs/SIGNING.md](docs/SIGNING.md).
 
+### New in 2.6.6
+- **Group key.** Set one key, the same on every computer you want together. *Add computer* asks you to check it first, then lists **only the computers with your key**, so other people's computers on the office network stay out of the list. **Show all** still lists the others (marked *Different key* or *Older version*), and **Add by IP address** still works.
+- **Welcome guide.** On first start a 6-step guide explains the app and asks for the group key (Generate makes a strong one that is easy to type: `k7m2-q9xp-4hta-wz3e`). Open it again any time from **Guide** in the sidebar. The key is also in **Settings → Group key** (Show, Copy, Generate, Save).
+- **The key never leaves the computer.** The search sends a fresh random challenge; a computer with the key answers with an HMAC proof over that challenge and its own nonce (key derived with PBKDF2, 100,000 rounds). No fixed group ID is broadcast, so groups cannot be tracked. Pairing still needs the 6-digit code and **Allow**.
+- **Upgrading:** computers already added to each other keep their shared key and are counted as set. A computer with no added computers is asked to set a key. When two computers with different keys are added anyway, a key a person set beats one the app made, otherwise the bigger group keeps its key.
+
 ### New in 2.5.0
 - **Your other computer works like a plug-in webcam and microphone.** The computer whose microphone or camera you share now keeps it **switched off** (no camera light, no mic indicator) until another computer actually uses it, and switches it off again a few seconds after.
   - **Microphone:** on Windows it switches on while **any app** records from the virtual microphone (Meet, Zoom, Teams, Discord, OBS, Sound Recorder…), and off when the app stops. Linux works the same with its built-in virtual microphone. On a Mac it cannot see that yet, so a Mac using another computer's mic keeps asking for it, as before.

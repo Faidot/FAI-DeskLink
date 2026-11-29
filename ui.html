@@ -319,6 +319,40 @@ pre,#ips span,.mono{border-radius:4px}
 .perm .pi{border-radius:4px}
 .bar i,.meter i{background:var(--a2)}
 details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-color:var(--a2);text-underline-offset:3px}
+
+/* ---- group key + welcome guide (2.6.6) ---- */
+.keybox{display:flex;flex-direction:column;gap:8px;margin:6px 0 2px}
+.keybox .in{display:flex;gap:6px}.keybox .in input{flex:1;font-family:"IBM Plex Mono",monospace;letter-spacing:.04em}
+.keystr{display:flex;align-items:center;gap:8px;font:500 11.5px "IBM Plex Mono",monospace;color:var(--tx2)}
+.keystr .bar{flex:1;height:6px;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;background:var(--card2)}
+.keystr .bar i{display:block;height:100%;width:0;transition:width .25s,background .25s}
+.keystr.w .bar i{width:25%;background:var(--err)}.keystr.m .bar i{width:60%;background:var(--warn)}.keystr.s .bar i{width:100%;background:var(--ok)}
+.keyshow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card)}
+.keyshow .k{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px "IBM Plex Mono",monospace;letter-spacing:.08em;-webkit-user-select:text;user-select:text}
+.keyshow svg,.kbanner svg{width:22px;height:22px;fill:none;stroke:var(--a2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.grouptag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;font:500 10.5px "IBM Plex Mono",monospace;text-transform:uppercase;border:1.5px solid var(--bd2);color:var(--tx2)}
+.grouptag.same{background:var(--a2);color:#141210;border-color:var(--ink)}.grouptag.other{color:var(--a1);border-color:var(--a1)}
+.morebar{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:12.5px;color:var(--tx2)}.morebar .sp{flex:1}
+.fitem.dim{opacity:.85;border-style:dashed}
+.warnline{font-size:12.5px;color:var(--a1);font-weight:600;margin-top:6px}
+.kbanner{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);box-shadow:var(--hard)}
+.kbanner .t{flex:1}.kbanner b{display:block;font-size:15px;font-weight:800}.kbanner span{font-size:12.5px;color:var(--tx2)}
+.guide{width:min(620px,100%)}
+.gdots{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}.gdots i{width:22px;height:5px;border-radius:2px;background:var(--bd2);transition:background .2s,width .2s}.gdots i.on{background:var(--a2);width:34px}.gdots i.done{background:var(--ink)}
+.gart{height:150px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);display:grid;place-items:center;overflow:hidden;margin-bottom:14px;position:relative}
+.gart svg{width:300px;height:130px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gart .acc{stroke:var(--a2)}.gart .fillacc{fill:var(--a2);stroke:var(--ink)}.gart .txt{fill:var(--tx);stroke:none;font:600 15px "IBM Plex Mono",monospace}
+.gart .mv{animation:gcur 3.2s ease-in-out infinite}
+@keyframes gcur{0%,10%{transform:translateX(0)}45%,60%{transform:translateX(150px)}95%,100%{transform:translateX(0)}}
+.gart .glow{animation:gglow 2.4s ease-in-out infinite}.gart .glow:nth-of-type(2){animation-delay:.4s}.gart .glow:nth-of-type(3){animation-delay:.8s}
+@keyframes gglow{0%,100%{opacity:.35}50%{opacity:1}}
+.gart .ring{transform-origin:150px 65px;animation:gring 2s ease-out infinite;opacity:0}.gart .ring.b{animation-delay:1s}
+@keyframes gring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.gart .tick{stroke-dasharray:40;stroke-dashoffset:40;animation:gtick 2.6s ease-out infinite}
+@keyframes gtick{0%,30%{stroke-dashoffset:40}60%,100%{stroke-dashoffset:0}}
+.guide h4{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}.guide .gnum{font:500 11.5px "IBM Plex Mono",monospace;color:var(--tx2);letter-spacing:.06em;text-transform:uppercase}
+.guide p.lead{font-size:14px;color:var(--tx2);margin:4px 0 8px}
+.guide ul.gl{padding-left:18px;font-size:13px;color:var(--tx2)}.guide ul.gl li{margin:4px 0}
 @media(max-width:860px){.app{grid-template-columns:68px minmax(0,1fr)}.brand,.tab span,.tab .cnt,.sidefoot{display:none}.tab{justify-content:center;padding:11px}.brandrow{justify-content:center;padding:0}main{padding:16px}}
 @media(max-width:640px){.desk{flex-wrap:wrap}.deskbtns{width:100%}.deskbtns button{flex:1;min-width:0}.incoming{flex-direction:column;align-items:stretch}}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}}
@@ -336,6 +370,7 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
   <div class="navsep"></div>
   <button class="tab" data-t="setup" onclick="tab('setup')" id="setupTab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Permissions</span><i class="dot"></i></button>
   <button class="tab" data-t="settings" onclick="tab('settings')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+  <button class="tab" onclick="openGuide(0)" title="Step-by-step guide for new users"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg><span>Guide</span></button>
   <button class="tab" data-t="activity" onclick="tab('activity')"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Activity</span></button>
  </nav>
  <div class="sidefoot">
@@ -354,6 +389,7 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
 <div id="pairBox"></div>
 
 <div class="pane on" id="p-connect">
+ <div class="kbanner hide" id="keyBanner"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><div class="t"><b>Set your group key</b><span>Use the same key on every computer you want together. Add computer then shows only those computers.</span></div><button class="mini pri" onclick="openKey()">Set key</button></div>
  <div class="sechead"><h2>Your computers</h2><span class="hint" id="compHint">Choices apply to every linked computer</span></div>
  <div class="cgrid" id="compGrid"></div>
  <div class="grid2">
@@ -367,7 +403,7 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
    <div class="sw"><div class="t"><b>Keyboard follows the mouse</b><span>Off: one computer gets all typing, wherever the pointer is</span></div><input type="checkbox" id="kbdFollow" onchange="route(this.checked?'follow':'kbd',this.checked?'':(S.route||{}).mouse)"></div>
   </div>
   <div class="card" id="howCard"><h3><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>How it works</h3>
-   <ol class="steps"><li><b>Open FAI DeskLink</b> on both computers, on the same Wi-Fi or network.</li><li>Press <b>Add computer</b> here and pick the other computer.</li><li>Check that both screens show <b>the same code</b>, then press <b>Allow</b> on the other computer.</li><li>Done. From now on they connect by themselves.</li></ol></div>
+   <ol class="steps"><li><b>Open FAI DeskLink</b> on both computers, on the same Wi-Fi or network.</li><li>Set the <b>same group key</b> on both.</li><li>Press <b>Add computer</b> here and pick the other computer. Only computers with your key are listed.</li><li>Check that both screens show <b>the same code</b>, then press <b>Allow</b> on the other computer.</li><li>Done. From now on they connect by themselves.</li></ol></div>
  </div>
 </div>
 
@@ -375,6 +411,14 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
  <div class="sheet">
   <div class="shead"><h3>Add a computer</h3><button class="x" onclick="closeAdd()" aria-label="Close">×</button></div>
   <div id="addBody"></div>
+ </div>
+</div>
+
+<div class="modal hide" id="guideModal">
+ <div class="sheet guide">
+  <div class="shead"><h3>Welcome to FAI DeskLink</h3><button class="x" onclick="closeGuide()" aria-label="Close">×</button></div>
+  <div class="gdots" id="gDots"></div>
+  <div id="guideBody"></div>
  </div>
 </div>
 
@@ -452,10 +496,11 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
   <div class="grid2"><div><label class="f">Device name</label><input type="text" id="name" placeholder="e.g. Office-PC"></div><div><label class="f">Address on your network</label><div id="ips"></div></div></div>
   <label class="f">Fingerprint</label><div><span class="mono" id="myfp">…</span></div>
   <p class="hint">A new name is used after Disconnect and Connect.</p>
-  <details class="adv"><summary>Advanced: group key and manual connection</summary>
-   <label class="f">Group key</label>
-   <div class="in"><input type="password" id="pass" placeholder="Made for you when you add a computer"><button type="button" class="mini" onclick="const p=$('pass');p.type=p.type=='password'?'text':'password'">Show</button></div>
-   <p class="hint">FAI DeskLink makes and shares this key for you when you add a computer. Only a computer with version 2.1 or older needs it typed in as its passphrase.</p>
+  <label class="f">Group key</label>
+  <div class="in"><input type="password" id="pass" placeholder="The same key on all your computers" autocomplete="off" spellcheck="false" oninput="keyMeter('pass')"><button type="button" class="mini" onclick="const p=$('pass');p.type=p.type=='password'?'text':'password'">Show</button><button type="button" class="mini" onclick="copyText($('pass').value,this)">Copy</button><button type="button" class="mini" onclick="genKey('pass')">Generate</button><button type="button" class="mini pri" onclick="saveKey('pass',()=>{$('passMsg').textContent='Saved.'})">Save</button></div>
+  <div class="keystr" id="pass-str"></div>
+  <p class="hint" id="passMsg">Only computers with this same key show up in <b>Add computer</b> and can link. The key itself is never sent over the network. If you change it, set the new key on your other computers too.</p>
+  <details class="adv"><summary>Advanced: manual connection</summary>
    <label class="f">Connect to a specific address</label>
    <div class="in"><input type="text" id="peer" placeholder="IP address of the other computer"><button type="button" class="mini" id="scanbtn" onclick="scan()">Scan</button></div>
    <div id="found"></div><p class="hint">Normally not needed. Use it when your network blocks the search.</p>
@@ -667,22 +712,67 @@ function renderDevices(){const s=S,sh=s.shared||{};
   if(f=='kbdFrom'){if(b.dataset.on=='1')return;o.kbdFrom=n}else o[f]=b.dataset.on=='1'?'':n;shareSet(o)});
  g.querySelectorAll('button.rm').forEach(b=>b.onclick=()=>{if(b.dataset.sure){untrust(b.dataset.rm);return}b.dataset.sure=1;b.textContent='Click again to remove';b.style.color='var(--err)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove';b.style.color=''}},4000)})}
 
+/* ---------- group key (2.6.6) ---------- */
+const KEYIC='<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>';
+function keySet(){return !!(S&&S.config&&S.config.keySet)}
+function curKey(){return (S&&S.config&&S.config.pass)||''}
+function keyScore(k){k=k||'';const cls=[/[a-z]/,/[A-Z]/,/[0-9]/,/[^A-Za-z0-9]/].filter(r=>r.test(k)).length;
+ if(k.length<8)return 0;if(k.length>=16||(k.length>=12&&cls>=3))return 3;if(k.length>=10&&cls>=2)return 2;return 1}
+function keyMeter(id){const e=$(id+'-str');if(!e)return;const v=$(id).value.trim(),n=keyScore(v);
+ e.className='keystr'+(v?' '+['w','w','m','s'][n]:'');
+ e.innerHTML=v?'<span class="bar"><i></i></span><span>'+['Too short: 8 characters at least','Weak: make it longer','Good','Strong'][n]+'</span>':''}
+async function genKey(id){try{const r=await (await api('groupkey',{generate:true})).json();const i=$(id);i.value=r.key;i.type='text';const sb=document.querySelector('[data-show='+id+']');if(sb)sb.textContent='Hide';keyMeter(id)}catch(e){}}
+async function saveKey(id,then){const v=$(id).value.trim(),msg=$(id+'-err');if(msg)msg.textContent='';
+ try{await api('groupkey',{key:v});S.config.pass=v;S.config.keySet=true;lastPass=v;if($('pass')&&document.activeElement!==$('pass'))$('pass').value=v;then&&then()}
+ catch(e){if(msg)msg.textContent=e.message;else $('err').textContent=e.message}}
+function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallback());else fallback();
+ function fallback(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}}
+/* a key form: id prefix, starting value; Save is wired by the caller */
+function keyForm(id,val,ph){return '<div class="keybox"><div class="in"><input type="password" id="'+id+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'Type a key, or press Generate')+'" autocomplete="off" spellcheck="false"><button type="button" class="mini" data-show="'+id+'">Show</button><button type="button" class="mini" data-gen="'+id+'">Generate</button></div><div class="keystr" id="'+id+'-str"></div><div class="errline" id="'+id+'-err"></div></div>'}
+function wireKey(root){root.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.show);i.type=i.type=='password'?'text':'password';b.textContent=i.type=='password'?'Show':'Hide'});
+ root.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>genKey(b.dataset.gen));
+ root.querySelectorAll('.keybox input').forEach(i=>{i.oninput=()=>keyMeter(i.id);keyMeter(i.id)})}
+function keyShow(){return '<div class="keyshow">'+KEYIC+'<span class="k" id="kShowTxt">'+'•'.repeat(Math.min(16,curKey().length||8))+'</span><button class="mini" id="kShowBtn">Show</button><button class="mini" id="kCopyBtn">Copy</button></div>'}
+function wireShow(root){const b=root.querySelector('#kShowBtn');if(!b)return;b.onclick=()=>{const t=$('kShowTxt'),on=b.textContent=='Show';t.textContent=on?curKey():'•'.repeat(Math.min(16,curKey().length||8));b.textContent=on?'Hide':'Show'};
+ root.querySelector('#kCopyBtn').onclick=e=>copyText(curKey(),e.target)}
+let lastPass=null;
+function renderKey(s){const c=s.config||{};$('keyBanner').classList.toggle('hide',!!c.keySet||guideOpen);
+ if(c.pass!==lastPass&&document.activeElement!==$('pass')){lastPass=c.pass;$('pass').value=c.pass||'';keyMeter('pass')}}
+
 /* ---------- add computer ---------- */
-let addOpen=false,addView='',found=[],addErr='';
-function openAdd(){addOpen=true;$('addModal').classList.remove('hide');discoverNow()}
+let addOpen=false,addView='',found=[],addErr='',showAll=false,keyEdit=false,sure='';
+function openAdd(){addOpen=true;showAll=false;sure='';keyEdit=!keySet();addView='key';$('addModal').classList.remove('hide');drawAdd()}
+function openKey(){openAdd()}
 function closeAdd(){const a=S&&S.adding;if(a&&(a.state=='waiting'||a.state=='connecting'))api('add/cancel',{}).catch(()=>{});addOpen=false;addView='';$('addModal').classList.add('hide')}
-async function discoverNow(){addView='scan';addErr='';drawAdd();try{found=await (await api('discover')).json()}catch(e){found=[];addErr=e.message}addView='list';drawAdd()}
+async function discoverNow(){addView='scan';addErr='';sure='';drawAdd();try{found=await (await api('discover')).json()}catch(e){found=[];addErr=e.message}addView='list';drawAdd()}
 async function addPick(addr){addErr='';try{await api('add',{addr});addView='pairing';drawAdd();setTimeout(poll,200)}catch(e){addErr=e.message;drawAdd()}}
 function addManual(){const v=$('manAddr').value.trim();if(v)addPick(v)}
 function renderAddState(){if(!addOpen)return;const a=S.adding;if(addView=='pairing'||addView=='done')drawAdd(a)}
+const GTAG={same:'<span class="grouptag same">Your group</span>',other:'<span class="grouptag other">Different key</span>',unknown:'<span class="grouptag">Older version</span>'};
+function fitem(p){const g=p.group||'unknown',ok=g=='same';
+ return '<div class="fitem'+(ok?'':' dim')+'"><div class="osic">'+osIcon(p.os)+'</div><div class="t"><b>'+esc(p.name)+GTAG[g]+'</b><small>'+esc(osName(p.os))+' · '+esc(p.addr)+' · v'+esc(p.v||'?')+'</small>'+
+ (sure==p.addr?'<div class="warnline">'+(g=='other'?'This computer uses a different group key. If you add it, both will keep one key: a key a person set beats one the app made, otherwise the bigger group keeps its key.':'This computer runs an older FAI DeskLink, so its key cannot be checked. Update it to 2.6.6 when you can.')+'</div>':'')+
+ '</div><button class="mini pri" data-a="'+esc(p.addr)+'" data-g="'+g+'">'+(ok||sure==p.addr?'Add':'Add anyway')+'</button></div>'}
 function drawAdd(a){const b=$('addBody');a=a||(S&&S.adding);let h='';
- if(addView=='scan'){h='<div class="radar"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/></svg></b></div><p class="center hint">Looking for FAI DeskLink on your network…</p>'}
- else if(addView=='list'){const fresh=found.filter(p=>!p.paired),old=found.filter(p=>p.paired);
-  h='<p class="hint" style="margin:0 0 6px">Open FAI DeskLink on the other computer first. It must be on the same network.</p>';
-  h+=fresh.length?'<div class="found">'+fresh.map(p=>'<div class="fitem"><div class="osic">'+osIcon(p.os)+'</div><div class="t"><b>'+esc(p.name)+'</b><small>'+esc(osName(p.os))+' · '+esc(p.addr)+' · v'+esc(p.v||'?')+'</small></div><button class="mini pri" data-a="'+esc(p.addr)+'">Add</button></div>').join('')+'</div>'
-   :'<p class="empty">No new computer found.<br><span class="hint">Check that FAI DeskLink 2.2 or newer is open on it, it is on the same Wi-Fi, and its firewall allows FAI DeskLink.</span></p>';
+ if(addView=='key'){
+  if(!keyEdit){h='<p class="gnum hint" style="margin:0 0 6px"><b>Step 1 of 2</b> · Check your group key</p>'+keyShow()+
+   '<p class="hint" style="margin:8px 0 0">Only computers that use <b>this same key</b> will show up. Not sure? Press <b>Show</b> here and in <b>Settings</b> on the other computer, and compare.</p>'+
+   '<div class="btns"><button class="btn2" id="kChange">Use another key</button><button class="btn1" id="kGo">Find computers</button></div>'}
+  else{h='<p class="gnum hint" style="margin:0 0 6px"><b>Step 1 of 2</b> · '+(keySet()?'Change your group key':'Set your group key')+'</p>'+
+   '<p class="hint" style="margin:0 0 4px">Type the key you use on your other computers, or press <b>Generate</b> for a new strong one and type it on each of them. At least 8 characters.</p>'+
+   keyForm('aKey',keySet()?'':'')+
+   (keySet()&&(S.computers||[]).length>1?'<p class="warnline">Your computers that are already added keep linking only after they get the new key too.</p>':'')+
+   '<div class="btns">'+(keySet()?'<button class="btn2" id="kBack">Back</button>':'<button class="btn2" onclick="closeAdd()">Later</button>')+'<button class="btn1" id="kSave">Save and find computers</button></div>'}}
+ else if(addView=='scan'){h='<div class="radar"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/></svg></b></div><p class="center hint">Looking for computers with your group key…</p>'}
+ else if(addView=='list'){const fresh=found.filter(p=>!p.paired),old=found.filter(p=>p.paired),mine=fresh.filter(p=>p.group=='same'),rest=fresh.filter(p=>p.group!='same');
+  h='<p class="gnum hint" style="margin:0 0 6px"><b>Step 2 of 2</b> · Pick a computer · <button class="linkbtn" id="kChange2" style="text-decoration:underline">change group key</button></p>';
+  h+=mine.length?'<div class="found">'+mine.map(fitem).join('')+'</div>'
+   :'<p class="empty">No new computer with your group key found.<br><span class="hint">On the other computer: open FAI DeskLink 2.6.6 or newer, set the <b>same group key</b> (Settings), and keep it on the same Wi-Fi. Its firewall must allow FAI DeskLink.</span></p>';
+  if(rest.length){h+='<div class="morebar"><span>'+rest.length+' more found with a different key or an older version.</span><span class="sp"></span><button class="mini" id="kAll">'+(showAll?'Hide them':'Show all')+'</button></div>';
+   if(showAll)h+='<div class="found">'+rest.map(fitem).join('')+'</div>'}
   if(old.length)h+='<p class="hint">Already added: '+old.map(p=>esc(p.name)).join(', ')+'</p>';
-  h+='<details class="adv"><summary>Add by IP address</summary><div class="in" style="margin-top:8px"><input type="text" id="manAddr" placeholder="e.g. 192.168.1.20"><button class="mini pri" onclick="addManual()">Add</button></div></details>';
+  h+='<details class="adv"><summary>Add by IP address</summary><div class="in" style="margin-top:8px"><input type="text" id="manAddr" placeholder="e.g. 192.168.1.20"><button class="mini pri" onclick="addManual()">Add</button></div><p class="hint">Use this when your network blocks the search. You still check the code and press Allow on the other computer.</p></details>';
   h+=(addErr?'<div class="errline">'+esc(addErr)+'</div>':'')+'<div class="btns"><button class="btn2" onclick="closeAdd()">Close</button><button class="btn1" onclick="discoverNow()">Search again</button></div>'}
  else if(addView=='pairing'){const st=a&&a.state;
   if(st=='done'){addView='done'}
@@ -690,8 +780,45 @@ function drawAdd(a){const b=$('addBody');a=a||(S&&S.adding);let h='';
   else if(st=='waiting'){h='<p class="center hint" style="margin:0">On <b>'+esc(a.name)+'</b>, check that this same code is shown, then press <b>Allow</b> there.</p><div class="code">'+esc(a.code)+'</div><p class="center hint">Waiting for '+esc(a.name)+'…</p><div class="btns"><button class="btn2" onclick="closeAdd()">Cancel</button></div>'}
   else h='<div class="radar"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></div><p class="center hint">Contacting the computer…</p><div class="btns"><button class="btn2" onclick="closeAdd()">Cancel</button></div>'}
  if(addView=='done'){h='<div class="okmark"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h3 class="center">'+esc((a&&a.name)||'Computer')+' added</h3><p class="center hint">They are linking now, and will connect by themselves from now on whenever both are on the same network.</p><div class="btns"><button class="btn1" onclick="closeAdd()">Done</button></div>'}
- if(b.dataset.h===h)return;b.dataset.h=h;b.innerHTML=h;b.querySelectorAll('button[data-a]').forEach(x=>x.onclick=()=>addPick(x.dataset.a))}
-let lastIn='';
+ if(b.dataset.h===h)return;b.dataset.h=h;b.innerHTML=h;
+ b.querySelectorAll('button[data-a]').forEach(x=>x.onclick=()=>{if(x.dataset.g!='same'&&sure!=x.dataset.a){sure=x.dataset.a;drawAdd();return}addPick(x.dataset.a)});
+ const on=(id,f)=>{const e=b.querySelector('#'+id);if(e)e.onclick=f};
+ on('kChange',()=>{keyEdit=true;drawAdd()});on('kChange2',()=>{keyEdit=true;addView='key';drawAdd()});on('kBack',()=>{keyEdit=false;drawAdd()});on('kGo',discoverNow);
+ on('kAll',()=>{showAll=!showAll;drawAdd()});on('kSave',()=>saveKey('aKey',()=>{keyEdit=false;discoverNow()}));
+ wireKey(b);wireShow(b);const f=b.querySelector('#aKey');if(f){f.focus();f.onkeydown=e=>{if(e.key=='Enter')b.querySelector('#kSave').click()}}}
+
+/* ---------- welcome guide for new users ---------- */
+let guideOpen=false,gStep=0,guideAuto=false;
+const SCR=(x,lbl)=>'<rect x="'+x+'" y="22" width="96" height="64" rx="4"/><path d="M'+(x+34)+' 104h28M'+(x+48)+' 86v18"/>'+(lbl?'<text class="txt" x="'+(x+48)+'" y="60" text-anchor="middle">'+lbl+'</text>':'');
+const GUIDE=[
+ {t:'One keyboard and mouse for all your computers',art:SCR(30)+SCR(174)+'<g class="mv"><path class="fillacc" d="M70 40l0 22 6-6 5 10 4-2-5-10 8 0z"/></g>',
+  b:'<p class="lead">FAI DeskLink links your Mac, PC and Linux computers on the same network. Move the mouse off the edge of one screen and it appears on the next. Typing, clipboard, files, sound, microphone and camera can follow.</p><ul class="gl"><li>It takes about two minutes the first time.</li><li>After that, your computers connect by themselves.</li></ul>'},
+ {t:'Set your group key',key:1,art:'<path class="acc" d="M42 72a14 14 0 1 0 0.1 0z"/><path class="acc" d="M54 62l40-30M84 40l8 8M76 46l6 6"/>'+[150,205,260].map((x,i)=>'<rect class="glow" x="'+(x-22)+'" y="44" width="44" height="32" rx="3"/><circle class="fillacc glow" cx="'+x+'" cy="94" r="5"/>').join(''),
+  b:'<p class="lead">Like a Wi-Fi password for your own computers. Use the <b>same key on every computer</b> you want together. When you add a computer, only the ones with your key are listed, so a colleague\'s computers stay out of your way.</p>'},
+ {t:'Allow a few things once',art:'<path d="M150 18l40 14v26c0 22-17 38-40 44-23-6-40-22-40-44V32z"/><path class="acc tick" d="M132 62l13 13 24-26"/>',
+  b:'<p class="lead">Your computer asks you to allow FAI DeskLink to control the mouse and keyboard and to use the network. You do this once, on the <b>Permissions</b> page that opens after this guide.</p><ul class="gl"><li>Mac: System Settings asks for Accessibility and Local Network.</li><li>Windows: allow FAI DeskLink when the firewall asks.</li></ul>'},
+ {t:'Add your other computer',art:'<circle class="acc ring" cx="150" cy="65" r="50"/><circle class="acc ring b" cx="150" cy="65" r="50"/><rect class="fillacc" x="134" y="52" width="32" height="24" rx="3"/>',
+  b:'<p class="lead">Install FAI DeskLink on the other computer and set the <b>same group key</b> there. Then press <b>Add computer</b> here. You first check your key, then pick the computer from the list.</p><ul class="gl"><li>Not listed? Press <b>Show all</b> to see computers with another key or an older version.</li><li>Network blocks the search? Use <b>Add by IP address</b>.</li></ul>'},
+ {t:'Check the code, press Allow',art:SCR(30,'482 913')+SCR(174,'482 913')+'<path class="acc tick" d="M240 98l8 8 16-16"/>',
+  b:'<p class="lead">Both screens show the <b>same 6-digit code</b>. If they match, press <b>Allow</b> on the other computer. This makes sure you link to your own computer and nobody else\'s.</p>'},
+ {t:'You are ready',art:SCR(102)+'<g class="glow"><rect class="fillacc" x="40" y="96" width="44" height="14" rx="2"/></g><g class="glow"><circle class="fillacc" cx="236" cy="50" r="9"/></g><g class="glow"><rect class="fillacc" x="226" y="86" width="22" height="16" rx="2"/></g>',
+  b:'<p class="lead">On the <b>Computers</b> page, choose whose <b>keyboard and mouse</b>, <b>microphone</b>, <b>speakers</b> and <b>camera</b> to use. Drag screens on the <b>Screens</b> page to match your desk.</p><ul class="gl"><li>Open this guide again any time from <b>Guide</b> in the sidebar.</li><li>See what happened on the <b>Activity</b> page.</li></ul>'}];
+function openGuide(n,auto){guideOpen=true;guideAuto=!!auto;gStep=n||0;$('guideModal').classList.remove('hide');drawGuide()}
+async function closeGuide(){guideOpen=false;$('guideModal').classList.add('hide');try{await api('guide',{})}catch(e){}if(S&&S.config)S.config.guideDone=true;
+ if(guideAuto){guideAuto=false;await loadPerms();tab(P&&!P.done?'setup':'connect')}poll()}
+function drawGuide(){const g=GUIDE[gStep],last=gStep==GUIDE.length-1,needKey=g.key&&!keySet();
+ $('gDots').innerHTML=GUIDE.map((x,i)=>'<i class="'+(i==gStep?'on':i<gStep?'done':'')+'"></i>').join('');
+ let h='<div class="gart"><svg viewBox="0 0 300 130" aria-hidden="true">'+g.art+'</svg></div><div class="gnum">Step '+(gStep+1)+' of '+GUIDE.length+'</div><h4>'+g.t+'</h4>'+g.b;
+ if(g.key)h+=keySet()?keyShow()+'<p class="hint" style="margin-top:6px">Your key is set. Type this same key on your other computers (Settings, Group key).</p>':keyForm('gKey','','At least 8 characters, or press Generate')+'<p class="hint">Tip: press <b>Generate</b>, then <b>Show</b>, and type the same key on your other computers. You can change it later in Settings.</p>';
+ h+='<div class="btns">'+(gStep?'<button class="btn2" id="gBack">Back</button>':'<button class="btn2" id="gSkip">Skip guide</button>')+
+  '<button class="btn1" id="gNext">'+(needKey?'Save key and continue':last?'Start using FAI DeskLink':'Next')+'</button></div>';
+ const b=$('guideBody');b.innerHTML=h;wireKey(b);wireShow(b);
+ const go=()=>{if(last){closeGuide();return}gStep++;drawGuide()};
+ b.querySelector('#gNext').onclick=()=>needKey?saveKey('gKey',go):go();
+ const bk=b.querySelector('#gBack');if(bk)bk.onclick=()=>{gStep--;drawGuide()};
+ const sk=b.querySelector('#gSkip');if(sk)sk.onclick=closeGuide;
+ const f=b.querySelector('#gKey');if(f){f.focus();f.onkeydown=e=>{if(e.key=='Enter')b.querySelector('#gNext').click()}}}
+let lastIn='',guideShown=false;
 function renderIncoming(){const l=S.incoming||[],k=JSON.stringify(l);if(k===lastIn)return;lastIn=k;
  $('inBox').innerHTML=l.map(r=>'<div class="incoming"><div class="osic" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--bd)">'+osIcon(r.os)+'</div><div class="t"><b>'+esc(r.name)+' wants to connect to this computer</b><div class="hint" style="margin:2px 0 0">Allow it only if '+esc(r.name)+' shows this same code:</div><div class="code">'+esc(r.code)+'</div></div><div class="btns"><button class="btn2" data-id="'+esc(r.id)+'" data-y="0">Decline</button><button class="btn1" data-id="'+esc(r.id)+'" data-y="1">Allow</button></div></div>').join('');
  $('inBox').querySelectorAll('button').forEach(b=>b.onclick=async()=>{try{await api('add/answer',{id:b.dataset.id,ok:b.dataset.y=='1'})}catch(e){$('err').textContent=e.message}poll()});
@@ -711,6 +838,7 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
  if(curTab=='settings'){
  $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
  $('trustList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.sure){untrust(b.dataset.n);return}b.dataset.sure=1;b.textContent='Click again to remove'})}
+ renderKey(s);if(!guideShown&&!s.config.guideDone){guideShown=true;openGuide(0,true)}
  hero(s);renderUpd(s);renderPair();renderIncoming();renderAddState();renderRoute();renderDevices();camFollow();gridVisible();if(curTab=='monitor')renderMon();if(curTab=='files')renderFiles();
  $('log').textContent=(s.logs||[]).slice().reverse().join('\n')||'Nothing yet.'}catch(e){}}
 $('name').addEventListener('input',()=>render());
@@ -806,6 +934,6 @@ function renderPerms(){const ic={ok:'✓',needed:'!',denied:'✕',info:'i'},list
 async function askPerm(p){$('permMsg').textContent='Waiting for '+p.name+'…';try{P=await (await api('perms',{id:p.id})).json()}catch(e){$('permMsg').textContent=e.message;return}renderPerms();
  [1500,4000,9000].forEach(t=>setTimeout(loadPerms,t))}
 async function finishSetup(){try{await api('perms',{action:'done'})}catch(e){}tab('connect')}
-(async()=>{await loadPerms();if(P&&!P.done&&!setupShown){setupShown=true;tab('setup')}})();
+(async()=>{await loadPerms();if(P&&!P.done&&!setupShown&&!guideOpen){setupShown=true;tab('setup')}})();
 setInterval(()=>{if(curTab=='setup')loadPerms()},5000);
 </script></body></html>

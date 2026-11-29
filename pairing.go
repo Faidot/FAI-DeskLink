@@ -56,6 +56,7 @@ type pairMsg struct {
 	Mac  []byte `json:"mac,omitempty"`
 	Nc   []byte `json:"nc,omitempty"`
 	Grp  []byte `json:"grp,omitempty"` // encrypted list of the computers the sender already trusts (2.6.4+)
+	KS   int    `json:"ks,omitempty"`  // key kind: 1 made by the app, 2 chosen by the person (2.6.6+)
 }
 
 // Peer is one computer found on the network by "Add computer".
@@ -66,6 +67,7 @@ type Peer struct {
 	FP     string `json:"fp"`
 	V      string `json:"v"`
 	Paired bool   `json:"paired"`
+	Group  string `json:"group,omitempty"` // same | other | unknown (2.6.6+: is its group key the same as ours?)
 }
 
 func pairPort(port int) int {
@@ -337,7 +339,7 @@ func pairServe(c net.Conn) {
 	c.SetWriteDeadline(time.Now().Add(pairOpTimeout + 30*time.Second))
 	switch m.Op {
 	case "info":
-		w.send(selfInfo())
+		w.send(answerInfo(m))
 	case "pair":
 		pairRespond(w, m)
 	case "forget":
@@ -412,8 +414,8 @@ func pairRespond(w *pairWire, m pairMsg) {
 		return
 	}
 	key := ensureGroupKey()
-	n := trustedCount()
-	if err := w.send(pairMsg{OK: true, Key: pairSeal(a, 2, key), N: n, Grp: sealGroup(a, 4)}); err != nil {
+	n, ks := trustedCount(), keyKind()
+	if err := w.send(pairMsg{OK: true, Key: pairSeal(a, 2, key), N: n, KS: ks, Grp: sealGroup(a, 4)}); err != nil {
 		return
 	}
 	r, err := w.recv(20 * time.Second)
@@ -427,9 +429,10 @@ func pairRespond(w *pairWire, m pairMsg) {
 		return
 	}
 	w.send(pairMsg{OK: true})
-	// the computer already paired with more others keeps its key; on a tie the one adding wins
+	// a chosen key wins, then the bigger group's key; on a tie the one adding wins (see theyWin)
 	addr, _, _ := net.SplitHostPort(w.c.RemoteAddr().String())
-	finishPair(name, m.FP, m.OS, addr, theirKey, r.N >= n, openGroup(a, 3, r.Grp))
+	adopt := theyWin(false, n, r.N, ks, r.KS)
+	finishPair(name, m.FP, m.OS, addr, theirKey, adopt, adopt && r.KS == ksChosen, openGroup(a, 3, r.Grp))
 }
 
 func forgetRespond(w *pairWire, m pairMsg) {
@@ -452,7 +455,7 @@ func forgetRespond(w *pairWire, m pairMsg) {
 	if trustedCount() == 0 { // nothing left to link with: stop, and stop using the old key
 		linkStop()
 		cfgMu.Lock()
-		appCfg.Pass = newGroupKey()
+		appCfg.Pass, appCfg.KeySet = newGroupKey(), false // the app asks for a new group key
 		appCfg.Enabled = false
 		saveConfig(appCfg)
 		cfgMu.Unlock()
@@ -467,7 +470,7 @@ func forgetRespond(w *pairWire, m pairMsg) {
 // computers the other already trusts (members), and the other one tells its group about the new
 // computer over its link. Without this the newcomer stays on "Looking…": it reaches the host, and
 // the host waits for somebody to approve it on its own screen.
-func finishPair(name, fp, osName, addr string, theirKey string, adopt bool, members map[string]string) {
+func finishPair(name, fp, osName, addr string, theirKey string, adopt, chosen bool, members map[string]string) {
 	trustSet(name, fp)
 	if adopt {
 		trustMembers(members)
@@ -476,7 +479,11 @@ func finishPair(name, fp, osName, addr string, theirKey string, adopt bool, memb
 	rememberPeers([]Peer{{Addr: addr, Name: name, FP: fp, OS: osName}})
 	cfgMu.Lock()
 	if adopt {
+		if appCfg.Pass != theirKey {
+			eng.logf("This computer now uses the group key of %s", name)
+		}
 		appCfg.Pass = theirKey
+		appCfg.KeySet = appCfg.KeySet || chosen
 	}
 	appCfg.Enabled = true
 	c := appCfg
@@ -764,8 +771,8 @@ func (p *outPair) run() {
 		return
 	}
 	key := ensureGroupKey()
-	n := trustedCount()
-	if err := w.send(pairMsg{Key: pairSeal(a, 1, key), N: n, Grp: sealGroup(a, 3)}); err != nil {
+	n, ks := trustedCount(), keyKind()
+	if err := w.send(pairMsg{Key: pairSeal(a, 1, key), N: n, KS: ks, Grp: sealGroup(a, 3)}); err != nil {
 		p.fail("Connection lost")
 		return
 	}
@@ -773,7 +780,8 @@ func (p *outPair) run() {
 		p.fail("Connection lost")
 		return
 	}
-	finishPair(name, r.FP, r.OS, p.Addr, theirKey, ans.N > n, openGroup(a, 4, ans.Grp))
+	adopt := theyWin(true, n, ans.N, ks, ans.KS)
+	finishPair(name, r.FP, r.OS, p.Addr, theirKey, adopt, adopt && ans.KS == ksChosen, openGroup(a, 4, ans.Grp))
 	p.set(func(p *outPair) { p.State = "done" })
 }
 
@@ -806,6 +814,8 @@ func discover() []Peer {
 		}
 	}
 	self := selfFP()
+	key := ensureGroupKey()
+	discKey(key) // derive once before the many answers arrive
 	cfgMu.Lock()
 	trusted := map[string]bool{}
 	for _, f := range appCfg.Trusted {
@@ -823,7 +833,9 @@ func discover() []Peer {
 		go func(t string) {
 			defer wg.Done()
 			defer func() { <-sem }()
-			m, err := pairInfo(t)
+			ch := make([]byte, 16)
+			rand.Read(ch)
+			m, err := pairInfo(t, ch)
 			if err != nil || m.App != "FAI-DeskLink" || m.FP == "" || m.FP == self {
 				return
 			}
@@ -835,7 +847,7 @@ func discover() []Peer {
 			mu.Lock()
 			if !seen[m.FP] {
 				seen[m.FP] = true
-				found = append(found, Peer{Addr: addr, Name: cleanName(m.Name), OS: m.OS, FP: m.FP, V: m.V, Paired: trusted[m.FP]})
+				found = append(found, Peer{Addr: addr, Name: cleanName(m.Name), OS: m.OS, FP: m.FP, V: m.V, Paired: trusted[m.FP], Group: groupOf(key, ch, m)})
 			}
 			mu.Unlock()
 		}(t)
@@ -845,7 +857,8 @@ func discover() []Peer {
 	return found
 }
 
-func pairInfo(target string) (pairMsg, error) {
+// pairInfo asks one address for its name and, with a fresh challenge, for proof of the group key.
+func pairInfo(target string, challenge []byte) (pairMsg, error) {
 	c, err := net.DialTimeout("tcp", target, 600*time.Millisecond)
 	if err != nil {
 		return pairMsg{}, err
@@ -853,7 +866,7 @@ func pairInfo(target string) (pairMsg, error) {
 	defer c.Close()
 	w := newPairWire(c)
 	c.SetWriteDeadline(time.Now().Add(time.Second))
-	if err := w.send(pairMsg{Op: "info"}); err != nil {
+	if err := w.send(pairMsg{Op: "info", Nc: challenge}); err != nil {
 		return pairMsg{}, err
 	}
 	return w.recv(1500 * time.Millisecond)

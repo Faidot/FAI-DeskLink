@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds dist/ : Windows setup exes, universal macOS DMG, Linux .run installers (no Xcode needed)
 set -e; cd "$(dirname "$0")"; export CGO_ENABLED=0
-V=2.6.5
+V=2.6.6
 MAC=0; [ "$(uname)" = Darwin ] && MAC=1   # the DMG needs macOS (codesign, hdiutil); on Linux it is built by GitHub Actions
 MAC_ONLY=${MAC_ONLY:-0}   # MAC_ONLY=1 (used by CI): build only the DMG, keep the committed Windows/Linux files so latest.json matches them
 [ $MAC_ONLY = 1 ] && [ $MAC = 0 ] && { echo "MAC_ONLY=1 needs macOS"; exit 1; }

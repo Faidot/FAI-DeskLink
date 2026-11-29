@@ -49,7 +49,9 @@ UPDATES (new in 2.3.0)
 
 ADD YOUR COMPUTERS (new in 2.2.0)
  1. Open FAI DeskLink on both computers (same Wi-Fi or network, version 2.2.0 on both).
- 2. On one of them press "Add computer". It lists the computers it finds. Click Add.
+    From 2.6.6: set the SAME group key on both (first-start guide, or Settings > Group key).
+ 2. On one of them press "Add computer", check your group key, then pick the computer.
+    Only computers with your key are listed ("Show all" lists the others). Click Add.
  3. Both screens show the same 6-digit code. Press Allow on the other computer.
  4. Done. They connect by themselves from now on, also after a restart.
  Computers page: choose whose Keyboard, Mic, Speakers and Camera are used, or Remove a computer.
