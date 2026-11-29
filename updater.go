@@ -29,10 +29,15 @@ const defaultUpdatePage = "https://github.com/Faidot/FAI-DeskLink"
 
 // tests replace these
 var (
-	feedClient       = &http.Client{Timeout: 15 * time.Second}
-	downloadClient   = &http.Client{Timeout: 20 * time.Minute}
-	installUpdateFn  = installUpdate
-	exitForUpdate    = func() { linkStop(); time.Sleep(300 * time.Millisecond); os.Exit(0) }
+	feedClient      = &http.Client{Timeout: 15 * time.Second}
+	downloadClient  = &http.Client{Timeout: 20 * time.Minute}
+	installUpdateFn = installUpdate
+	exitForUpdate   = func() { linkStop(); time.Sleep(300 * time.Millisecond); os.Exit(0) }
+	// GitHub's download servers keep each file for up to 5 minutes, separately. Right after a
+	// release the feed can already be new while the installer is still the old one (or the other
+	// way round), so a checksum mismatch is tried again a few times before it counts as a failure.
+	mismatchRetries  = 6
+	mismatchWait     = time.Minute
 	updateCheckEvery = 6 * time.Hour
 )
 
@@ -260,6 +265,17 @@ func startUpdate() error {
 		if err == nil {
 			path, err = downloadUpdate(u)
 		}
+		for i := 0; i < mismatchRetries && errors.Is(err, errChecksum); i++ {
+			eng.logf("Update: the download did not match yet (the new version is still reaching the download servers). Trying again in %v", mismatchWait)
+			time.Sleep(mismatchWait)
+			setStage("download", "")
+			if u, err = refreshUpdate(); err == nil && !u.Newer {
+				err = errors.New("you already have the newest version")
+			}
+			if err == nil {
+				path, err = downloadUpdate(u)
+			}
+		}
 		if err == nil {
 			setStage("install", "")
 			eng.logf("Installing version %s", u.Latest)
@@ -276,6 +292,8 @@ func startUpdate() error {
 	}()
 	return nil
 }
+
+var errChecksum = errors.New("the download did not match its SHA-256 checksum, so it was deleted and not installed")
 
 // downloadUpdate saves the installer to a private folder and keeps it only if its SHA-256 matches.
 func downloadUpdate(u updateInfo) (string, error) {
@@ -325,7 +343,7 @@ func downloadUpdate(u updateInfo) (string, error) {
 	setStage("verify", "")
 	if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), u.SHA256) {
 		os.Remove(path)
-		return "", errors.New("the download did not match its SHA-256 checksum, so it was deleted and not installed")
+		return "", errChecksum
 	}
 	return path, nil
 }
