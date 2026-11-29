@@ -309,7 +309,7 @@ func (p *linPlat) openInputs() (int, error) {
 	return n, nil
 }
 
-var errPerm = errors.New("FAI DeskLink needs permission to use the keyboard and mouse. Open the Permissions page and press Allow next to “Keyboard & mouse”, then log out and back in")
+var errPerm = errors.New("FAI DeskLink needs permission to use the keyboard and mouse. Open the Setup page and press Allow next to “Keyboard & mouse”")
 
 func (p *linPlat) CheckPermission() error {
 	paths, _ := filepath.Glob("/dev/input/event*")

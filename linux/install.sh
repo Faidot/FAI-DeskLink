@@ -4,6 +4,7 @@
 #   --uninstall   remove FAI DeskLink        --yes   answer Yes to every question
 #   --update      used by the app's own updater: replace the app, ask nothing, start it again
 set -e
+USER="${USER:-$(id -un)}"
 NAME="FAI DeskLink"; VER="@VERSION@"
 DIR="$HOME/.local/share/fai-desklink"; BIN="$HOME/.local/bin"; APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/256x256/apps"; AUTO="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
@@ -59,16 +60,27 @@ if [ $UPDATE = 1 ]; then # keep every earlier choice (permissions, firewall, sta
   exit 0
 fi
 
-say "${b}Step 1 of 4 — Keyboard & mouse permission${n}"
-say "To share this computer's keyboard and mouse, and to be controlled from another computer,"
-say "$NAME must use /dev/input and /dev/uinput. This adds a udev rule and adds $USER to the 'input' group."
-if ask "Allow keyboard & mouse access now? (asks for your password)" y; then
-  if root "echo 'KERNEL==\"uinput\", MODE=\"0660\", GROUP=\"input\", OPTIONS+=\"static_node=uinput\"' > /etc/udev/rules.d/70-fai-desklink.rules
-echo uinput > /etc/modules-load.d/fai-desklink.conf; modprobe uinput || true
-getent group input >/dev/null || groupadd -r input
-usermod -aG input '$USER'; udevadm control --reload-rules || true; udevadm trigger || true
-chgrp input /dev/uinput 2>/dev/null || true; chmod 0660 /dev/uinput 2>/dev/null || true"; then
-    say "✓ Allowed. ${b}Log out and back in${n} once so it takes effect."; RELOG=1
+say "${b}Step 1 of 4 — Keyboard, mouse & camera permission${n}"
+say "To share this computer's keyboard, mouse and camera, and to be controlled from another computer,"
+say "$NAME must use /dev/input, /dev/uinput and /dev/video*. This adds a udev rule that gives the person"
+say "using this computer access to them, and adds $USER to the 'input' and 'video' groups."
+if ask "Allow keyboard, mouse & camera access now? (asks for your password)" y; then
+  if root "mkdir -p /etc/udev/rules.d /etc/modules-load.d
+printf '%s\n' '# FAI DeskLink: keyboard, mouse and camera access for the person using this computer' \
+ 'KERNEL==\"uinput\", SUBSYSTEM==\"misc\", MODE=\"0660\", GROUP=\"input\", OPTIONS+=\"static_node=uinput\", TAG+=\"uaccess\"' \
+ 'SUBSYSTEM==\"input\", KERNEL==\"event*\", TAG+=\"uaccess\"' \
+ 'SUBSYSTEM==\"video4linux\", TAG+=\"uaccess\"' > /etc/udev/rules.d/70-fai-desklink.rules || exit 3
+echo uinput > /etc/modules-load.d/fai-desklink.conf; modprobe uinput 2>/dev/null || true
+getent group input >/dev/null || groupadd -r input 2>/dev/null || true
+usermod -aG input '$USER' 2>/dev/null || true; getent group video >/dev/null && usermod -aG video '$USER' 2>/dev/null || true
+udevadm control --reload-rules 2>/dev/null || true
+udevadm trigger --action=change --subsystem-match=misc --subsystem-match=input --subsystem-match=video4linux 2>/dev/null || true
+udevadm settle --timeout=10 2>/dev/null || true
+[ -e /dev/uinput ] && chgrp input /dev/uinput 2>/dev/null && chmod 0660 /dev/uinput 2>/dev/null
+if command -v setfacl >/dev/null 2>&1; then for d in /dev/uinput /dev/input/event* /dev/video*; do [ -e \"\$d\" ] && setfacl -m u:'$USER':rw \"\$d\" 2>/dev/null; done; fi
+true"; then
+    if [ -w /dev/uinput ] && ls /dev/input/event* >/dev/null 2>&1 && [ -r "$(ls /dev/input/event* | head -n1)" ]; then say "✓ Allowed. It works right away."
+    else say "✓ Allowed. If the app still says “not allowed”, ${b}log out and back in${n} (or restart) once."; RELOG=1; fi
   else say "✗ Not changed. You can do it later from the Setup tab in the app."; fi
 else say "Skipped. You can allow it later from the Setup tab in the app."; fi
 say ""
@@ -113,8 +125,8 @@ else rm -f "$AUTO/fai-desklink.desktop"
   [ -f "$CFG/config.json" ] || echo '{"autostart":false,"port":24800}' > "$CFG/config.json"
   say "OK, it will not start by itself."; fi
 say ""
-say "${b}Done.${n} The camera is asked for by the window the first time you press “Share my camera”."
-[ "${RELOG:-0}" = 1 ] && say "Remember: log out and back in before sharing the keyboard and mouse."
+say "${b}Done.${n}"
+[ "${RELOG:-0}" = 1 ] && say "Remember: if the app says the keyboard and mouse are not allowed, log out and back in once."
 if ask "Open $NAME now?" y; then (setsid "$DIR/fai-desklink" >/dev/null 2>&1 &) ; fi
 exit 0
 __PAYLOAD__

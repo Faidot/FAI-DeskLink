@@ -201,7 +201,8 @@ main{padding:24px 28px 32px;max-width:1240px;width:100%}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .badge.on{background:rgba(18,183,106,.14);color:var(--ok)}.badge.me{background:var(--soft);color:var(--a1)}.badge.wait{background:rgba(245,158,11,.15);color:var(--warn)}
 .uses{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.use{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:8px 9px;border-radius:10px;background:var(--field);border:1px solid var(--bd);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s,border-color .15s}
+.use{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;font-weight:700;line-height:1.25;text-align:left;padding:8px 9px;border-radius:10px;background:var(--field);border:1px solid var(--bd);color:var(--tx2);overflow-wrap:anywhere;transition:background .15s,color .15s,border-color .15s}
+.use[data-f=kbdFrom]{grid-column:1/-1} /* the full words "Keyboard & mouse" on their own row, never cut to "Keyb…" */
 .use svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .use:hover:not(:disabled){border-color:rgba(109,76,255,.4);color:var(--a1)}
 .use.on{background:var(--grad);color:#fff;border-color:transparent}
@@ -632,7 +633,7 @@ function kbdOwner(){const sh=(S&&S.shared)||{};if(S&&S.mode=='host')return me();
 async function shareSet(b){try{const r=await api('shared',b);S.shared=await r.json();renderDevices()}catch(e){$('err').textContent=e.message}setTimeout(poll,300)}
 const OSI={darwin:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',windows:'<svg viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM12.5 4.2L21 3v8.5h-8.5zM3 12.5h7.5v7L3 18.5zM12.5 12.5H21V21l-8.5-1.2z"/></svg>',linux:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>'};
 const osIcon=o=>OSI[o]||OSI.linux,osName=o=>({darwin:'Mac',windows:'Windows PC',linux:'Linux'})[o]||'Computer';
-const UI={kbdFrom:['<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>','Keyboard'],
+const UI={kbdFrom:['<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>','Keyboard &amp; mouse'],
  micFrom:['<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>','Mic'],
  soundTo:['<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>','Speakers'],
  camFrom:['<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>','Camera']};
@@ -754,7 +755,7 @@ async function camToggle(on){$('camErr').textContent='';
  if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camErr').textContent='This window cannot use the camera. Open http://127.0.0.1:24801 in Chrome, Edge or Safari instead.';return}
  try{const id=$('camDev').value;camStream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:640,height:360}:{width:640,height:360},audio:false})}
- catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Check the Permissions page.':e.message);return}
+ catch(e){$('camErr').textContent='Camera not available: '+(e.name=='NotAllowedError'?'access was not allowed. Open Setup and press Allow next to Camera, then close this window and open FAI DeskLink again.':e.name=='NotReadableError'?'another app is using the camera, or this user may not open it. Close other camera apps, or open Setup and press Allow next to Camera.':e.name=='NotFoundError'?'no camera found.':e.message);return}
  try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');fillSel($('camDev'),ds.map(d=>({id:d.deviceId,name:d.label||'Camera'})),'Default camera')}catch(e){}
  const v=$('camPrev');v.srcObject=camStream;$('camLocal').classList.remove('hide');setState($('camState'),true);
  const cv=document.createElement('canvas');cv.width=640;cv.height=360;const cx=cv.getContext('2d');
