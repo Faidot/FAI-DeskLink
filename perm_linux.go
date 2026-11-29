@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
 // udevRules gives the person sitting at this computer the keyboard, mouse and camera devices.
@@ -122,14 +123,10 @@ func inputProblem(afterAllow bool) string {
 func cameras() (all, blocked []string) {
 	all, _ = filepath.Glob("/dev/video*")
 	for _, d := range all {
-		f, err := os.OpenFile(d, os.O_RDWR, 0)
-		if err != nil {
-			if os.IsPermission(err) {
-				blocked = append(blocked, d)
-			}
-			continue
+		// access(2), not open(2): opening a camera can switch it (and its light) on for a moment
+		if syscall.Access(d, 6) != nil { // 6 = R_OK|W_OK
+			blocked = append(blocked, d)
 		}
-		f.Close()
 	}
 	return all, blocked
 }
@@ -173,11 +170,16 @@ func permList() []perm {
 	}
 	out = append(out, p)
 	clip := perm{ID: "clip", Name: "Clipboard tool", Why: "Copy on one computer, paste on another."}
-	if g, _ := clipCmds(); g != nil {
-		clip.Status = "ok"
-	} else {
+	g, _ := clipCmds()
+	switch {
+	case g != nil && g[0] == "wl-paste" && os.Getenv("DISPLAY") != "":
 		clip.Status, clip.Button = "needed", "Install"
-		clip.Note = "Installs wl-clipboard (Wayland) or xclip (X11)."
+		clip.Note = "Installs xclip. wl-paste makes the dock icon flicker on GNOME while the clipboard is shared."
+	case g != nil:
+		clip.Status = "ok"
+	default:
+		clip.Status, clip.Button = "needed", "Install"
+		clip.Note = "Installs xclip (or wl-clipboard when there is no X11/XWayland)."
 	}
 	out = append(out, clip)
 	snd := perm{ID: "mic", Name: "Sound tools", Why: "Share microphones and speakers between computers."}
@@ -253,8 +255,8 @@ func permAsk(id string) error {
 		}
 		return nil
 	case "clip":
-		p := "xclip"
-		if os.Getenv("WAYLAND_DISPLAY") != "" {
+		p := "xclip" // works through XWayland too, without the flicker of wl-paste on GNOME
+		if os.Getenv("DISPLAY") == "" && os.Getenv("WAYLAND_DISPLAY") != "" {
 			p = "wl-clipboard"
 		}
 		return pkgInstall(map[string]string{"apt-get": p, "dnf": p, "pacman": p, "zypper": p})

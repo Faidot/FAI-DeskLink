@@ -87,7 +87,8 @@ say ""
 
 say "${b}Step 2 of 4 — Clipboard and sound tools${n}"
 NEED=""
-if [ -n "$WAYLAND_DISPLAY" ]; then command -v wl-copy >/dev/null || NEED="$NEED wl-clipboard"; else command -v xclip >/dev/null || command -v xsel >/dev/null || NEED="$NEED xclip"; fi
+# xclip also works on Wayland through XWayland, and unlike wl-paste it does not make the GNOME dock flicker
+if [ -z "$DISPLAY" ] && [ -n "$WAYLAND_DISPLAY" ]; then command -v wl-copy >/dev/null || NEED="$NEED wl-clipboard"; else command -v xclip >/dev/null || command -v xsel >/dev/null || NEED="$NEED xclip"; fi
 command -v pactl >/dev/null && command -v parec >/dev/null || NEED="$NEED pulseaudio-utils"
 if [ -z "$NEED" ]; then say "✓ Already installed."
 elif ask "Install$NEED (needed for clipboard and sound sharing)?" y; then

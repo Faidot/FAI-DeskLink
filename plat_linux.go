@@ -687,7 +687,12 @@ func (p *linPlat) DragFiles() []string { return nil }
 
 func clipCmds() (get, set []string) {
 	have := func(n string) bool { _, err := exec.LookPath(n); return err == nil }
-	if os.Getenv("WAYLAND_DISPLAY") != "" && have("wl-paste") && have("wl-copy") {
+	// The clipboard is checked several times a second. On GNOME (and other compositors without the
+	// wlr-data-control protocol) every wl-paste call opens a tiny window to get focus, which makes
+	// the dock/taskbar flicker non-stop. XWayland shares the clipboard with Wayland apps, so the
+	// X11 tools are used whenever an X display is there; wl-clipboard only without one.
+	x := os.Getenv("DISPLAY") != ""
+	if os.Getenv("WAYLAND_DISPLAY") != "" && !(x && (have("xclip") || have("xsel"))) && have("wl-paste") && have("wl-copy") {
 		return []string{"wl-paste", "--no-newline", "--type", "text"}, []string{"wl-copy", "--type", "text/plain"}
 	}
 	if have("xclip") {
