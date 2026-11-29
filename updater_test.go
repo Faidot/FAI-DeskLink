@@ -217,3 +217,16 @@ func TestUpdateRetriesWhileDownloadServersCatchUp(t *testing.T) {
 		t.Fatalf("stage=%q err=%q installed=%q exited=%v", st, e, got, exited)
 	}
 }
+
+// A custom feed on a branch that was deleted (GitHub answers 404) falls back to the normal feed.
+func TestCheckUpdateDeadFeedFallsBack(t *testing.T) {
+	p := []byte("installer bytes")
+	srv := fakeFeed(t, "99.0.0", p, sum(p), false)
+	old := defaultUpdateFeed
+	defaultUpdateFeed = srv.URL + "/latest.json"
+	t.Cleanup(func() { defaultUpdateFeed = old })
+	u, err := checkUpdate(srv.URL + "/feat/auto-update/dist/latest.json")
+	if err != nil || !u.Newer || u.Latest != "99.0.0" {
+		t.Fatalf("no fallback: %+v %v", u, err)
+	}
+}
