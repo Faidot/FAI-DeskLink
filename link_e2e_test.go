@@ -241,7 +241,18 @@ func TestLinkTwoComputersEndToEnd(t *testing.T) {
 	}
 	t.Logf("step 4-5 ok: microphone and speakers follow the choice")
 
-	// 6. Camera pictures from Alpha appear on Beta.
+	// 6. Alpha shares its camera. It is wanted only while Beta shows it, and then its
+	// pictures appear on Beta; once Beta stops showing it, Alpha is told to switch it off.
+	a.post(t, "shared", `{"camFrom":"Alpha"}`)
+	view := func() { // what Beta's window does while it shows Alpha's camera
+		req, _ := http.NewRequest("GET", "http://127.0.0.1:"+b.ui+"/api/cam?from=Alpha", nil)
+		req.Header.Set("X-KM", "1")
+		if r, err := (&http.Client{Timeout: 3 * time.Second}).Do(req); err == nil {
+			r.Body.Close()
+		}
+	}
+	camWanted := func() bool { w, _ := a.state(t)["camWanted"].(bool); return w }
+	waitLong(t, "Beta's view asks for Alpha's camera", 10*time.Second, func() bool { view(); return camWanted() })
 	a.post(t, "cam", "\xff\xd8\xff-test-picture")
 	waitLong(t, "camera picture reaches Beta", 5*time.Second, func() bool {
 		m, err := b.get("media")
@@ -251,7 +262,8 @@ func TestLinkTwoComputersEndToEnd(t *testing.T) {
 		cams, _ := m["cams"].([]any)
 		return len(cams) == 1 && cams[0].(map[string]any)["from"] == "Alpha"
 	})
-	t.Logf("step 6 ok: camera")
+	waitLong(t, "Alpha's camera switches off when Beta stops showing it", 10*time.Second, func() bool { return !camWanted() })
+	t.Logf("step 6 ok: camera on demand")
 
 	// 7. One-time setup: after a restart Alpha relinks on its own, no approval.
 	a.stop()

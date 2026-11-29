@@ -1,13 +1,13 @@
 {
   "app": "FAI DeskLink",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "built": "2026-11-29",
-  "notes": "",
+  "notes": "The shared camera (Mac) switches on only while another computer uses it, and off a few seconds after, also when its window is closed.",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "a8a1d8e719f083257fa692c13ba33dc3514f2d5a89937edcd6258e73b1b27490",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-  "sha256_windows": "d7b75feb43fcb4145094ea2ddfc4771da1377dd150932cb139b1c5d8d1085188",
+  "sha256_windows": "c509d07530e9b37ff62b21f42bf808270885b2cf251da27771f9ac5c3c751ab7",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
@@ -18,26 +18,26 @@
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-      "size": 21666304,
-      "sha256": "d7b75feb43fcb4145094ea2ddfc4771da1377dd150932cb139b1c5d8d1085188"
+      "size": 21667840,
+      "sha256": "c509d07530e9b37ff62b21f42bf808270885b2cf251da27771f9ac5c3c751ab7"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
-      "size": 19809792,
-      "sha256": "eaabd9e60c28d1b9f413935d6a8d2a2a6e7b03e66bb17455f2b38981de41fa7d"
+      "size": 19812352,
+      "sha256": "a7a63710044304d98b468476499f5e3209dd51bfb1827c482f9fa9b625b5473a"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 4267951,
-      "sha256": "25c16657cd0097abada1c55a9b7d666c36d467edc9a4d7bb3d0b086d3bd6cbf4"
+      "size": 4268228,
+      "sha256": "4bbf57b803136ea896ebd0ea349c5f24adb2ddd6792ba59435b096b776747605"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3863392,
-      "sha256": "2ee06020e0e7de8b6efc8f26ec480688c152fca3adc945a455b9752f93940032"
+      "size": 3864635,
+      "sha256": "05d689ac36669a3faff4d98214aa15affbcf919ce111414d51b44828bc9c3ce4"
     }
   }
 }
