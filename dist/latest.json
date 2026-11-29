@@ -1,13 +1,13 @@
 {
   "app": "FAI DeskLink",
-  "version": "2.5.3",
+  "version": "2.6.0",
   "built": "2026-11-29",
   "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "b911645654e384eb96fd96b92e63a07b86d5661024346b19b094205dfe58e58c",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-  "sha256_windows": "5998586274d8da9ed17f5d50638fd2f2aef2eee35ec4242d5e924be63f3a1ca0",
+  "sha256_windows": "ae03d02163d47ccc6efd3319336470fb793bb02a7c9fd038feb86cf7e154b038",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
@@ -18,26 +18,26 @@
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-      "size": 21349888,
-      "sha256": "5998586274d8da9ed17f5d50638fd2f2aef2eee35ec4242d5e924be63f3a1ca0"
+      "size": 21665280,
+      "sha256": "ae03d02163d47ccc6efd3319336470fb793bb02a7c9fd038feb86cf7e154b038"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
-      "size": 19640832,
-      "sha256": "2c3e0e51573d1b40af25ede3dacda9f04b7f7f605709689a5c2b55fc2550b83f"
+      "size": 19809280,
+      "sha256": "59cea4a687fec74102d00379773d0e2a9cfa28f789568bba0e047b75364b33fc"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 4235743,
-      "sha256": "1af378d7aa4a16ace678fd23d0e4d22a529c2de3dfdbcd836053b730fc47ef20"
+      "size": 4267250,
+      "sha256": "a69d47a00ab9b508936f33b50a103fb50aeda8f7ee60ac546a70805a04a3c1a0"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3835458,
-      "sha256": "8489454302ab47689ebe74abf5b69dddbc3b82aa52ffea1c9c40c0397d9d657e"
+      "size": 3863098,
+      "sha256": "9a093d331f315ae02b35e622e3017bb99e9599628970eeb9993a47ae8185a74a"
     }
   }
 }

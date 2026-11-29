@@ -16,7 +16,8 @@ import (
 //     microphone that the shared microphone plays into (VB-CABLE "CABLE Output" on Windows, the
 //     FAI DeskLink virtual microphone on Linux). Where that cannot be seen (macOS, or a device
 //     picked by hand) it is always asked for, as before.
-//   - camera: this window is showing that computer's camera.
+//   - camera: this window is showing that computer's camera, or an app on this PC is streaming
+//     from the FAI DeskLink Camera (Windows 11, see vcam.go).
 //
 // MediaCfg.Always asks all the time instead (quicker to start, but the light stays on).
 // The sharing computer switches the device on while asks keep coming, and off a few seconds
@@ -76,7 +77,7 @@ func micNeeded(cfg MediaCfg) bool {
 }
 
 func camNeeded(cfg MediaCfg, from string) bool {
-	if cfg.Always {
+	if cfg.Always || vcamInUse() {
 		return true
 	}
 	dem.Lock()

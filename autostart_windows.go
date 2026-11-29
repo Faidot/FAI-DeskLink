@@ -54,6 +54,7 @@ func uninstall() {
 		(&http.Client{Timeout: 3 * time.Second}).Do(req)
 	}
 	time.Sleep(time.Second)
+	uninstallVcam() // the camera lives in Program Files: Windows asks for administrator approval
 	setAutostart(false)
 	registry.DeleteKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Uninstall\KMShare`)
 	os.Remove(filepath.Join(os.Getenv("APPDATA"), `Microsoft\Windows\Start Menu\Programs\KMShare.lnk`))

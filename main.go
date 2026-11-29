@@ -185,6 +185,26 @@ func main() {
 		}
 		return
 	}
+	if hasFlag("--can-vcam") { // used by the Windows setup: can this PC have the FAI DeskLink Camera?
+		if st := vcamPlatformState(); st["supported"] != true {
+			fmt.Println(st["why"])
+			os.Exit(1)
+		}
+		return
+	}
+	if hasFlag("--has-vcam") { // used by the Windows setup: is the FAI DeskLink Camera installed and current?
+		if p := vcamInstalled(); p == "" {
+			os.Exit(1)
+		}
+		return
+	}
+	if hasFlag("--install-vcam") { // used by the Windows setup; asks for administrator approval
+		if err := installVcam(); err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
+		return
+	}
 	if hasFlag("--uninstall") {
 		uninstall()
 		return
@@ -302,6 +322,7 @@ func main() {
 	registerMediaAPI(mux, guard)
 	registerMeetingAPI(mux, guard)
 	registerVBCableAPI(mux, guard)
+	registerVcamAPI(mux, guard)
 	registerLinkAPI(mux, guard)
 	registerPairAPI(mux, guard)
 	go startPairService(appCfg.Port)
