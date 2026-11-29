@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-const defaultUpdateFeed = "https://raw.githubusercontent.com/Faidot/FAI-DeskLink/main/dist/latest.json"
+var defaultUpdateFeed = "https://raw.githubusercontent.com/Faidot/FAI-DeskLink/main/dist/latest.json"
 const defaultUpdatePage = "https://github.com/Faidot/FAI-DeskLink"
 
 // tests replace these
@@ -103,9 +103,21 @@ func feedURL(feed string) string {
 	return strings.TrimSpace(feed)
 }
 
+// checkUpdate reads the feed. A custom feed that fails (for example an old test branch that was
+// deleted, so GitHub answers 404) falls back to the normal feed, so the app can always update.
 func checkUpdate(feed string) (updateInfo, error) {
-	u := updateInfo{Current: appVersion, Page: defaultUpdatePage}
 	feed = feedURL(feed)
+	u, err := checkFeed(feed)
+	if err != nil && feed != defaultUpdateFeed {
+		if d, derr := checkFeed(defaultUpdateFeed); derr == nil {
+			return d, nil
+		}
+	}
+	return u, err
+}
+
+func checkFeed(feed string) (updateInfo, error) {
+	u := updateInfo{Current: appVersion, Page: defaultUpdatePage}
 	if !strings.HasPrefix(feed, "https://") {
 		return u, errors.New("the update feed address must start with https://")
 	}
