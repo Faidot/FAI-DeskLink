@@ -325,10 +325,13 @@ summary::-webkit-details-marker{display:none}
     </div>
     <div data-reveal style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:22px 0;border-bottom:1.5px solid var(--ink)">
       <div style="flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><h3 style="margin:0;font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.035em;font-weight:700">Linux</h3><sc-if value="{{ isLinux }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 9px;background:var(--accent);color:#141210;transform:rotate(-2deg)">This computer</span></sc-if></div>
-      <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">x64 and ARM installers</p>
-      <div style="flex:2 1 320px;display:flex;flex-wrap:wrap;gap:10px">
-        <a download href="{{ linX64Url }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">x64 .run</strong><span>v{{ version }} · {{ sizeLinX64 }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
-        <a download href="{{ linArmUrl }}" style="display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:14px;text-decoration:none" style-hover="background:var(--ink);color:var(--bg)"><strong style="font-weight:500">ARM .run</strong><span>v{{ version }} · {{ sizeLinArm }}</span><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/arrow-down.svg) center/contain no-repeat"></span></a>
+      <p style="flex:1 1 180px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted)">x64 and ARM · one command</p>
+      <div style="flex:2 1 320px;display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div style="display:flex;align-items:stretch;min-height:46px;border:1.5px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:14px">
+          <code aria-label="Install command for the Linux terminal" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 14px;overflow-wrap:anywhere;font-family:inherit"><span aria-hidden="true" style="color:var(--accent)">$</span>{{ linuxCmd }}</code>
+          <button type="button" onClick="{{ copyCmd }}" style="flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:0;border-left:1.5px solid var(--bg);background:transparent;color:inherit;font:500 13px 'IBM Plex Mono',monospace;cursor:pointer"><span aria-hidden="true" style="display:block;width:16px;height:16px;background:currentColor;mask:url(icons/copy.svg) center/contain no-repeat"></span><span aria-live="polite">{{ cmdLabel }}</span></button>
+        </div>
+        <p style="margin:0;font-size:14px;color:var(--muted)">Paste it in a terminal on the Linux computer. It picks x64 or ARM, checks the download's SHA-256 checksum, installs for your user and asks before each permission. <a href="/install.sh" style="color:inherit">Read the script</a> · or download the <a download href="{{ linX64Url }}" style="color:inherit">x64 .run</a> ({{ sizeLinX64 }}) / <a download href="{{ linArmUrl }}" style="color:inherit">ARM .run</a> ({{ sizeLinArm }})</p>
       </div>
     </div>
   </div>
@@ -544,7 +547,7 @@ summary::-webkit-details-marker{display:none}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;paper&quot;,&quot;night&quot;],&quot;default&quot;:&quot;paper&quot;,&quot;tsType&quot;:&quot;'paper' | 'night'&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E8431A&quot;,&quot;options&quot;:[&quot;#E8431A&quot;,&quot;#0FA36B&quot;,&quot;#E8B400&quot;,&quot;#F0509C&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;repo&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Faidot/FAI-DeskLink&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;heroLoop&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
 class Component extends DCLogic {
-  state = { os: 'macOS', stars: null, tab: 'mac', mode: 'kbm', copied: false };
+  state = { os: 'macOS', stars: null, tab: 'mac', mode: 'kbm', copied: false, cmdCopied: false };
   anims = []; heroAnims = []; modeAnims = [];
   repo() { return this.props.repo ?? 'Faidot/FAI-DeskLink'; }
   componentDidMount() {
@@ -660,6 +663,12 @@ class Component extends DCLogic {
       copyLink: () => {
         const url = location.origin + location.pathname + '#download', done = () => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 2000); };
         if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link', url)); else window.prompt('Copy this link', url);
+      },
+      linuxCmd: 'curl -fsSL ' + location.origin + '/install.sh | sh',
+      cmdLabel: this.state.cmdCopied ? 'Copied' : 'Copy',
+      copyCmd: () => {
+        const cmd = 'curl -fsSL ' + location.origin + '/install.sh | sh', done = () => { this.setState({ cmdCopied: true }); setTimeout(() => this.setState({ cmdCopied: false }), 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(cmd).then(done, () => window.prompt('Copy this command', cmd)); else window.prompt('Copy this command', cmd);
       },
       otherOs: ['macOS', 'Windows', 'Linux'].filter(o => o !== os).join(' and '),
       starLabel: stars == null ? 'Star' : stars >= 1000 ? (stars / 1000).toFixed(1).replace('.0', '') + 'k' : String(stars),
