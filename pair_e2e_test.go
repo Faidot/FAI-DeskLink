@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -145,4 +146,75 @@ func TestAddedComputersAutoConnectOnStart(t *testing.T) {
 	a.stop()
 	startChild(t, a)
 	waitLong(t, "auto-linked after restart", 40*time.Second, func() bool { return a.linked(t) && b.linked(t) })
+}
+
+// A computer added from one that is linked to a third computer (the one with the keyboard and
+// mouse) joins the whole group without any approval on the third: Fai's Mac is linked to the PC,
+// Kaleem's Mac is added from Fai's Mac and must link with the PC by itself (2.6.3 hung on "Looking…").
+func TestAddComputerJoinsWholeGroup(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts three app processes")
+	}
+	idPC, idMac := newID(), newID()
+	sh := Shared{V: 100, KbdFrom: "PC"}
+	pc := newChild(t, "PC", "127.0.0.1:26451", "127.0.0.1:26452,127.0.0.1:26453", "26461", func(c *Config) {
+		c.ID, c.Pass, c.Shared, c.Trusted = idPC, "group-key-pc", sh, map[string]string{"FaiMac": fpOf(idMac)}
+	})
+	childEnv = []string{"KMSHARE_PAIR=127.0.0.1:26472", "KMSHARE_PAIRPEERS=127.0.0.1:26473"}
+	mac := newChild(t, "FaiMac", "127.0.0.1:26452", "127.0.0.1:26451,127.0.0.1:26453", "26462", func(c *Config) {
+		c.ID, c.Pass, c.Shared, c.Trusted = idMac, "group-key-pc", sh, map[string]string{"PC": fpOf(idPC)}
+	})
+	childEnv = []string{"KMSHARE_PAIR=127.0.0.1:26473", "KMSHARE_PAIRPEERS=127.0.0.1:26472"}
+	kal := newChild(t, "KaleemMac", "127.0.0.1:26453", "127.0.0.1:26451,127.0.0.1:26452", "26463", func(c *Config) {
+		c.Pass, c.Enabled = "kaleem-own-key", false
+	})
+	all := []*child{pc, mac, kal}
+	defer func() {
+		if t.Failed() {
+			for _, c := range all {
+				st := c.state(t)
+				t.Logf("--- %s status=%v mode=%v", c.name, st["status"], st["mode"])
+				for _, x := range st["logs"].([]any) {
+					t.Logf("  %v", x)
+				}
+			}
+		}
+	}()
+	waitLong(t, "PC and Fai's Mac linked", 30*time.Second, func() bool { return pc.linked(t) && mac.linked(t) })
+
+	mac.post(t, "add", `{"addr":"127.0.0.1:26473"}`)
+	var id string
+	waitLong(t, "Kaleem's Mac shows the code", 10*time.Second, func() bool {
+		if in, ok := kal.state(t)["incoming"].([]any); ok && len(in) == 1 {
+			id, _ = in[0].(map[string]any)["id"].(string)
+		}
+		return id != ""
+	})
+	kal.post(t, "add/answer", fmt.Sprintf(`{"id":%q,"ok":true}`, id))
+	waitLong(t, "adding done", 10*time.Second, func() bool {
+		ad, _ := mac.state(t)["adding"].(map[string]any)
+		return ad["state"] == "done"
+	})
+	waitLong(t, "all three linked, nobody asked again", 40*time.Second, func() bool {
+		for _, c := range all {
+			if n := len(c.state(t)["pairing"].([]any)); n > 0 {
+				t.Fatalf("%s was asked to approve a computer", c.name)
+			}
+		}
+		devs, _ := pc.state(t)["devices"].([]any)
+		return pc.linked(t) && mac.linked(t) && kal.linked(t) && len(devs) == 3
+	})
+	names := func(c *child) string {
+		var out []string
+		for _, x := range c.state(t)["computers"].([]any) {
+			out = append(out, x.(map[string]any)["name"].(string))
+		}
+		sort.Strings(out)
+		return strings.Join(out, ",")
+	}
+	for _, c := range all { // every computer now lists the other two
+		if got := names(c); got != "FaiMac,KaleemMac,PC" {
+			t.Fatalf("%s lists %s", c.name, got)
+		}
+	}
 }

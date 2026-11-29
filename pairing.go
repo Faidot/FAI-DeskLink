@@ -55,6 +55,7 @@ type pairMsg struct {
 	Err  string `json:"err,omitempty"`
 	Mac  []byte `json:"mac,omitempty"`
 	Nc   []byte `json:"nc,omitempty"`
+	Grp  []byte `json:"grp,omitempty"` // encrypted list of the computers the sender already trusts (2.6.4+)
 }
 
 // Peer is one computer found on the network by "Add computer".
@@ -412,7 +413,7 @@ func pairRespond(w *pairWire, m pairMsg) {
 	}
 	key := ensureGroupKey()
 	n := trustedCount()
-	if err := w.send(pairMsg{OK: true, Key: pairSeal(a, 2, key), N: n}); err != nil {
+	if err := w.send(pairMsg{OK: true, Key: pairSeal(a, 2, key), N: n, Grp: sealGroup(a, 4)}); err != nil {
 		return
 	}
 	r, err := w.recv(20 * time.Second)
@@ -428,7 +429,7 @@ func pairRespond(w *pairWire, m pairMsg) {
 	w.send(pairMsg{OK: true})
 	// the computer already paired with more others keeps its key; on a tie the one adding wins
 	addr, _, _ := net.SplitHostPort(w.c.RemoteAddr().String())
-	finishPair(name, m.FP, m.OS, addr, theirKey, r.N >= n)
+	finishPair(name, m.FP, m.OS, addr, theirKey, r.N >= n, openGroup(a, 3, r.Grp))
 }
 
 func forgetRespond(w *pairWire, m pairMsg) {
@@ -459,8 +460,18 @@ func forgetRespond(w *pairWire, m pairMsg) {
 }
 
 // finishPair trusts the other computer, adopts its key when it wins and (re)starts linking.
-func finishPair(name, fp, osName, addr string, theirKey string, adopt bool) {
+//
+// Pairing is between two computers, but linking is with the whole group: the computer that joins
+// the other's group usually links with a third computer that has the keyboard and mouse (for
+// example a Mac added from a Mac that is linked to a PC). So the one joining also trusts the
+// computers the other already trusts (members), and the other one tells its group about the new
+// computer over its link. Without this the newcomer stays on "Looking…": it reaches the host, and
+// the host waits for somebody to approve it on its own screen.
+func finishPair(name, fp, osName, addr string, theirKey string, adopt bool, members map[string]string) {
 	trustSet(name, fp)
+	if adopt {
+		trustMembers(members)
+	}
 	blockSet(fp, "", false)
 	rememberPeers([]Peer{{Addr: addr, Name: name, FP: fp, OS: osName}})
 	cfgMu.Lock()
@@ -473,11 +484,130 @@ func finishPair(name, fp, osName, addr string, theirKey string, adopt bool) {
 	cfgMu.Unlock()
 	eng.logf("Added %s. They will connect by themselves from now on.", name)
 	if !adopt && lk.running() { // same key as before: no need to drop the current links
+		announceTrust(name, fp)
 		lk.poke()
 		return
 	}
 	if err := linkStart(c); err != nil {
 		eng.logf("Cannot start: %v", err)
+	}
+}
+
+// ---------------------------------------------------------------- the group shares who is in it
+
+// groupList is a copy of the computers this one trusts (name -> fingerprint).
+func groupList() map[string]string {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	return maps.Clone(appCfg.Trusted)
+}
+
+// sealGroup encrypts groupList for the computer being paired (dir 3 = initiator, 4 = responder;
+// 1 and 2 are used by the group key, so every message under the pairing key has its own nonce).
+func sealGroup(a cipher.AEAD, dir byte) []byte {
+	b, _ := json.Marshal(groupList())
+	nc := make([]byte, a.NonceSize())
+	nc[0] = dir
+	return a.Seal(nil, nc, b, []byte("group-members"))
+}
+
+// openGroup decrypts a sealGroup list; nil when the other computer is older or the data is bad.
+func openGroup(a cipher.AEAD, dir byte, b []byte) map[string]string {
+	if len(b) == 0 || len(b) > 64<<10 {
+		return nil
+	}
+	nc := make([]byte, a.NonceSize())
+	nc[0] = dir
+	p, err := a.Open(nil, nc, b, []byte("group-members"))
+	if err != nil {
+		return nil
+	}
+	var m map[string]string
+	if json.Unmarshal(p, &m) != nil {
+		return nil
+	}
+	return m
+}
+
+// trustMembers adds the computers of the group this one just joined (never replaces an entry).
+func trustMembers(members map[string]string) {
+	for n, fp := range members {
+		trustAdd(n, fp, false)
+	}
+}
+
+// trustAdd trusts a computer another member of the group vouched for. A known name keeps its
+// fingerprint unless replace is set (a member just paired with it). A computer waiting on this one
+// for approval with that fingerprint is let in. It reports whether anything changed.
+func trustAdd(name, fp string, replace bool) bool {
+	name = cleanName(name)
+	if name == "device" || fp == "" || fp == selfFP() || isBlocked(fp) {
+		return false
+	}
+	cfgMu.Lock()
+	if name == appCfg.Name {
+		cfgMu.Unlock()
+		return false
+	}
+	old, known := appCfg.Trusted[name]
+	changed := old != fp && (!known || replace)
+	if changed {
+		if appCfg.Trusted == nil {
+			appCfg.Trusted = map[string]string{}
+		}
+		for n, f := range appCfg.Trusted { // one name per computer: it may have been renamed
+			if f == fp {
+				delete(appCfg.Trusted, n)
+			}
+		}
+		appCfg.Trusted[name] = fp
+		saveConfig(appCfg)
+	}
+	cfgMu.Unlock()
+	pairs.Lock()
+	r := pairs.m[name]
+	pairs.Unlock()
+	if r != nil && r.FP == fp {
+		pairDecide(name, true)
+	}
+	if changed {
+		eng.logf("%s joined your computers", name)
+	}
+	return changed
+}
+
+// trustMsgs lists this computer's trusted computers as link messages (except one name).
+func trustMsgs(except string) []Msg {
+	var out []Msg
+	for n, fp := range groupList() {
+		if n != except {
+			out = append(out, Msg{T: "trust", S: n, F: fp})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].S < out[j].S })
+	return out
+}
+
+// trustRecv handles a "trust" message from a linked computer (from = its name, "" on a client).
+// The host passes new entries on to its other computers.
+func trustRecv(from string, m Msg) {
+	if !trustAdd(m.S, m.F, m.D) {
+		return
+	}
+	if h := curHost.Load(); h != nil {
+		h.broadcast(m, from)
+	}
+}
+
+// announceTrust tells the linked computers that this one just added name.
+func announceTrust(name, fp string) {
+	m := Msg{T: "trust", S: name, F: fp, D: true}
+	if h := curHost.Load(); h != nil {
+		h.broadcast(m, name)
+		return
+	}
+	if cs := curClient.Load(); cs != nil && cs.paired.Load() {
+		cs.sess.send(m)
 	}
 }
 
@@ -635,7 +765,7 @@ func (p *outPair) run() {
 	}
 	key := ensureGroupKey()
 	n := trustedCount()
-	if err := w.send(pairMsg{Key: pairSeal(a, 1, key), N: n}); err != nil {
+	if err := w.send(pairMsg{Key: pairSeal(a, 1, key), N: n, Grp: sealGroup(a, 3)}); err != nil {
 		p.fail("Connection lost")
 		return
 	}
@@ -643,7 +773,7 @@ func (p *outPair) run() {
 		p.fail("Connection lost")
 		return
 	}
-	finishPair(name, r.FP, r.OS, p.Addr, theirKey, ans.N > n)
+	finishPair(name, r.FP, r.OS, p.Addr, theirKey, ans.N > n, openGroup(a, 4, ans.Grp))
 	p.set(func(p *outPair) { p.State = "done" })
 }
 
