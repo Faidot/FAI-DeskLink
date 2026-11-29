@@ -819,6 +819,9 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 			hs.mu.Unlock()
 			e.logf("%s is ready", name)
 			sess.send(sharedMsg())
+			for _, t := range trustMsgs(name) { // so it knows everybody it may meet in the group
+				sess.send(t)
+			}
 			e.refreshPeers(hs)
 		case "route": // a client chose where the mouse or keyboard goes
 			hs.route(m.S, m.Q)
@@ -853,6 +856,8 @@ func (e *Engine) hostConn(hs *hostState, c net.Conn, base []byte) {
 			demandRecv(m)
 		case "shared":
 			sharedRecv(name, m)
+		case "trust":
+			trustRecv(name, m)
 		case "ret":
 			hs.mu.Lock()
 			if hs.active == name {
@@ -1045,6 +1050,8 @@ func (c *clientState) handle(m Msg) {
 		demandRecv(m)
 	case "shared":
 		sharedRecv("", m)
+	case "trust":
+		trustRecv("", m)
 	case "rehost":
 		rehostTo(m.S)
 	case "enter":
@@ -1309,6 +1316,9 @@ func (c *clientState) markPaired(host string) {
 	c.paired.Store(true)
 	c.sess.send(Msg{T: "ready"})
 	c.sess.send(sharedMsg())
+	for _, t := range trustMsgs(host) {
+		c.sess.send(t)
+	}
 	eng.setStatus("Connected to " + host + " (" + c.addr + ")")
 	eng.logf("Connected to %s", host)
 }
