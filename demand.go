@@ -95,7 +95,16 @@ func demandTick(cfg MediaCfg, sh Shared, me string, linked bool) {
 	if cam {
 		mediaSend(Msg{T: "dm", S: "cam", Q: sh.CamFrom, R: me})
 	}
+	asked := sh.CamFrom != "" && sh.CamFrom == me && demanded("cam")
 	dem.Lock()
+	if asked != dem.needs["camAsked"] {
+		if asked {
+			eng.logf("Another computer is using this computer's camera: it switches on")
+		} else if sh.CamFrom == me {
+			eng.logf("No other computer uses this computer's camera now: it switches off")
+		}
+		dem.needs["camAsked"] = asked
+	}
 	if mic != dem.needs["mic"] {
 		if mic {
 			eng.logf("An app here is using the microphone of %s: asking for it", sh.MicFrom)

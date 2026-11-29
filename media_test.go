@@ -186,10 +186,30 @@ func TestCameraFrames(t *testing.T) {
 	registerMediaAPI(mux, func(h http.HandlerFunc) http.HandlerFunc { return h })
 
 	jpg := append([]byte{0xFF, 0xD8, 0xFF}, []byte(strings.Repeat("x", 5000))...)
-	req := httptest.NewRequest("POST", "/api/cam", strings.NewReader(string(jpg)))
+	// nobody asked for this camera yet: the picture is not sent and the window is told to stop
+	resetDemand(t)
+	cfgMu.Lock()
+	oldSh := appCfg.Shared
+	appCfg.Shared = Shared{V: 1, CamFrom: myName()}
+	cfgMu.Unlock()
+	t.Cleanup(func() { cfgMu.Lock(); appCfg.Shared = oldSh; cfgMu.Unlock() })
 	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest("POST", "/api/cam", strings.NewReader(string(jpg))))
+	if rec.Code != 200 || rec.Header().Get("X-Cam-Stop") != "1" {
+		t.Fatalf("picture nobody needs: %d, stop=%q", rec.Code, rec.Header().Get("X-Cam-Stop"))
+	}
+	time.Sleep(200 * time.Millisecond)
+	med.Lock()
+	sentAnyway := med.cams["H-darwin"] != nil
+	med.Unlock()
+	if sentAnyway {
+		t.Fatal("a picture nobody asked for was sent")
+	}
+	demandRecv(Msg{T: "dm", S: "cam", Q: myName()})
+	req := httptest.NewRequest("POST", "/api/cam", strings.NewReader(string(jpg)))
+	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
-	if rec.Code != 200 {
+	if rec.Code != 200 || rec.Header().Get("X-Cam-Stop") != "" {
 		t.Fatalf("post picture: %d %s", rec.Code, rec.Body.String())
 	}
 	// the host broadcast it; the client (same process here) stored it under the host's name

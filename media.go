@@ -500,6 +500,12 @@ func registerMediaAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Hand
 				http.Error(w, "not linked to another computer", 409)
 				return
 			}
+			if !camWanted() {
+				// no other computer needs this camera now: tell the window to switch it off
+				w.Header().Set("X-Cam-Stop", "1")
+				w.Write([]byte("not needed now"))
+				return
+			}
 			med.Lock()
 			med.camSent = time.Now()
 			med.Unlock()

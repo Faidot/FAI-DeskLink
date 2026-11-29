@@ -715,7 +715,7 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
  $('log').textContent=(s.logs||[]).slice().reverse().join('\n')||'Nothing yet.'}catch(e){}}
 $('name').addEventListener('input',()=>render());
 window.addEventListener('resize',()=>render());
-poll();setInterval(poll,1000);
+poll();setInterval(poll,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 
 /* ---------- sound & camera ---------- */
 let M=null,mediaInit=false,camStream=null,camTimer=null,camBusy=false;
@@ -783,14 +783,14 @@ async function camToggle(on){$('camErr').textContent='';
  const v=$('camPrev');v.srcObject=camStream;$('camLocal').classList.remove('hide');setState($('camState'),true);
  const cv=document.createElement('canvas');cv.width=640;cv.height=360;const cx=cv.getContext('2d');
  camTimer=setInterval(()=>{if(camBusy||!camStream||v.readyState<2)return;camBusy=true;cx.drawImage(v,0,0,640,360);
-  cv.toBlob(b=>{if(!b){camBusy=false;return}fetch('/api/cam',{method:'POST',headers:{'X-KM':'1'},body:b}).then(r=>{setState($('camState'),r.ok,r.ok?'':'x');$('camErr').textContent='';if(!r.ok)r.text().then(t=>$('camErr').textContent=t)}).catch(()=>{}).finally(()=>camBusy=false)},'image/jpeg',.62)},100)}
+  cv.toBlob(b=>{if(!b){camBusy=false;return}fetch('/api/cam',{method:'POST',headers:{'X-KM':'1'},body:b}).then(r=>{if(r.headers.get('X-Cam-Stop')){camToggle(false);camFailFor='';return}setState($('camState'),r.ok,r.ok?'':'x');$('camErr').textContent='';if(!r.ok)r.text().then(t=>$('camErr').textContent=t)}).catch(()=>{}).finally(()=>camBusy=false)},'image/jpeg',.62)},100)}
 function renderCams(){const list=(M&&M.cams)||[],g=$('camGrid'),names=list.map(c=>c.from),sh=(S&&S.shared)||{};
  if(sh.camFrom&&sh.camFrom!=me()&&M&&M.linked&&!names.includes(sh.camFrom))names.push(sh.camFrom); // showing it asks for it
  Object.keys(camImgs).forEach(n=>{if(!names.includes(n)){camImgs[n].el.remove();if(camImgs[n].url)URL.revokeObjectURL(camImgs[n].url);delete camImgs[n]}});
  names.forEach(n=>{if(camImgs[n])return;const d=document.createElement('div');d.className='cam';d.innerHTML='<img alt=""><span></span><button>Full screen</button>';d.querySelector('span').textContent=n;
   d.querySelector('button').onclick=()=>{(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};g.appendChild(d);camImgs[n]={el:d,img:d.querySelector('img'),busy:false}});
  $('camNone').classList.toggle('hide',names.length>0)}
-setInterval(()=>{if(curTab!='media')return;Object.entries(camImgs).forEach(([n,c])=>{if(c.busy)return;c.busy=true;
+setInterval(()=>{if(curTab!='media'||document.hidden)return;Object.entries(camImgs).forEach(([n,c])=>{if(c.busy)return;c.busy=true;
  fetch('/api/cam?from='+encodeURIComponent(n),{headers:{'X-KM':'1'}}).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const u=URL.createObjectURL(b);c.img.src=u;if(c.url)URL.revokeObjectURL(c.url);c.url=u}).catch(()=>{}).finally(()=>c.busy=false)})},100);
 setInterval(()=>{if(curTab=='media')pollMedia()},1000);
 

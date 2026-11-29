@@ -47,7 +47,7 @@ func runWindow(url string) {
 	} else {
 		app.Send(sel("setActivationPolicy:"), 0)
 	}
-	var win, tray, trayBtn objc.ID
+	var win, web, tray, trayBtn objc.ID
 	showWin := func() {
 		app.Send(sel("setActivationPolicy:"), 0)
 		win.Send(sel("makeKeyAndOrderFront:"), objc.ID(0))
@@ -79,6 +79,14 @@ func runWindow(url string) {
 			}
 		}},
 		{Cmd: sel("openWin:"), Fn: func(self objc.ID, _ objc.SEL, _ objc.ID) { showWin() }},
+		{Cmd: sel("camKick:"), Fn: func(self objc.ID, _ objc.SEL, _ objc.ID) {
+			// The page's own timers nearly stop while the window is closed (WebKit throttles
+			// hidden pages), so it would not notice that the camera is no longer needed and the
+			// camera light would stay on. Running poll() now makes it switch the camera on or off.
+			if web != 0 {
+				web.Send(sel("evaluateJavaScript:completionHandler:"), str("typeof poll=='function'&&poll()"), objc.ID(0))
+			}
+		}},
 		{Cmd: sel("quitAll:"), Fn: func(self objc.ID, _ objc.SEL, _ objc.ID) {
 			post("/api/quit")
 			app.Send(sel("terminate:"), objc.ID(0))
@@ -110,7 +118,8 @@ func runWindow(url string) {
 	win.Send(sel("setReleasedWhenClosed:"), false)
 	win.Send(sel("setTitle:"), str("FAI DeskLink"))
 	cfg := cls("WKWebViewConfiguration").Send(sel("new"))
-	web := sendWeb(cls("WKWebView").Send(sel("alloc")), sel("initWithFrame:configuration:"), cgRect{0, 0, 1180, 760}, cfg)
+	allowHiddenTimers(cfg)
+	web = sendWeb(cls("WKWebView").Send(sel("alloc")), sel("initWithFrame:configuration:"), cgRect{0, 0, 1180, 760}, cfg)
 	web.Send(sel("setAutoresizingMask:"), 18)
 	// Camera / microphone for the Media tab: this page is the app's own, so allow it without
 	// a second WebKit prompt (macOS itself still asks once for FAI DeskLink).
@@ -170,33 +179,55 @@ func runWindow(url string) {
 			(&http.Client{Timeout: 3 * time.Second}).Do(req)
 		}()
 	}
-	// optional latency readout next to the menu-bar icon
+	// optional latency readout next to the menu-bar icon, and the camera: when another computer
+	// starts or stops needing this camera, tell the page at once (see camKick:)
 	go func() {
 		cl := &http.Client{Timeout: 3 * time.Second}
-		last := "\x00"
-		for {
-			s := ""
+		last, lastCam, n := "\x00", false, 0
+		for ; ; n++ {
+			s, cam, ok := "", false, false
 			if req, err := http.NewRequest("GET", url+"/api/state", nil); err == nil {
 				req.Header.Set("X-KM", "1")
 				if resp, err := cl.Do(req); err == nil {
 					var st struct {
-						Tray string `json:"tray"`
+						Tray      string `json:"tray"`
+						CamWanted bool   `json:"camWanted"`
 					}
-					json.NewDecoder(resp.Body).Decode(&st)
+					ok = json.NewDecoder(resp.Body).Decode(&st) == nil
 					resp.Body.Close()
-					s = st.Tray
+					s, cam = st.Tray, st.CamWanted
 				}
+			}
+			if ok && (cam != lastCam || n%5 == 0) { // and every 5 s, in case a kick was missed
+				lastCam = cam
+				tray.Send(sel("performSelectorOnMainThread:withObject:waitUntilDone:"), sel("camKick:"), objc.ID(0), false)
 			}
 			if s != last {
 				last = s
 				trayStr.Store(s)
 				tray.Send(sel("performSelectorOnMainThread:withObject:waitUntilDone:"), sel("refreshTray:"), objc.ID(0), false)
 			}
-			time.Sleep(3 * time.Second)
+			time.Sleep(time.Second)
 		}
 	}()
 	if !hidden {
 		showWin()
 	}
 	app.Send(sel("run"))
+}
+
+// allowHiddenTimers keeps the page's timers running at full speed while the window is closed
+// (it only hides), so the shared camera keeps sending pictures and switches off on time.
+// These WebKit preferences are not public: each one is set only if this macOS has it.
+func allowHiddenTimers(cfg objc.ID) {
+	prefs := cfg.Send(objc.RegisterName("preferences"))
+	if prefs == 0 {
+		return
+	}
+	for _, name := range []string{"_setHiddenPageDOMTimerThrottlingEnabled:", "_setPageVisibilityBasedProcessSuppressionEnabled:"} {
+		s := objc.RegisterName(name)
+		if objc.Send[bool](prefs, objc.RegisterName("respondsToSelector:"), s) {
+			prefs.Send(s, false)
+		}
+	}
 }
