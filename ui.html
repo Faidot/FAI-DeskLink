@@ -421,6 +421,7 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
   <div class="sw first"><div class="t"><b>Show this camera on my other computers</b><span>Your other computers can show this camera. It switches on only while one of them is showing it. Keep this window open.</span></div><input type="checkbox" id="camShare" onchange="shareSet({camFrom:this.checked?me():\'\'})"></div>
   <label class="f">Camera</label><select id="camDev" class="wide" onchange="if($('camShare').checked){camToggle(false);camToggle(true)}"><option value="">Default camera</option></select>
   <div class="errline" id="camErr"></div><div class="hint" id="camDemand" style="margin:6px 0 0"></div>
+  <div class="note hide" id="vcamNote"></div>
   <div class="cams"><div class="cam local hide" id="camLocal"><video id="camPrev" autoplay muted playsinline></video><span>You</span></div></div>
   <label class="f" style="margin-top:16px">Cameras from other computers</label>
   <div class="cams" id="camGrid"></div><p class="empty" id="camNone">No camera is being shared to this computer.</p></div>
@@ -715,7 +716,7 @@ function fillSel(sel,list,first){const k=JSON.stringify([list,first]);if(sel.dat
 function setState(el,on,err){el.textContent=err?'problem':on?'live':'off';el.className='state'+(err?' bad':on?' on':'')}
 async function pollMedia(){try{M=await (await api('media')).json()}catch(e){return}
  const c=M.cfg||{},mac=S&&S.os=='darwin';
- renderMicOut(c);
+ renderMicOut(c);renderVcam(c);
  if(!mediaInit){$('micDev').dataset.want=c.micDev||'';$('sysDev').dataset.want=c.sysDev||'';$('outDev').dataset.want=c.outDev||''}
  fillSel($('micDev'),M.inputs,'Default microphone');
  fillSel($('sysDev'),M.inputs,mac?'Choose a loopback device (e.g. BlackHole)…':'This computer\'s sound (what the speakers play)');
@@ -747,9 +748,22 @@ function renderMicOut(c){const sel=$('micOut'),outs=M.outputs||[],k=JSON.stringi
  $('micDemand').textContent=sh.micFrom==me()?(d.micAsked?'In use by another computer right now.':'Off until an app on another computer records with it.'):'';
  $('camDemand').textContent=sh.camFrom==me()?(d.camAsked?'In use: another computer is showing it.':'Off until another computer shows it.'):'';
  if(sh.micFrom&&sh.micFrom!=me()&&M.micSink)n.innerHTML+=d.micNeed?' <b>In use now</b>: the microphone of '+esc(sh.micFrom)+' is on.':' The microphone of '+esc(sh.micFrom)+' stays off until an app here records with it.'}
+function renderVcam(c){const n=$('vcamNote'),v=M&&M.vcam,win=S&&S.os=='windows';
+ if(!win||!v||(!v.supported&&!v.why)){n.classList.add('hide');return}
+ n.classList.remove('hide');let h;
+ if(!v.supported)h='<b>FAI DeskLink Camera:</b> '+esc(v.why);
+ else if(!v.installed||v.update){const busy=v.stage=='install';
+  h='<b>'+(v.update?'Update the FAI DeskLink Camera':'Use the other computer\'s camera in any app')+'</b><br>'+(v.update?'A newer FAI DeskLink Camera comes with this version.':'Adds a camera called <b>FAI DeskLink Camera</b> to Windows, so Meet, Zoom, Teams, the Camera app and OBS can pick it. Free, no driver. Windows asks for administrator approval once.')+
+  '<div class="btns" style="margin-top:10px"><button class="btn1" id="vcamInst" '+(busy?'disabled':'')+'>'+(busy?'Installing… approve the Windows prompt':v.update?'Update the camera':'Add FAI DeskLink Camera')+'</button></div>'+
+  (v.stage=='failed'?'<div class="errline">'+esc(v.instErr||'')+'</div>':'')}
+ else{const st=c.noVcam?'hidden from apps':v.inUse?'<b>in use now</b>: an app on this PC is showing it, so the other computer\'s camera is on':v.on?'ready: in your app pick <b>FAI DeskLink Camera</b>. The other computer\'s camera stays off until an app here uses it':(v.err?esc(v.err):'starting…');
+  h='<div class="sw first" style="padding:0;border:0"><div class="t"><b>FAI DeskLink Camera</b><span>'+st+'</span></div><input type="checkbox" id="vcamOn" '+(c.noVcam?'':'checked')+'></div>'}
+ if(n.dataset.h!==h){n.dataset.h=h;n.innerHTML=h;if($('vcamInst'))$('vcamInst').onclick=vcamInstall;if($('vcamOn'))$('vcamOn').onchange=saveMedia}
+ n.className='note'+((!v.installed||v.update||v.err)&&v.supported?' warn':'')}
+async function vcamInstall(){try{await api('vcam?do=install',{})}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,500)}
 async function vbCable(d){try{await api('vbcable?do='+d,{})}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,500)}
 async function meetToggle(){try{await api('meeting',{})}catch(e){$('err').textContent=e.message}setTimeout(()=>{poll();pollMedia()},400)}
-async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value,micOut:$('micOut').value,always:$('always').checked};
+async function saveMedia(){const b={sendMic:$('sendMic').checked,sendSys:$('sendSys').checked,micDev:$('micDev').value,sysDev:$('sysDev').value,outDev:$('outDev').value,mute:$('mute').checked,vol:+$('vol').value,micOut:$('micOut').value,always:$('always').checked,noVcam:$('vcamOn')?!$('vcamOn').checked:!!(M&&M.cfg&&M.cfg.noVcam)};
  try{M=await (await api('media',b)).json()}catch(e){$('err').textContent=e.message}setTimeout(pollMedia,600)}
 async function camToggle(on){$('camErr').textContent='';
  if(!on){clearInterval(camTimer);camTimer=null;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camLocal').classList.add('hide');setState($('camState'),false);return}

@@ -1,0 +1,9 @@
+LIBRARY "FAI-DeskLink-Camera.dll"
+EXPORTS
+  DllCanUnloadNow PRIVATE
+  DllGetClassObject PRIVATE
+  DllRegisterServer PRIVATE
+  DllUnregisterServer PRIVATE
+  FaiVcamVersion
+  FaiVcamStart
+  FaiVcamStop

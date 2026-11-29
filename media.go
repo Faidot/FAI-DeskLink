@@ -43,6 +43,8 @@ type MediaCfg struct {
 	// Always keeps asking for the other computer's shared microphone and camera, even when no
 	// app here uses them (quicker to start, but that computer's camera light stays on).
 	Always bool `json:"always"`
+	// NoVcam hides the FAI DeskLink Camera from apps on this PC (Windows 11).
+	NoVcam bool `json:"noVcam"`
 }
 
 // Meeting remembers whose microphone, speakers and camera the meeting shortcut switches to.
@@ -350,6 +352,7 @@ func mediaTick() {
 			med.Unlock()
 		}
 	}
+	vcamSync(cfg)
 	sh, me := sharedNow(), myName()
 	demandTick(cfg, sh, me, linked)
 	// the shared microphone is only opened while another computer uses it (see demand.go)
@@ -410,6 +413,7 @@ type mediaState struct {
 	LoopNote string        `json:"loopNote"`
 	MicSink  string        `json:"micSink"` // where a received microphone goes now ("" = nowhere)
 	VBCable  map[string]any `json:"vbcable"` // one-click VB-CABLE install (Windows)
+	VCam     map[string]any `json:"vcam"`    // FAI DeskLink Camera (Windows 11)
 }
 
 var devCache struct {
@@ -434,6 +438,7 @@ func mediaSnapshot() mediaState {
 		st.MicSink = n
 	}
 	st.VBCable = vbCableState()
+	st.VCam = vcamStateMap(st.Cfg)
 	if st.Inputs == nil {
 		st.Inputs = []audioDev{}
 	}

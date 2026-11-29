@@ -25,7 +25,7 @@ var payload []byte
 
 const (
 	title   = "FAI DeskLink Setup"
-	version = "2.5.1"
+	version = "2.6.0"
 	mbOK    = 0x40      // information icon
 	mbErr   = 0x10      // error icon
 	mbAsk   = 0x04 | 0x20 // Yes/No + question icon
@@ -121,7 +121,7 @@ func main() {
 	}
 
 	// 1. start with Windows
-	if ask("Step 1 of 4 — Start with Windows\n\nStart FAI DeskLink in the system tray when you sign in, so your computers reconnect by themselves?\n\n(Recommended.)") {
+	if ask("Step 1 of 5 — Start with Windows\n\nStart FAI DeskLink in the system tray when you sign in, so your computers reconnect by themselves?\n\n(Recommended.)") {
 		setReg(`Software\Microsoft\Windows\CurrentVersion\Run`, map[string]string{"KMShare": `"` + exe + `" --background`})
 	} else {
 		if k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Run`, registry.SET_VALUE); err == nil {
@@ -141,7 +141,7 @@ func main() {
 	}
 	// 2. firewall
 	fw := "not added"
-	if ask("Step 2 of 4 — Network access\n\nAllow FAI DeskLink through Windows Firewall so your other computers can connect to this PC?\n\n" +
+	if ask("Step 2 of 5 — Network access\n\nAllow FAI DeskLink through Windows Firewall so your other computers can connect to this PC?\n\n" +
 		"Windows will ask for administrator approval next. If you choose No, Windows asks the first time another computer connects instead.") {
 		args := `advfirewall firewall add rule name="FAI DeskLink" dir=in action=allow enable=yes profile=private,domain program="` + exe + `"`
 		run("netsh", "advfirewall", "firewall", "delete", "rule", "name=FAI DeskLink")
@@ -156,7 +156,7 @@ func main() {
 	vb := "already installed"
 	if run(exe, "--has-vbcable") != nil {
 		vb = "not installed (Sound & Camera in the app can install it later)"
-		if ask("Step 3 of 4 — Use your other computer's microphone in any app\n\n" +
+		if ask("Step 3 of 5 — Use your other computer's microphone in any app\n\n" +
 			"FAI DeskLink can send your Mac's (or other computer's) microphone into a free virtual microphone called VB-CABLE, so Meet, Zoom, Teams, Discord, OBS and every other app on this PC can use it.\n\n" +
 			"Download VB-CABLE from vb-audio.com and install it now? Windows will ask for administrator approval.\n\n" +
 			"VB-CABLE is made by VB-Audio (www.vb-cable.com). VB-CABLE is a donationware, all participations are welcome.") {
@@ -171,7 +171,28 @@ func main() {
 			}
 		}
 	}
-	// 4. microphone and camera
+	// 4. FAI DeskLink Camera: lets every app on this PC use another computer's camera (Windows 11)
+	cam := "already installed"
+	if run(exe, "--can-vcam") != nil {
+		cam = "needs Windows 11"
+	} else if run(exe, "--has-vcam") != nil {
+		cam = "not installed (Sound & Camera in the app can add it later)"
+		if ask("Step 4 of 5 — Use your other computer's camera in any app\n\n" +
+			"FAI DeskLink can add a camera called “FAI DeskLink Camera” to Windows. Meet, Zoom, Teams, the Camera app, OBS and every other app can pick it, and it shows your Mac's (or other computer's) camera.\n\n" +
+			"It is free and uses no driver. The other computer's camera stays off until an app here uses it.\n\n" +
+			"Add it now? Windows will ask for administrator approval.") {
+			c := exec.Command(exe, "--install-vcam")
+			c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+			out, err := c.Output()
+			if err == nil {
+				cam = "added"
+			} else {
+				cam = "not added: " + strings.TrimSpace(string(out))
+				msg("The FAI DeskLink Camera was not added.\n\n"+strings.TrimSpace(string(out))+"\n\nYou can try again later in FAI DeskLink: Sound & Camera.", mbErr)
+			}
+		}
+	}
+	// 5. microphone and camera
 	mc := "allowed"
 	micOff, camOff := consentDenied("microphone"), consentDenied("webcam")
 	if micOff || camOff {
@@ -183,7 +204,7 @@ func main() {
 			what, page = "camera", "ms-settings:privacy-webcam"
 		}
 		mc = "blocked by Windows privacy settings"
-		if ask("Step 4 of 4 — Microphone and camera\n\nWindows currently blocks desktop apps from using the " + what + ". FAI DeskLink needs it to share your " + what + " with your other computers.\n\n" +
+		if ask("Step 5 of 5 — Microphone and camera\n\nWindows currently blocks desktop apps from using the " + what + ". FAI DeskLink needs it to share your " + what + " with your other computers.\n\n" +
 			"Open Windows Settings now? Turn on “Let desktop apps access your " + what + "”.") {
 			exec.Command("rundll32", "url.dll,FileProtocolHandler", page).Start()
 			if micOff && camOff {
@@ -193,9 +214,9 @@ func main() {
 			mc = "opened Windows Settings for you"
 		}
 	} else {
-		msg("Step 4 of 4 — Microphone and camera\n\nWindows allows desktop apps to use the microphone and camera, so FAI DeskLink can share them. Nothing to do here.", mbOK)
+		msg("Step 5 of 5 — Microphone and camera\n\nWindows allows desktop apps to use the microphone and camera, so FAI DeskLink can share them. Nothing to do here.", mbOK)
 	}
-	if ask("FAI DeskLink is installed.\n\n• Network: " + fw + "\n• VB-CABLE virtual microphone: " + vb + "\n• Microphone & camera: " + mc + "\n\n" +
+	if ask("FAI DeskLink is installed.\n\n• Network: " + fw + "\n• VB-CABLE virtual microphone: " + vb + "\n• FAI DeskLink Camera: " + cam + "\n• Microphone & camera: " + mc + "\n\n" +
 		"It lives in the system tray. The Permissions page inside the app shows every permission and lets you change them later.\n\nOpen FAI DeskLink now?") {
 		exec.Command(exe).Start()
 	}
