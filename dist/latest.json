@@ -2,18 +2,18 @@
   "app": "FAI DeskLink",
   "version": "2.6.3",
   "built": "2026-11-29",
-  "notes": "The shared camera (Mac) switches on only while another computer uses it, and off a few seconds after, also when its window is closed.",
+  "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-  "sha256_mac": "a8a1d8e719f083257fa692c13ba33dc3514f2d5a89937edcd6258e73b1b27490",
+  "sha256_mac": "2dedc46ec271eef775c4448d057e14dd579fcf764e0db9c10694af29250e2d91",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
   "sha256_windows": "c509d07530e9b37ff62b21f42bf808270885b2cf251da27771f9ac5c3c751ab7",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
-      "size": 7739635,
-      "sha256": "a8a1d8e719f083257fa692c13ba33dc3514f2d5a89937edcd6258e73b1b27490"
+      "size": 7746454,
+      "sha256": "2dedc46ec271eef775c4448d057e14dd579fcf764e0db9c10694af29250e2d91"
     },
     "windows_x64": {
       "name": "FAI-DeskLink-Setup-x64.exe",
