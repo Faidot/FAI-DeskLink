@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"runtime"
+	"sync"
 	"testing"
 	"time"
 )
@@ -155,7 +156,14 @@ func TestUpdateDownloadsVerifiesInstallsAndRestarts(t *testing.T) {
 	}
 }
 
+func fastMismatchRetry(t *testing.T) {
+	oldN, oldW := mismatchRetries, mismatchWait
+	mismatchRetries, mismatchWait = 2, 10*time.Millisecond
+	t.Cleanup(func() { mismatchRetries, mismatchWait = oldN, oldW })
+}
+
 func TestUpdateRefusesWrongChecksum(t *testing.T) {
+	fastMismatchRetry(t)
 	p := []byte("tampered installer")
 	srv := fakeFeed(t, "99.0.0", p, sum([]byte("the real one")), false)
 	st, e, got, exited := runUpdate(t, srv.URL+"/latest.json")
@@ -173,5 +181,39 @@ func TestUpdateNotOfferedWhenUpToDate(t *testing.T) {
 	st, e, got, _ := runUpdate(t, srv.URL+"/latest.json")
 	if st != "failed" || got != "" || e == "" {
 		t.Fatalf("stage=%q err=%q installed=%q", st, e, got)
+	}
+}
+
+// Right after a release GitHub can serve the new feed with the old installer for a few minutes:
+// the update waits and tries again instead of failing.
+func TestUpdateRetriesWhileDownloadServersCatchUp(t *testing.T) {
+	fastMismatchRetry(t)
+	p := []byte("the new installer")
+	var mu sync.Mutex
+	served := 0
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/latest.json":
+			json.NewEncoder(w).Encode(map[string]any{"version": "99.0.0", "files": map[string]any{
+				platformKey(runtime.GOOS, runtime.GOARCH): map[string]any{"name": "x.pkg", "url": "https://" + r.Host + "/pkg", "size": len(p), "sha256": sum(p)}}})
+		case "/pkg":
+			mu.Lock()
+			served++
+			old := served == 1
+			mu.Unlock()
+			if old {
+				w.Write([]byte("the old installer, still cached"))
+				return
+			}
+			w.Write(p)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	oldF, oldD := feedClient, downloadClient
+	feedClient, downloadClient = srv.Client(), srv.Client()
+	t.Cleanup(func() { feedClient, downloadClient = oldF, oldD })
+	st, e, got, exited := runUpdate(t, srv.URL+"/latest.json")
+	if st != "restart" || e != "" || got != string(p) || !exited {
+		t.Fatalf("stage=%q err=%q installed=%q exited=%v", st, e, got, exited)
 	}
 }
