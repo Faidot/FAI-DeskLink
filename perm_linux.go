@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
 // udevRules gives the person sitting at this computer the keyboard, mouse and camera devices.
@@ -122,14 +123,10 @@ func inputProblem(afterAllow bool) string {
 func cameras() (all, blocked []string) {
 	all, _ = filepath.Glob("/dev/video*")
 	for _, d := range all {
-		f, err := os.OpenFile(d, os.O_RDWR, 0)
-		if err != nil {
-			if os.IsPermission(err) {
-				blocked = append(blocked, d)
-			}
-			continue
+		// access(2), not open(2): opening a camera can switch it (and its light) on for a moment
+		if syscall.Access(d, 6) != nil { // 6 = R_OK|W_OK
+			blocked = append(blocked, d)
 		}
-		f.Close()
 	}
 	return all, blocked
 }

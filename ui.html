@@ -490,6 +490,15 @@ let role='',running=false,init=false,layout=[],peers=[],dragging=false,curTab='c
 const $=i=>document.getElementById(i),W=5,H=3,HOST='@host';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function tab(t){curTab=t;document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+t));if(t=='screens')setTimeout(render,30);if(S){if(t=='monitor')renderMon();if(t=='files')renderFiles()}if(t=='media')pollMedia();if(t=='setup')loadPerms()}
+/* The UI refreshes from the app every second. Writing the same text, HTML or class again still makes
+   the browser rebuild and repaint that part, which on Linux (Chrome + some GPU drivers/compositors)
+   shows as the window "refreshing" and the sidebar flickering. Skip writes that change nothing. */
+(()=>{const P=Element.prototype,N=Node.prototype,last=new WeakMap(),
+ ih=Object.getOwnPropertyDescriptor(P,'innerHTML'),tc=Object.getOwnPropertyDescriptor(N,'textContent'),cn=Object.getOwnPropertyDescriptor(P,'className');
+ Object.defineProperty(P,'innerHTML',{configurable:true,get(){return ih.get.call(this)},set(v){v=String(v);const l=last.get(this);if(l&&l[0]===v&&ih.get.call(this)===l[1])return;ih.set.call(this,v);last.set(this,[v,ih.get.call(this)])}});
+ Object.defineProperty(N,'textContent',{configurable:true,get(){return tc.get.call(this)},set(v){v=v==null?'':String(v);const f=this.firstChild;if(this.nodeType===1&&tc.get.call(this)===v&&(!f||(f.nodeType===3&&!f.nextSibling)))return;tc.set.call(this,v)}});
+ Object.defineProperty(P,'className',{configurable:true,get(){return cn.get.call(this)},set(v){v=String(v);if(cn.get.call(this)===v)return;cn.set.call(this,v)}});
+})();
 async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'X-KM':'1'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());return r}
 async function toggle(){$('err').textContent='';try{if(running){await api('stop',{})}else{
 await api('start',{role:'auto',name:$('name').value.trim(),peer:$('peer').value,port:+$('port').value,pass:$('pass').value,autostart:$('auto').checked})}}
@@ -696,7 +705,7 @@ async function poll(){try{const s=await (await api('state')).json();S=s;running=
   $('theme').value=c.theme||'system';applyTheme(c.theme||'system');$('trayLat').checked=!!c.trayLatency;$('updUrl').value=c.updateUrl||'';
   }
  if(!dragging){if(role=='client'&&s.remote){layout=s.remote.layout||[];peers=s.remote.peers||[];screens=s.remote.screens||{};hostLabel=s.remote.host||''}else{layout=s.config.layout||layout;peers=s.peers||[];screens=s.screens||{};hostLabel=''}render()}
- const ips=$('ips');ips.innerHTML='';(s.ips||[]).forEach(ip=>{const e=document.createElement('span');e.textContent=ip;ips.appendChild(e)});if(!(s.ips||[]).length)ips.textContent='(not connected to a network)';
+ $('ips').innerHTML=(s.ips||[]).length?s.ips.map(ip=>'<span>'+esc(ip)+'</span>').join(''):'(not connected to a network)';
  $('myfp').textContent=s.fp||'';$('ver').textContent=s.version||'';$('verSide').textContent=s.version||'';
  if(curTab=='settings'){
  $('trustList').innerHTML=(s.trusted||[]).map(n=>'<div class="li"><span>'+esc(n)+'</span><span class="sp"></span><button class="mini" data-n="'+esc(n)+'">Remove</button></div>').join('')||'<p class="hint" style="margin:0">No computers approved yet.</p>';
