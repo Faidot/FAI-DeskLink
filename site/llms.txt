@@ -1,6 +1,6 @@
 # FAI DeskLink
 
-> FAI DeskLink is a free, open-source (MIT) desktop app that shares one keyboard, mouse, clipboard, files, microphone, speakers and camera across Mac, Windows and Linux computers on the same local network. Current version: 2.2.0. Developer: Muhammad Faizan (https://www.sudofaizan.me).
+> FAI DeskLink is a free, open-source (MIT) desktop app that shares one keyboard, mouse, clipboard, files, microphone, speakers and camera across Mac, Windows and Linux computers on the same local network. Current version: 2.6.3. Developer: Muhammad Faizan (https://www.sudofaizan.me).
 
 Key facts:
 - Platforms: macOS 12 Monterey or later (Intel and Apple Silicon), Windows 10/11 (x64 and ARM), Linux (x64 and ARM).
@@ -19,6 +19,7 @@ Key facts:
 - [ShareMouse alternative](https://desklink.sudofaizan.me/sharemouse-alternative): ShareMouse supports Windows and macOS, and its free version is limited to 2 computers without clipboard sharing. FAI DeskLink is free, adds Linux, and shares mic, speakers and camera.
 - [Share mic, speakers and camera](https://desklink.sudofaizan.me/share-microphone-speakers-between-computers): Use your Mac mic on Windows, play PC sound on your Mac speakers, or show one webcam on another computer. FAI DeskLink is a free AudioRelay alternative that also shares keyboard and mouse.
 - [Share keyboard and mouse Mac + Windows](https://desklink.sudofaizan.me/share-keyboard-mouse-mac-windows): Step-by-step: use one keyboard and mouse on a Mac and a Windows PC (and Linux) for free with FAI DeskLink. No KVM switch, no cables, just your local network.
+- [Privacy policy](https://desklink.sudofaizan.me/privacy): FAI DeskLink has no account, no analytics and no telemetry. Your keyboard, mouse, clipboard, files, mic, sound and camera only travel, encrypted, between your own computers on your local network.
 
 ## Source
 - [GitHub repository](https://github.com/Faidot/FAI-DeskLink): code, installers in dist/, README with full feature list and troubleshooting
