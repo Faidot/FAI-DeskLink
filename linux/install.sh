@@ -87,17 +87,20 @@ say ""
 
 say "${b}Step 2 of 4 — Clipboard and sound tools${n}"
 NEED=""
-# xclip also works on Wayland through XWayland, and unlike wl-paste it does not make the GNOME dock flicker
-if [ -z "$DISPLAY" ] && [ -n "$WAYLAND_DISPLAY" ]; then command -v wl-copy >/dev/null || NEED="$NEED wl-clipboard"; else command -v xclip >/dev/null || command -v xsel >/dev/null || NEED="$NEED xclip"; fi
+# xclip is always installed (tiny): it reads the clipboard on X11 and, through XWayland, on Wayland
+# without the dock flicker that wl-paste causes on GNOME. wl-clipboard only on Wayland without X.
+command -v xclip >/dev/null || command -v xsel >/dev/null || NEED="$NEED xclip"
+[ -z "$DISPLAY" ] && [ -n "$WAYLAND_DISPLAY" ] && { command -v wl-copy >/dev/null || NEED="$NEED wl-clipboard"; }
 command -v pactl >/dev/null && command -v parec >/dev/null || NEED="$NEED pulseaudio-utils"
 if [ -z "$NEED" ]; then say "✓ Already installed."
-elif ask "Install$NEED (needed for clipboard and sound sharing)?" y; then
-  if command -v apt-get >/dev/null; then root "apt-get install -y$NEED" || true
-  elif command -v dnf >/dev/null; then root "dnf install -y$NEED" || true
-  elif command -v pacman >/dev/null; then root "pacman -S --noconfirm ${NEED/pulseaudio-utils/libpulse}" || true
-  elif command -v zypper >/dev/null; then root "zypper install -y$NEED" || true
-  else say "Please install:$NEED with your package manager."; fi
-else say "Skipped."; fi
+else
+  say "Installing$NEED (needed for clipboard and sound sharing; asks for your password) …"
+  if command -v apt-get >/dev/null; then root "apt-get install -y$NEED"
+  elif command -v dnf >/dev/null; then root "dnf install -y$NEED"
+  elif command -v pacman >/dev/null; then root "pacman -S --needed --noconfirm ${NEED/pulseaudio-utils/libpulse}"
+  elif command -v zypper >/dev/null; then root "zypper install -y$NEED"
+  else false; fi && say "✓ Installed$NEED." || say "✗ Could not install$NEED. Install it with your package manager, or press Install on the Setup page in the app."
+fi
 say ""
 
 say "${b}Step 3 of 4 — Firewall${n}"

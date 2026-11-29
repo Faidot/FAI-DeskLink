@@ -7,7 +7,7 @@
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "7b7dae2c11578c272bb5ee3cf77e3f3bc8b323c45130264963fd85a180db6978",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-  "sha256_windows": "0122a1aaac95e82ffd5c7ae8522396176f3fed22c8c6e84ed693bf00ac7d5143",
+  "sha256_windows": "6db83bdb307e86623b27b83ac62b252ca21940962ad0aa26d2d6c790f50006e2",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
@@ -19,25 +19,25 @@
       "name": "FAI-DeskLink-Setup-x64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
       "size": 21665280,
-      "sha256": "0122a1aaac95e82ffd5c7ae8522396176f3fed22c8c6e84ed693bf00ac7d5143"
+      "sha256": "6db83bdb307e86623b27b83ac62b252ca21940962ad0aa26d2d6c790f50006e2"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
       "size": 19809280,
-      "sha256": "21b405cedb2d44fb803192b19a6901be732291c69408763ee948063f490f6b49"
+      "sha256": "048b66579537472cc264c2f0c15bb74792d7d7bb8856471d3f0f078cd9892c9b"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 4267176,
-      "sha256": "d0c73e34541b855be0f5d11e541fc7fbc13a00d8e68209ce8ab221d9e812e87c"
+      "size": 4267337,
+      "sha256": "5e2779ea5873b398fdfc57bec55c65810a32dcf23f88636669db09bd33a44ce4"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3862662,
-      "sha256": "53d02c4f6953700feb3fdf41ba4edf15ba090d731478f3e290ca1b3cd7276577"
+      "size": 3862807,
+      "sha256": "7ce414ddcece65948aaf6aa9e03ab3f11d2d6e8bb46de9241cc147be02c38861"
     }
   }
 }

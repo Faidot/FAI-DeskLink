@@ -19,9 +19,9 @@ main() {
   set -u
   VERSION="2.6.1"
   URL_X64="https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run"
-  SHA_X64="d0c73e34541b855be0f5d11e541fc7fbc13a00d8e68209ce8ab221d9e812e87c"
+  SHA_X64="5e2779ea5873b398fdfc57bec55c65810a32dcf23f88636669db09bd33a44ce4"
   URL_ARM64="https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run"
-  SHA_ARM64="53d02c4f6953700feb3fdf41ba4edf15ba090d731478f3e290ca1b3cd7276577"
+  SHA_ARM64="7ce414ddcece65948aaf6aa9e03ab3f11d2d6e8bb46de9241cc147be02c38861"
 
   if [ -t 1 ]; then B=$(printf '\033[1m'); R=$(printf '\033[31m'); G=$(printf '\033[32m'); N=$(printf '\033[0m'); else B=; R=; G=; N=; fi
   say() { printf '%s\n' "$*"; }
