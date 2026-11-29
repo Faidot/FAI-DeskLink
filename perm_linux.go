@@ -170,16 +170,11 @@ func permList() []perm {
 	}
 	out = append(out, p)
 	clip := perm{ID: "clip", Name: "Clipboard tool", Why: "Copy on one computer, paste on another."}
-	g, _ := clipCmds()
-	switch {
-	case g != nil && g[0] == "wl-paste" && os.Getenv("DISPLAY") != "":
-		clip.Status, clip.Button = "needed", "Install"
-		clip.Note = "Installs xclip. wl-paste makes the dock icon flicker on GNOME while the clipboard is shared."
-	case g != nil:
+	if g, _ := clipCmds(); g != nil {
 		clip.Status = "ok"
-	default:
+	} else {
 		clip.Status, clip.Button = "needed", "Install"
-		clip.Note = "Installs xclip (or wl-clipboard when there is no X11/XWayland)."
+		clip.Note = "Installs xclip (wl-clipboard on Wayland without XWayland). Copy and paste between computers is paused until then."
 	}
 	out = append(out, clip)
 	snd := perm{ID: "mic", Name: "Sound tools", Why: "Share microphones and speakers between computers."}

@@ -691,9 +691,13 @@ func clipCmds() (get, set []string) {
 	// wlr-data-control protocol) every wl-paste call opens a tiny window to get focus, which makes
 	// the dock/taskbar flicker non-stop. XWayland shares the clipboard with Wayland apps, so the
 	// X11 tools are used whenever an X display is there; wl-clipboard only without one.
-	x := os.Getenv("DISPLAY") != ""
-	if os.Getenv("WAYLAND_DISPLAY") != "" && !(x && (have("xclip") || have("xsel"))) && have("wl-paste") && have("wl-copy") {
-		return []string{"wl-paste", "--no-newline", "--type", "text"}, []string{"wl-copy", "--type", "text/plain"}
+	// With an X display but no xclip/xsel, the clipboard is not shared at all (Setup asks to
+	// install xclip) rather than falling back to wl-paste and flickering.
+	if os.Getenv("WAYLAND_DISPLAY") != "" && os.Getenv("DISPLAY") == "" {
+		if have("wl-paste") && have("wl-copy") {
+			return []string{"wl-paste", "--no-newline", "--type", "text"}, []string{"wl-copy", "--type", "text/plain"}
+		}
+		return nil, nil
 	}
 	if have("xclip") {
 		return []string{"xclip", "-selection", "clipboard", "-o"}, []string{"xclip", "-selection", "clipboard", "-i"}

@@ -59,6 +59,10 @@ func TestClipboardAvoidsWlPasteWhenXWaylandIsThere(t *testing.T) {
 	if g, _ := clipCmds(); g == nil || g[0] != "xclip" {
 		t.Fatalf("Wayland with XWayland: want xclip, got %v", g)
 	}
+	os.Remove(filepath.Join(bin, "xclip"))
+	if g, _ := clipCmds(); g != nil {
+		t.Fatalf("XWayland without xclip must not poll wl-paste (dock flicker on GNOME), got %v", g)
+	}
 	t.Setenv("DISPLAY", "")
 	if g, _ := clipCmds(); g == nil || g[0] != "wl-paste" {
 		t.Fatalf("Wayland without X: want wl-paste, got %v", g)
