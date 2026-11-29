@@ -1,13 +1,13 @@
 {
   "app": "FAI DeskLink",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "built": "2026-11-29",
   "notes": "",
   "repo": "https://github.com/Faidot/FAI-DeskLink",
   "mac": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-macOS.dmg",
   "sha256_mac": "aa9734d3ce9699ab04df1b7818a67c5942c04b6df6700e3263fb7b3b9c1ec2c4",
   "windows": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
-  "sha256_windows": "944d5fc8a9a741ef7124eb6fbe7c6ba5bacd7054bd35990e03900b832a3512aa",
+  "sha256_windows": "5998586274d8da9ed17f5d50638fd2f2aef2eee35ec4242d5e924be63f3a1ca0",
   "files": {
     "mac": {
       "name": "FAI-DeskLink-macOS.dmg",
@@ -19,25 +19,25 @@
       "name": "FAI-DeskLink-Setup-x64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-x64.exe",
       "size": 21349888,
-      "sha256": "944d5fc8a9a741ef7124eb6fbe7c6ba5bacd7054bd35990e03900b832a3512aa"
+      "sha256": "5998586274d8da9ed17f5d50638fd2f2aef2eee35ec4242d5e924be63f3a1ca0"
     },
     "windows_arm64": {
       "name": "FAI-DeskLink-Setup-arm64.exe",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Setup-arm64.exe",
       "size": 19640832,
-      "sha256": "d5a3009f14e7e8f530f43c075a1b470d1800b37ebaa23b3397af1d5bd3c79c27"
+      "sha256": "2c3e0e51573d1b40af25ede3dacda9f04b7f7f605709689a5c2b55fc2550b83f"
     },
     "linux_x64": {
       "name": "FAI-DeskLink-Linux-x64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run",
-      "size": 3453970,
-      "sha256": "37c49fafd10e7d92f927e937263154b1af25c770f153c062aac8ca89d71716fd"
+      "size": 4235743,
+      "sha256": "1af378d7aa4a16ace678fd23d0e4d22a529c2de3dfdbcd836053b730fc47ef20"
     },
     "linux_arm64": {
       "name": "FAI-DeskLink-Linux-arm64.run",
       "url": "https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run",
-      "size": 3136917,
-      "sha256": "448b35b1b02c17fafb0c95898f02fef2df52d1838e615ec6b9e3773a02eb345e"
+      "size": 3835458,
+      "sha256": "8489454302ab47689ebe74abf5b69dddbc3b82aa52ffea1c9c40c0397d9d657e"
     }
   }
 }
