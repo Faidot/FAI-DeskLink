@@ -47,3 +47,20 @@ func TestInputAccessScriptQuotesUser(t *testing.T) {
 		t.Fatalf("user name not quoted for sh: %s", s)
 	}
 }
+
+func TestClipboardAvoidsWlPasteWhenXWaylandIsThere(t *testing.T) {
+	bin := t.TempDir()
+	for _, n := range []string{"xclip", "wl-paste", "wl-copy"} {
+		os.WriteFile(filepath.Join(bin, n), []byte("#!/bin/sh\n"), 0o755)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("WAYLAND_DISPLAY", "wayland-0")
+	t.Setenv("DISPLAY", ":0")
+	if g, _ := clipCmds(); g == nil || g[0] != "xclip" {
+		t.Fatalf("Wayland with XWayland: want xclip, got %v", g)
+	}
+	t.Setenv("DISPLAY", "")
+	if g, _ := clipCmds(); g == nil || g[0] != "wl-paste" {
+		t.Fatalf("Wayland without X: want wl-paste, got %v", g)
+	}
+}
