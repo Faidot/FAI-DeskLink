@@ -25,7 +25,7 @@ var payload []byte
 
 const (
 	title   = "FAI DeskLink Setup"
-	version = "2.5.1"
+	version = "2.5.2"
 	mbOK    = 0x40      // information icon
 	mbErr   = 0x10      // error icon
 	mbAsk   = 0x04 | 0x20 // Yes/No + question icon

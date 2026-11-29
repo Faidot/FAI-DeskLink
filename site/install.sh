@@ -5,7 +5,7 @@
 #
 # What it does, step by step:
 #   1. checks this is Linux on x64 or ARM64 and that curl/wget, sha256sum, tar and gzip exist
-#   2. downloads the FAI DeskLink 2.5.1 installer for this computer from GitHub
+#   2. downloads the FAI DeskLink 2.5.2 installer for this computer from GitHub
 #   3. checks its SHA-256 checksum, and stops if it does not match
 #   4. runs it: installs for your user only (~/.local), then asks before each permission
 #
@@ -17,11 +17,11 @@
 
 main() {
   set -u
-  VERSION="2.5.1"
+  VERSION="2.5.2"
   URL_X64="https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-x64.run"
-  SHA_X64="234357adada8b9e64eacf688523117312bdf90a189ced3aa49e42b239152f90d"
+  SHA_X64="37c49fafd10e7d92f927e937263154b1af25c770f153c062aac8ca89d71716fd"
   URL_ARM64="https://github.com/Faidot/FAI-DeskLink/raw/main/dist/FAI-DeskLink-Linux-arm64.run"
-  SHA_ARM64="1594c13fb07f3b1343868ba6369cec7ededfdd8d855f70cda1a063b3d7cec6f1"
+  SHA_ARM64="448b35b1b02c17fafb0c95898f02fef2df52d1838e615ec6b9e3773a02eb345e"
 
   if [ -t 1 ]; then B=$(printf '\033[1m'); R=$(printf '\033[31m'); G=$(printf '\033[32m'); N=$(printf '\033[0m'); else B=; R=; G=; N=; fi
   say() { printf '%s\n' "$*"; }
