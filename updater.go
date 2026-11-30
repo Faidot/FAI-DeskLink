@@ -211,6 +211,9 @@ func currentFeed() string {
 
 // refreshUpdate checks the feed and remembers the result for the window.
 func refreshUpdate() (updateInfo, error) {
+	if storeBuild { // the Microsoft Store updates this copy
+		return updateInfo{Current: appVersion, Page: storeUpdatesURI}, nil
+	}
 	u, err := checkUpdate(currentFeed())
 	upd.mu.Lock()
 	defer upd.mu.Unlock()
@@ -229,7 +232,7 @@ func refreshUpdate() (updateInfo, error) {
 
 // updateLoop checks shortly after start and then every few hours.
 func updateLoop() {
-	if os.Getenv("KMSHARE_NOUPDATE") != "" { // tests
+	if os.Getenv("KMSHARE_NOUPDATE") != "" || storeBuild { // tests; the Microsoft Store updates its copy
 		return
 	}
 	time.Sleep(20 * time.Second)
@@ -260,6 +263,9 @@ func setStage(stage, err string) {
 
 // startUpdate begins download + install in the background. The window follows it through state.
 func startUpdate() error {
+	if storeBuild {
+		return errStoreUpdates
+	}
 	upd.mu.Lock()
 	if s := upd.stage; s != "" && s != "failed" {
 		upd.mu.Unlock()

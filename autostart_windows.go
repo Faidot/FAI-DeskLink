@@ -18,7 +18,12 @@ func hidden(name string, args ...string) *exec.Cmd {
 }
 
 // setAutostart adds/removes the per-user Run entry that starts the service at login.
+// The Microsoft Store copy starts at sign-in through the startup task in its manifest instead
+// (Settings > Apps > Startup turns it on or off), because its registry writes stay inside the package.
 func setAutostart(on bool) error {
+	if storeBuild {
+		return nil
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		return err

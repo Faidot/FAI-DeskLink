@@ -33,6 +33,9 @@ func consent(cap string) string {
 }
 
 func firewallAllowed() bool {
+	if storeBuild { // the Store package adds its own rule (private and work networks) when it installs
+		return true
+	}
 	return hidden("netsh", "advfirewall", "firewall", "show", "rule", "name="+fwRule).Run() == nil
 }
 
@@ -70,6 +73,12 @@ func permList() []perm {
 	out = append(out, perm{ID: "input", Name: "Keyboard & mouse", Status: "ok",
 		Why:  "Windows needs no extra permission to share the keyboard and mouse.",
 		Note: "To control windows that run as administrator, start FAI DeskLink as administrator too."})
+	if storeBuild {
+		out = append(out, perm{ID: "login", Name: "Start with Windows", Status: "ok", Button: "Open Settings",
+			Why:  "Starts FAI DeskLink in the tray when you sign in, so your computers reconnect by themselves.",
+			Note: "On by default. Turn it on or off in Settings → Apps → Startup."})
+		return out
+	}
 	cfgMu.Lock()
 	auto := appCfg.Autostart
 	cfgMu.Unlock()
@@ -92,6 +101,10 @@ func permAsk(id string) error {
 	case "cam":
 		exec.Command("rundll32", "url.dll,FileProtocolHandler", "ms-settings:privacy-webcam").Start()
 	case "login":
+		if storeBuild {
+			exec.Command("rundll32", "url.dll,FileProtocolHandler", "ms-settings:startupapps").Start()
+			return nil
+		}
 		cfgMu.Lock()
 		appCfg.Autostart = true
 		saveConfig(appCfg)

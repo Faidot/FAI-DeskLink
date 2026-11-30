@@ -54,6 +54,7 @@ func addFeatureState(st map[string]any, c Config) {
 	st["downloads"] = downloadDir()
 	st["logfile"] = logPath()
 	st["update"] = updateSnapshot()
+	st["store"] = storeBuild
 	st["camWanted"] = camWanted()
 	st["demand"] = demandState()
 	if r := routeState(); r != nil {
@@ -211,6 +212,11 @@ func registerFeatureAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Ha
 		w.Write([]byte("ok"))
 	})
 	post("/api/update/manual", func(w http.ResponseWriter, r *http.Request) { // open the download in the browser
+		if storeBuild {
+			openBrowser(storeUpdatesURI)
+			w.Write([]byte("ok"))
+			return
+		}
 		u, err := refreshUpdate()
 		target := u.Page
 		if err == nil && strings.HasPrefix(u.URL, "https://") {

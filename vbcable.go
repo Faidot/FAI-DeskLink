@@ -38,7 +38,7 @@ func vbCableSet(stage, err string) {
 func vbCableState() map[string]any {
 	vbc.Lock()
 	defer vbc.Unlock()
-	return map[string]any{"supported": vbCableSupported, "present": vbCablePresent(), "stage": vbc.stage, "err": vbc.err, "credit": vbCableCredit}
+	return map[string]any{"store": storeBuild, "supported": vbCableSupported, "present": vbCablePresent(), "stage": vbc.stage, "err": vbc.err, "credit": vbCableCredit}
 }
 
 // vbCablePresent: is a VB-CABLE playback side ("CABLE Input") there to play the shared mic into?
@@ -84,6 +84,10 @@ func registerVBCableAPI(mux *http.ServeMux, guard func(http.HandlerFunc) http.Ha
 				if !vbCableSupported {
 					http.Error(w, "VB-CABLE is for Windows", 400)
 					return
+				}
+				if storeBuild { // the Store copy does not install other software: the user gets it from VB-Audio
+					openBrowser(vbCablePage)
+					break
 				}
 				startVBCableInstall()
 			case "page":
