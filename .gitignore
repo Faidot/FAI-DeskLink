@@ -3,3 +3,4 @@
 /build/
 cmd/setup/KMShare.exe
 *.test
+/dist-store/

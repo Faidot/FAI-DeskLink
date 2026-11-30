@@ -524,7 +524,7 @@ details.adv summary{color:var(--tx);text-decoration:underline;text-decoration-co
   <div id="updCard"></div>
   <div class="in" style="margin-top:8px"><input type="url" id="updUrl" placeholder="Update feed: leave empty for FAI DeskLink on GitHub" onchange="saveSettings()"><button class="mini" onclick="checkUpd()">Check now</button></div>
   <div id="updMsg" class="hint"></div>
-  <p class="hint">FAI DeskLink checks for a new version when it starts and every 6 hours. Updates are installed only after their SHA-256 checksum matches.</p></div>
+  <p class="hint" id="updHint">FAI DeskLink checks for a new version when it starts and every 6 hours. Updates are installed only after their SHA-256 checksum matches.</p></div>
 </div>
 
 <div class="pane" id="p-activity"><div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Activity <span class="sp"></span><button class="mini" onclick="api('openlog',{})">Open log file</button><button class="mini" onclick="diag()">Save diagnostics</button></h3><pre id="log"></pre><div class="hint" id="diagMsg"></div></div>
@@ -660,6 +660,8 @@ function updHTML(u,popup){const a=u.available,st=u.stage;
  if(a)return '<p style="margin:0 0 4px">Version <b>'+esc(a.latest)+'</b> is ready. You have '+esc(a.current)+'.</p>'+(a.notes?'<p class="hint">'+esc(a.notes)+'</p>':'')+'<p class="hint">Update now downloads it ('+mb(a.size)+'), checks it, installs it and restarts the app. Your settings and added computers stay as they are.</p><div class="btns">'+(popup?'<button class="btn2" onclick="laterUpd()">Later</button>':'')+'<button class="btn1" onclick="doUpd()">Update now</button></div>';
  return '<p class="hint" style="margin:0">You have the newest version.</p>'}
 function renderUpd(s){const u=s.update||{},a=u.available,busy=u.stage&&u.stage!='failed';
+ if(s.store){const h='<p class="hint" style="margin:0 0 8px">This copy comes from the Microsoft Store, which installs new versions by itself.</p><div class="btns"><button class="btn2" onclick="manualUpd()">Open Microsoft Store updates</button></div>';
+  if(h!==updCardH){updCardH=h;$('updCard').innerHTML=h;$('updUrl').parentNode.classList.add('hide');$('updHint').classList.add('hide')}$('updModal').classList.add('hide');return}
  let h=updHTML(u,false);if(h!==updCardH){updCardH=h;$('updCard').innerHTML=h}
  $('updChecked').textContent=u.checked?'· last checked '+u.checked:'';
  const want=busy||(u.stage=='failed'&&updShow)||(!u.stage&&a&&a.latest!==updLater);
@@ -830,6 +832,7 @@ function camFollow(){const sh=(S&&S.shared)||{},want=!!S.camWanted&&sh.camFrom==
 
 async function poll(){try{const s=await (await api('state')).json();S=s;running=s.running;role=s.mode||'';
  if(!init){init=true;const c=s.config;$('name').value=c.name||'';$('peer').value=c.peer||'';$('port').value=c.port||24800;$('pass').value=c.pass||'';$('auto').checked=c.autostart!==false;
+  if(s.store){const a=$('auto');a.checked=true;a.disabled=true;a.previousElementSibling.querySelector('span').textContent='Turn on or off in Windows Settings → Apps → Startup'}
   $('theme').value=c.theme||'system';applyTheme(c.theme||'system');$('trayLat').checked=!!c.trayLatency;$('updUrl').value=c.updateUrl||'';
   }
  if(!dragging){if(role=='client'&&s.remote){layout=s.remote.layout||[];peers=s.remote.peers||[];screens=s.remote.screens||{};hostLabel=s.remote.host||''}else{layout=s.config.layout||layout;peers=s.peers||[];screens=s.screens||{};hostLabel=''}render()}
@@ -872,6 +875,11 @@ function renderMicOut(c){const sel=$('micOut'),outs=M.outputs||[],k=JSON.stringi
  const n=$('micSinkNote'),win=S&&S.os=='windows',mac=S&&S.os=='darwin';
  if(M.micSink){n.dataset.h='';n.className='note';n.innerHTML='Microphone from the other computer goes to <b>'+esc(M.micSink)+'</b>.'+(M.micSink=='speakers'?' Turn this off for calls: it echoes.':' In your apps pick the matching microphone'+(win?' (<b>CABLE Output</b>, or the name you gave it)':'')+'.')}
  else if((c.micOut||'')=='off'){n.dataset.h='';n.className='note';n.textContent='A microphone from another computer is not used here.'}
+ else if(win&&M.vbcable&&M.vbcable.store){const v=M.vbcable;n.className='note warn';
+  const h='<b>One-time setup:</b> to use the other computer\'s microphone in any app on this PC, install the free virtual microphone <b>VB-CABLE</b> from vb-audio.com (Windows asks for administrator approval), then restart the PC once.'+
+  '<div class="btns" style="margin-top:10px"><button class="btn1" id="vbPage">Open vb-audio.com</button></div><div class="hint" style="margin:8px 0 0">'+esc(v.credit||'')+'</div>';
+  if(n.dataset.h!==h){n.dataset.h=h;n.innerHTML=h}
+  $('vbPage').onclick=()=>vbCable('page')}
  else if(win&&M.vbcable){const v=M.vbcable,busy=v.stage=='download'||v.stage=='install';n.className='note warn';
   const h='<b>One-time setup:</b> to use the other computer\'s microphone in any app on this PC, install the free virtual microphone <b>VB-CABLE</b>. FAI DeskLink downloads it from vb-audio.com, checks it is signed by VB-Audio, and Windows asks for administrator approval.'+
   '<div class="btns" style="margin-top:10px"><button class="btn1" id="vbInst" '+(busy?'disabled':'')+'>'+(v.stage=='download'?'Downloading VB-CABLE…':v.stage=='install'?'Installing… approve the Windows prompt':'Install VB-CABLE now')+'</button><button class="btn2" id="vbPage">Open vb-audio.com</button></div>'+

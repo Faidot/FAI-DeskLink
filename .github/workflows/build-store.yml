@@ -1,0 +1,28 @@
+name: Build Microsoft Store package
+# Builds the MSIX bundle for Partner Center (packaging/msix). Run it from the Actions tab
+# ("Run workflow"), then download the "store-package" artifact. Nothing is committed or published.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['packaging/msix/**', 'cmd/storestart/**', 'store*.go', '.github/workflows/build-store.yml']
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build MSIX bundle
+        shell: pwsh
+        run: ./packaging/msix/build-msix.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-package
+          path: |
+            dist-store/*.msixbundle
+            dist-store/*.msix
+            dist-store/layout-x64/**
+          if-no-files-found: error
