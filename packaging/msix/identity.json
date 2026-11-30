@@ -1,7 +1,8 @@
 {
   "_help": "Copy these from Partner Center > your app > Product management > Product identity. Empty values build a TEST package that the Store will reject.",
-  "name": "",
-  "publisher": "",
-  "publisherDisplayName": "",
-  "displayName": "FAI DeskLink"
+  "name": "FAI.FAIDeskLink",
+  "publisher": "CN=BB12D257-2278-47B1-B02A-DCB8A7ADD2EF",
+  "publisherDisplayName": "FAI.",
+  "displayName": "FAI DeskLink",
+  "_store": "Store ID 9N26Z2S5VX8X, Package Family Name FAI.FAIDeskLink_ty49aexcsvc1e"
 }
